@@ -207,7 +207,20 @@ export function getGameContent(locale) {
     };
   });
 
-  return { heroes, levels, storyBeats, uiCopy: content.uiCopy };
+  const damageStates = (content.damageStates || []).map((state, index) => ({
+    stage: index,
+    label: state.label,
+    detail: state.line,
+    visual: locale === 'en'
+      ? (index === 0 ? 'Clean' : (index === 1 ? 'Dirt layer' : (index === 2 ? 'Dirt & crack' : (index === 3 ? 'Crack & char' : 'Smoke & fail'))))
+      : (locale === 'th'
+      ? (index === 0 ? 'สะอาด' : (index === 1 ? 'คราบสกปรก' : (index === 2 ? 'คราบ + รอยร้าว' : (index === 3 ? 'รอยร้าว + รอยไหม้' : 'ควัน + ล้มเหลว'))))
+      : (locale === 'id'
+      ? (index === 0 ? 'Bersih' : (index === 1 ? 'Lapisan kotor' : (index === 2 ? 'Kotor & retak' : (index === 3 ? 'Retak & hangus' : 'Asap & gagal'))))
+      : (index === 0 ? '正式乾淨圖' : (index === 1 ? '髒污圖層' : (index === 2 ? '髒污 + 裂痕' : (index === 3 ? '裂痕 + 焦黑' : '煙霧 + 失敗圖')))))),
+  }));
+
+  return { heroes, levels, storyBeats, uiCopy: content.uiCopy, damageStates };
 }
 
 export const mockLeaderboard = [

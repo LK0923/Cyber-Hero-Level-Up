@@ -39,14 +39,6 @@ const initialPlayer = {
 
 const PASS_SCORE = 70;
 
-const damageStates = [
-  { stage: 0, label: '完整裝備', visual: '正式乾淨圖', detail: '0 題答錯，裝備狀態良好。' },
-  { stage: 1, label: '輕微髒污', visual: '髒污圖層', detail: '1 到 2 題答錯，披風沾到可疑封包。' },
-  { stage: 2, label: '武器裂痕', visual: '髒污 + 裂痕', detail: '3 到 4 題答錯，武器需要補丁修復。' },
-  { stage: 3, label: '裝備破損', visual: '裂痕 + 焦黑', detail: '5 到 6 題答錯，盔甲防線明顯受損。' },
-  { stage: 4, label: '冒煙狼狽', visual: '煙霧 + 失敗圖', detail: '7 題以上答錯，裝備進入緊急修復狀態。' },
-];
-
 function formatDuration(startedAt, finishedAt = Date.now()) {
   const total = Math.max(0, Math.floor((finishedAt - startedAt) / 1000));
   const minutes = String(Math.floor(total / 60)).padStart(2, '0');
@@ -82,14 +74,14 @@ function App() {
   const audio = useGameAudio();
 
   const gameContent = useMemo(() => getGameContent(player.locale), [player.locale]);
-  const { heroes, levels, storyBeats, uiCopy } = gameContent;
+  const { heroes, levels, storyBeats, uiCopy, damageStates } = gameContent;
 
   const hero = selectedHero ? heroes[selectedHero] : null;
   const currentLevel = levels[levelIndex];
   const score = answers.filter((answer) => answer.correct).length * 10;
   const wrongCount = answers.filter((answer) => !answer.correct).length;
   const damageStage = getDamageStage(wrongCount);
-  const damageState = damageStates[damageStage];
+  const damageState = damageStates ? damageStates[damageStage] : null;
   const effectiveFinishedAt = finishedAt || Date.now();
   const duration = startedAt ? formatDuration(startedAt, effectiveFinishedAt) : '00:00';
   const canPlayEvent = eventAllowsPlay(eventStatus);
@@ -98,16 +90,16 @@ function App() {
     if (leaderboardEntries.length > 0) return leaderboardEntries;
     if (view !== views.LEADERBOARD && view !== views.RESULT) return mockLeaderboard;
     const ownResult = {
-      nickname: player.nickname || '企業勇者',
+      nickname: player.nickname || (player.locale === 'en' ? 'Cyber Hero' : (player.locale === 'th' ? 'ฮีโร่ไซเบอร์' : (player.locale === 'id' ? 'Hero Siber' : '企業勇者'))),
       score,
       duration,
-      hero: hero?.name || '未選擇',
+      hero: hero?.name || (player.locale === 'en' ? 'Unselected' : (player.locale === 'th' ? 'ยังไม่เลือก' : (player.locale === 'id' ? 'Belum memilih' : '未選擇'))),
     };
     return [...mockLeaderboard, ownResult]
       .sort((a, b) => b.score - a.score || a.duration.localeCompare(b.duration))
       .slice(0, 10)
       .map((entry, index) => ({ ...entry, rank: index + 1 }));
-  }, [duration, hero?.name, leaderboardEntries, player.nickname, score, view]);
+  }, [duration, hero?.name, leaderboardEntries, player.nickname, player.locale, score, view]);
 
   const refreshEventStatus = useCallback(async () => {
     setEventLoading(true);
@@ -138,7 +130,8 @@ function App() {
 
     const completedAt = finishedAt || Date.now();
     setFinishedAt(completedAt);
-    setSaveState({ status: 'saving', message: '成績儲存中...' });
+    const savingMsg = player.locale === 'en' ? 'Saving score...' : (player.locale === 'th' ? 'กำลังบันทึกคะแนน...' : (player.locale === 'id' ? 'Menyimpan skor...' : '成績儲存中...'));
+    setSaveState({ status: 'saving', message: savingMsg });
 
     saveCompletedRun({
       player,
@@ -150,11 +143,13 @@ function App() {
       levels,
     })
       .then((result) => {
-        let msg = '成績已儲存在本機測試資料。';
+        let msg = '';
         if (result.source === 'firebase') {
-          msg = '成績已寫入 Firebase。';
+          msg = player.locale === 'en' ? 'Score saved to Firebase.' : (player.locale === 'th' ? 'บันทึกคะแนนลงใน Firebase สำเร็จ' : (player.locale === 'id' ? 'Skor berhasil disimpan ke Firebase.' : '成績已寫入 Firebase。'));
         } else if (result.source === 'local-fallback') {
-          msg = 'Firebase 連線失敗，成績已自動儲存於本機。';
+          msg = player.locale === 'en' ? 'Firebase connection failed. Score saved to local storage.' : (player.locale === 'th' ? 'เชื่อมต่อ Firebase ล้มเหลว คะแนนถูกบันทึกในเครื่องโดยอัตโนมัติ' : (player.locale === 'id' ? 'Koneksi Firebase gagal. Skor disimpan ke penyimpanan lokal secara otomatis.' : 'Firebase 連線失敗，成績已自動儲存於本機。'));
+        } else {
+          msg = player.locale === 'en' ? 'Score saved to local test storage.' : (player.locale === 'th' ? 'บันทึกคะแนนในหน่วยความจำของเครื่องแล้ว' : (player.locale === 'id' ? 'Skor disimpan ke penyimpanan lokal.' : '成績已儲存在本機測試資料。'));
         }
         setSaveState({
           status: 'saved',
@@ -163,7 +158,8 @@ function App() {
         refreshLeaderboard();
       })
       .catch((error) => {
-        setSaveState({ status: 'error', message: `成績儲存失敗：${error.message}` });
+        const errorMsg = player.locale === 'en' ? `Failed to save score: ${error.message}` : (player.locale === 'th' ? `บันทึกคะแนนล้มเหลว: ${error.message}` : (player.locale === 'id' ? `Gagal menyimpan skor: ${error.message}` : `成績儲存失敗：${error.message}`));
+        setSaveState({ status: 'error', message: errorMsg });
       });
   }, [answers, cards, finishedAt, hero, player, refreshLeaderboard, startedAt, view, levels]);
 
@@ -280,6 +276,7 @@ function App() {
             score={score}
             damageStage={damageStage}
             damageState={damageState}
+            damageStates={damageStates}
             wrongCount={wrongCount}
             feedback={feedback}
             lastBattleResult={lastBattleResult}
@@ -559,6 +556,7 @@ function Battle({
   score,
   damageStage,
   damageState,
+  damageStates,
   wrongCount,
   feedback,
   lastBattleResult,
@@ -593,7 +591,7 @@ function Battle({
         />
       </Suspense>
       <div className="battle-damage-panels" aria-hidden="true">
-        <DamageMeter damageStage={damageStage} damageState={damageState} wrongCount={wrongCount} player={player} />
+        <DamageMeter damageStage={damageStage} damageState={damageState} damageStates={damageStates} wrongCount={wrongCount} player={player} />
         <DamagePortrait hero={hero} damageStage={damageStage} damageState={damageState} player={player} />
       </div>
       <div className="boss-dialog">
@@ -661,34 +659,6 @@ function BattleLoading({ hero, level, damageStage, lastResult, player }) {
   );
 }
 
-function DamagePortrait({ hero, damageStage, damageState, player }) {
-  const damageArt = hero.damageArts?.[damageStage] || (damageStage >= 4 ? hero.failureArt : hero.art);
-  const localizedLabel = player.locale === 'en'
-    ? (damageStage === 0 ? 'Intact' : (damageStage <= 2 ? 'Light Damage' : (damageStage <= 4 ? 'Moderate Damage' : (damageStage <= 6 ? 'Severe Damage' : 'Smoking'))))
-    : (player.locale === 'th'
-    ? (damageStage === 0 ? 'สมบูรณ์' : (damageStage <= 2 ? 'เสียหายเล็กน้อย' : (damageStage <= 4 ? 'เสียหายปานกลาง' : (damageStage <= 6 ? 'เสียหายหนัก' : 'ควันขึ้น'))))
-    : (player.locale === 'id'
-    ? (damageStage === 0 ? 'Utuh' : (damageStage <= 2 ? 'Rusak Ringan' : (damageStage <= 4 ? 'Rusak Sedang' : (damageStage <= 6 ? 'Rusak Berat' : 'Berasap'))))
-    : damageState.label));
-
-  return (
-    <div className={`damage-portrait damage-portrait-${damageStage}`}>
-      <div
-        className={`damage-portrait-art ${hero.cropClass}`}
-        role="img"
-        aria-label={`${hero.name}${localizedLabel}`}
-        style={{ '--asset-image': `url(${damageArt})` }}
-      />
-      <div className="damage-cracks" aria-hidden="true" />
-      <div className="damage-smoke" aria-hidden="true" />
-      <div className="damage-caption">
-        <strong>{localizedLabel}</strong>
-        <span>{damageState.visual} · {damageStage}/4</span>
-      </div>
-    </div>
-  );
-}
-
 function AudioControls({ audio, compact = false, player }) {
   return (
     <div className={`audio-controls ${compact ? 'is-compact' : ''}`}>
@@ -713,23 +683,7 @@ function AudioControls({ audio, compact = false, player }) {
   );
 }
 
-function DamageMeter({ damageStage, damageState, wrongCount, player }) {
-  const localizedLabel = player.locale === 'en'
-    ? (damageStage === 0 ? 'Intact' : (damageStage <= 2 ? 'Light Damage' : (damageStage <= 4 ? 'Moderate Damage' : (damageStage <= 6 ? 'Severe Damage' : 'Smoking'))))
-    : (player.locale === 'th'
-    ? (damageStage === 0 ? 'สมบูรณ์' : (damageStage <= 2 ? 'เสียหายเล็กน้อย' : (damageStage <= 4 ? 'เสียหายปานกลาง' : (damageStage <= 6 ? 'เสียหายหนัก' : 'ควันขึ้น'))))
-    : (player.locale === 'id'
-    ? (damageStage === 0 ? 'Utuh' : (damageStage <= 2 ? 'Rusak Ringan' : (damageStage <= 4 ? 'Rusak Sedang' : (damageStage <= 6 ? 'Rusak Berat' : 'Berasap'))))
-    : damageState.label));
-
-  const localizedDetail = player.locale === 'en'
-    ? (damageStage === 0 ? 'Cyber defense zhirah is completely intact.' : (damageStage <= 2 ? 'Armor lightly damaged, keep alert.' : (damageStage <= 4 ? 'Barrier failing, dangerous!' : (damageStage <= 6 ? 'Armor failing, critical damage!' : 'Firewall burning, emergency!'))))
-    : (player.locale === 'th'
-    ? (damageStage === 0 ? 'เกราะไซเบอร์สมบูรณ์ 100%' : (damageStage <= 2 ? 'ชำรุดเล็กน้อย โปรดระมัดระวัง' : (damageStage <= 4 ? 'บาเรียใกล้แตก อันตราย!' : (damageStage <= 6 ? 'เกราะชำรุดหนัก วิกฤต!' : 'ไฟร์วอลล์ไหม้ ขอความช่วยเหลือฉุกเฉิน!'))))
-    : (player.locale === 'id'
-    ? (damageStage === 0 ? 'Armor siber benar-benar utuh.' : (damageStage <= 2 ? 'Rusak ringan, tetap waspada.' : (damageStage <= 4 ? 'Pelindung mulai gagal, bahaya!' : (damageStage <= 6 ? 'Armor gagal, kondisi kritis!' : 'Firewall terbakar, darurat!'))))
-    : damageState.detail));
-
+function DamageMeter({ damageStage, damageState, damageStates, wrongCount, player }) {
   const rulesText = player.locale === 'en'
     ? `Wrong answers: ${wrongCount}. Rule: 0 intact, 1-2 light, 3-4 moderate, 5-6 severe, 7+ smoking.`
     : (player.locale === 'th'
@@ -741,11 +695,11 @@ function DamageMeter({ damageStage, damageState, wrongCount, player }) {
   return (
     <div className={`damage-meter damage-stage-${damageStage}`} aria-label={player.locale === 'en' ? 'Armor status' : '裝備破損狀態'}>
       <div className="damage-meter-copy">
-        <strong>{localizedLabel}</strong>
-        <span>{localizedDetail}</span>
+        <strong>{damageState?.label}</strong>
+        <span>{damageState?.detail}</span>
       </div>
       <div className="damage-track" aria-hidden="true">
-        {damageStates.map((state) => (
+        {(damageStates || []).map((state) => (
           <span
             className={state.stage <= damageStage ? 'is-active' : ''}
             key={state.stage}
@@ -753,6 +707,27 @@ function DamageMeter({ damageStage, damageState, wrongCount, player }) {
         ))}
       </div>
       <small>{rulesText}</small>
+    </div>
+  );
+}
+
+function DamagePortrait({ hero, damageStage, damageState }) {
+  const damageArt = hero.damageArts?.[damageStage] || (damageStage >= 4 ? hero.failureArt : hero.art);
+
+  return (
+    <div className={`damage-portrait damage-portrait-${damageStage}`}>
+      <div
+        className={`damage-portrait-art ${hero.cropClass}`}
+        role="img"
+        aria-label={`${hero.name}${damageState?.label || ''}`}
+        style={{ '--asset-image': `url(${damageArt})` }}
+      />
+      <div className="damage-cracks" aria-hidden="true" />
+      <div className="damage-smoke" aria-hidden="true" />
+      <div className="damage-caption">
+        <strong>{damageState?.label}</strong>
+        <span>{damageState?.visual} · {damageStage}/4</span>
+      </div>
     </div>
   );
 }
@@ -850,15 +825,25 @@ function Leaderboard({ entries, canPlay, onReplay, onAdmin, player, uiCopy }) {
         <h2>{tLeaderboard.title || '企業勇者排行榜'}</h2>
       </div>
       <div className="leaderboard-list">
-        {entries.map((entry) => (
-          <div className="leaderboard-row" key={`${entry.rank}-${entry.nickname}`}>
-            <strong>#{entry.rank}</strong>
-            <span>{entry.nickname}</span>
-            <span>{entry.score} {player.locale === 'en' ? 'pts' : (player.locale === 'th' ? 'คะแนน' : (player.locale === 'id' ? 'poin' : '分'))}</span>
-            <span>{entry.duration}</span>
-            <small>{entry.hero}</small>
-          </div>
-        ))}
+        {entries.map((entry) => {
+          const isFemale = entry.hero === '女勇者' || entry.hero === '資安結界魔法師' || entry.hero === 'Cybersecurity Barrier Mage' || entry.hero === 'จอมเวทบาเรียไซเบอร์' || entry.hero === 'Penyihir Pelindung Siber' || entry.hero === 'Cyber Mage' || entry.characterType === 'female';
+          const localizedHeroName = player.locale === 'en'
+            ? (isFemale ? 'Cyber Mage' : 'Cyber Warrior')
+            : (player.locale === 'th'
+            ? (isFemale ? 'จอมเวทไซเบอร์' : 'นักรบไซเบอร์')
+            : (player.locale === 'id'
+            ? (isFemale ? 'Penyihir Siber' : 'Prajurit Siber')
+            : (isFemale ? '女勇者' : '男勇者')));
+          return (
+            <div className="leaderboard-row" key={`${entry.rank}-${entry.nickname}`}>
+              <strong>#{entry.rank}</strong>
+              <span>{entry.nickname}</span>
+              <span>{entry.score} {player.locale === 'en' ? 'pts' : (player.locale === 'th' ? 'คะแนน' : (player.locale === 'id' ? 'poin' : '分'))}</span>
+              <span>{entry.duration}</span>
+              <small>{localizedHeroName}</small>
+            </div>
+          );
+        })}
       </div>
       <button className="primary-button" type="button" disabled={!canPlay} onClick={onReplay}>
         {tResult.playAgainButton || '再挑戰一次'}
