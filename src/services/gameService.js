@@ -113,36 +113,42 @@ export async function getTopLeaderboard(limit = 10) {
     return rankEntries(entries, limit);
   }
 
-  const {
-    collection,
-    getDocs,
-    limit: limitQuery,
-    orderBy,
-    query,
-  } = await import('firebase/firestore');
-  const db = await getFirebaseDb();
-  const leaderboardQuery = query(
-    collection(db, 'leaderboard'),
-    orderBy('score', 'desc'),
-    orderBy('durationSeconds', 'asc'),
-    orderBy('completedAt', 'asc'),
-    limitQuery(limit),
-  );
-  const snapshot = await getDocs(leaderboardQuery);
+  try {
+    const {
+      collection,
+      getDocs,
+      limit: limitQuery,
+      orderBy,
+      query,
+    } = await import('firebase/firestore');
+    const db = await getFirebaseDb();
+    const leaderboardQuery = query(
+      collection(db, 'leaderboard'),
+      orderBy('score', 'desc'),
+      orderBy('durationSeconds', 'asc'),
+      orderBy('completedAt', 'asc'),
+      limitQuery(limit),
+    );
+    const snapshot = await getDocs(leaderboardQuery);
 
-  return snapshot.docs.map((entry, index) => {
-    const data = entry.data();
-    const completedAt = data.completedAt?.toDate?.()?.toISOString?.() || data.completedAt;
-    return {
-      rank: index + 1,
-      nickname: data.nickname,
-      score: data.score,
-      durationSeconds: data.durationSeconds,
-      duration: formatDurationSeconds(data.durationSeconds),
-      hero: data.characterType === 'female' ? '女勇者' : '男勇者',
-      completedAt,
-    };
-  });
+    return snapshot.docs.map((entry, index) => {
+      const data = entry.data();
+      const completedAt = data.completedAt?.toDate?.()?.toISOString?.() || data.completedAt;
+      return {
+        rank: index + 1,
+        nickname: data.nickname,
+        score: data.score,
+        durationSeconds: data.durationSeconds,
+        duration: formatDurationSeconds(data.durationSeconds),
+        hero: data.characterType === 'female' ? '女勇者' : '男勇者',
+        completedAt,
+      };
+    });
+  } catch (error) {
+    console.warn('Firebase leaderboard fetch failed, falling back to local storage:', error);
+    const entries = Object.values(readLocalJson(LOCAL_LEADERBOARD_KEY, {}));
+    return rankEntries(entries, limit);
+  }
 }
 
 export async function saveCompletedRun({ player, hero, answers, cards, startedAt, completedAt, levels }) {
@@ -219,24 +225,40 @@ export async function saveCompletedRun({ player, hero, answers, cards, startedAt
     return { runId, source: 'local' };
   }
 
-  const {
-    doc,
-    runTransaction,
-    serverTimestamp,
-  } = await import('firebase/firestore');
-  const db = await getFirebaseDb();
-  const runRef = doc(db, 'playerRuns', runId);
-  const leaderboardRef = doc(db, 'leaderboard', employeeKey);
+  try {
+    const {
+      doc,
+      runTransaction,
+      serverTimestamp,
+    } = await import('firebase/firestore');
+    const db = await getFirebaseDb();
+    const runRef = doc(db, 'playerRuns', runId);
+    const leaderboardRef = doc(db, 'leaderboard', employeeKey);
 
-  await runTransaction(db, async (transaction) => {
-    const leaderboardSnapshot = await transaction.get(leaderboardRef);
-    transaction.set(runRef, { ...runPayload, createdAt: serverTimestamp() });
-    if (!leaderboardSnapshot.exists() || isBetterScore(leaderboardEntry, leaderboardSnapshot.data())) {
-      transaction.set(leaderboardRef, { ...leaderboardEntry, updatedAt: serverTimestamp() });
+    await runTransaction(db, async (transaction) => {
+      const leaderboardSnapshot = await transaction.get(leaderboardRef);
+      transaction.set(runRef, { ...runPayload, createdAt: serverTimestamp() });
+      if (!leaderboardSnapshot.exists() || isBetterScore(leaderboardEntry, leaderboardSnapshot.data())) {
+        transaction.set(leaderboardRef, { ...leaderboardEntry, updatedAt: serverTimestamp() });
+      }
+    });
+
+    return { runId, source: 'firebase' };
+  } catch (err) {
+    console.error('Firebase save failed, falling back to local storage:', err);
+    const runs = readLocalJson(LOCAL_RUNS_KEY, []);
+    const leaderboard = readLocalJson(LOCAL_LEADERBOARD_KEY, {});
+    const localRun = { ...serializeLocalDates(runPayload), runId, createdAt: completedDate.toISOString() };
+    const localEntry = { ...serializeLocalDates(leaderboardEntry), duration: formatDurationSeconds(durationSeconds) };
+
+    runs.push(localRun);
+    if (isBetterScore(localEntry, leaderboard[employeeKey])) {
+      leaderboard[employeeKey] = localEntry;
     }
-  });
-
-  return { runId, source: 'firebase' };
+    writeLocalJson(LOCAL_RUNS_KEY, runs);
+    writeLocalJson(LOCAL_LEADERBOARD_KEY, leaderboard);
+    return { runId, source: 'local-fallback' };
+  }
 }
 
 export async function getAdminRuns() {

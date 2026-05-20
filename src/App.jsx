@@ -150,9 +150,15 @@ function App() {
       levels,
     })
       .then((result) => {
+        let msg = '成績已儲存在本機測試資料。';
+        if (result.source === 'firebase') {
+          msg = '成績已寫入 Firebase。';
+        } else if (result.source === 'local-fallback') {
+          msg = 'Firebase 連線失敗，成績已自動儲存於本機。';
+        }
         setSaveState({
           status: 'saved',
-          message: result.source === 'firebase' ? '成績已寫入 Firebase。' : '成績已儲存在本機測試資料。',
+          message: msg,
         });
         refreshLeaderboard();
       })
