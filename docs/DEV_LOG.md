@@ -64,3 +64,11 @@
   - `assets/characters/hero_male_failure.png`
   - `assets/characters/hero_female_failure.png`
 - 第一關技能卡依角色使用男 / 女對應圖。
+
+## 2026-05-20 Git 初始化與環境配置
+
+已完成：
+- 初始化 Git 儲存庫並建立第一個 baseline commit，將目前的 MVP 程式、美術 Prompt Bible、生成圖片、雙角色 5 階破損透明圖、動態音效等全數納入版本控制中。
+- 建立 `.env.local`，填入本機 Emulator 專屬之 dummy 變數，設定 `VITE_USE_FIREBASE_EMULATOR=true`，讓本機 dev 伺服器啟動時能即刻連入 Emulator，同時在沒有 Firebase 正式憑證時也可以提供穩定的本地測試通道。
+- 執行 `npm run build` 成功建置。
+

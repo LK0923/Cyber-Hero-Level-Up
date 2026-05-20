@@ -299,3 +299,21 @@ Phase 2 建議順序：
 - 用實際瀏覽器完成手機 10 關完整 smoke test。
 - 建立 Firebase Emulator 測試資料並驗證 Firestore rules。
 - 若要完全符合「正式破損圖」規格，仍建議產出男 / 女勇者各 5 階獨立 PNG，替換目前的 CSS 合成破損層。
+
+---
+
+## 10. 2026-05-20 Git 初始化與本機環境變數配置
+
+已完成：
+
+- **Git 版本控制初始化**：正式初始化本機 Git 儲存庫，並建立第一個完整 baseline commit (包含所有 MVP 設計程式、Phaser 特效、動態音效合成、破損圖片等)。
+- **本機開發環境配置**：複製 `.env.example` 並建立 `.env.local`。預設開啟 Firebase Emulator 模式 (`VITE_USE_FIREBASE_EMULATOR=true`)，並填入 dummy 專案設定值，確保開發者在本機啟動專案時能自動偵測到 Firebase 連線，並直接連至本地 Emulator 進行模擬測試。
+- **建置驗證**：執行 `npm run build` 通過，打包及 Chunk 拆分正常。
+
+待下一輪：
+
+1. **Firebase Emulator 測試資料與 Rules 驗證**：使用 `npx firebase-tools emulators:start --only firestore,hosting` 啟動本地模擬器，並透過前端模擬 10 關答題與排行榜寫入，驗證安全規則 (`firestore.rules`) 是否正確發揮攔截與保護作用。
+2. **行動裝置完整流程 Smoke Test**：在實際手機或 Chrome DevTools 行動模擬器下跑完 10 關，確認 canvas、對話框與 UI 元素不會溢出。
+3. **管理者後台權限與登入 UI**：補強管理匯出頁面的 Firebase Auth 登入防護，使 rules 在線上環境下能拒絕未授權的資料存取。
+4. **多語系 JSON 翻譯填寫**：建立英文、泰文、印尼文的 JSON 資料檔 (`content.en.json` 等)。
+
