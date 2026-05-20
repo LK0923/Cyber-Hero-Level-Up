@@ -12,7 +12,9 @@ const requiredKeys = ['apiKey', 'authDomain', 'projectId', 'appId'];
 export const firebaseEnabled = requiredKeys.every((key) => Boolean(firebaseConfig[key]));
 
 let db = null;
+let auth = null;
 let emulatorConnected = false;
+let authEmulatorConnected = false;
 
 export async function getFirebaseDb() {
   if (!firebaseEnabled) return null;
@@ -33,4 +35,25 @@ export async function getFirebaseDb() {
   }
 
   return db;
+}
+
+export async function getFirebaseAuth() {
+  if (!firebaseEnabled) return null;
+  if (auth) return auth;
+
+  const { initializeApp } = await import('firebase/app');
+  const { connectAuthEmulator, getAuth } = await import('firebase/auth');
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+
+  if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true' && !authEmulatorConnected) {
+    connectAuthEmulator(
+      auth,
+      `http://${import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1'}:9099`,
+      { disableWarnings: true }
+    );
+    authEmulatorConnected = true;
+  }
+
+  return auth;
 }

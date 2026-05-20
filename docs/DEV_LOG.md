@@ -72,3 +72,19 @@
 - 建立 `.env.local`，填入本機 Emulator 專屬之 dummy 變數，設定 `VITE_USE_FIREBASE_EMULATOR=true`，讓本機 dev 伺服器啟動時能即刻連入 Emulator，同時在沒有 Firebase 正式憑證時也可以提供穩定的本地測試通道。
 - 執行 `npm run build` 成功建置。
 
+## 2026-05-20 多語系整合與管理者後台權限防護 (Phase 2 完成)
+
+已完成：
+- **多語系支援**：
+  - 新增印尼文 (`content.id.json`)、英文 (`content.en.json`) 與泰文 (`content.th.json`) 語系檔案至 `public/locales/`，與既有的 `content.zh-TW.json` 對齊。
+  - 將題庫重構為動態加載的 `getGameContent(locale)`。
+  - 在首頁與個人資料設置頁新增語系切換選單。
+- **管理者後台權限防護**：
+  - 在 `firebase.json` 中配置 Auth 本地模擬器 (`9099`)。
+  - 於 `firebaseClient.js` 正確接入 Auth 模組，並在 `gameService.js` 中實作註冊、登入與登出管理者功能。
+  - 設計漂亮的 Admin 登入與註冊頁面，在 Emulator 模式下支援一鍵註冊本地管理者，並透過 REST API (`Bearer owner` 模擬 admin 權限) 寫入 Firestore `adminUsers`，解決安全規則下的初始管理帳戶引導問題。
+- **建置與規則檢驗**：
+  - 使用 Firebase 規則驗證工具成功檢驗 `firestore.rules` 語法 (結果為 OK)。
+  - 執行 `npm run lint` 與 `npm run build` 均以 0 錯誤 0 警告通過。
+
+

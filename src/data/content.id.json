@@ -1,0 +1,638 @@
+{
+  "meta": {
+    "projectName": "Cyber Hero - Level Up",
+    "locale": "id",
+    "version": "0.1.0",
+    "updatedAt": "2026-05-20",
+    "description": "Data konten Bahasa Indonesia untuk 10 level MVP, digunakan untuk alur game, kumpulan soal, bos, kartu keahlian, dan teks UI."
+  },
+  "heroes": [
+    {
+      "id": "male",
+      "name": "Ksatria Siber",
+      "role": "Ksatria Pertahanan",
+      "style": "Bersemangat, Jarak Dekat, Bertahan",
+      "weapon": "Pedang Raksasa Firewall",
+      "intro": "Pahlawan bersemangat dengan kekuatan firewall, ahli dalam menebas tautan mencurigakan kembali ke folder spam.",
+      "victoryLine": "Keamanan siber berhasil dilindungi! Keamanan perusahaan aman bersamaku!"
+    },
+    {
+      "id": "female",
+      "name": "Penyihir Siber",
+      "role": "Penyihir Siber",
+      "style": "Anggun, Lincah, Tipe Barrier",
+      "weapon": "Tongkat Sihir Siber",
+      "intro": "Melindungi data dengan pelindung barrier, cahaya bintang, dan sihir pengetahuan, membuat virus dan penipuan tersesat dengan sendirinya.",
+      "victoryLine": "Keamanan siber berhasil ditingkatkan! Keamanan perusahaan aman bersamaku!"
+    }
+  ],
+  "damageStates": [
+    {
+      "minWrong": 0,
+      "maxWrong": 0,
+      "label": "Peralatan Utuh",
+      "line": "Peralatan bersinar terang, aura keamanan siber aktif sepenuhnya."
+    },
+    {
+      "minWrong": 1,
+      "maxWrong": 2,
+      "label": "Sedikit Kotor",
+      "line": "Jubah terkena beberapa paket data error, masih siap bertarung."
+    },
+    {
+      "minWrong": 3,
+      "maxWrong": 4,
+      "label": "Senjata Retak",
+      "line": "Senjata mulai retak; konsep keamanan siber Anda perlu diperbaiki."
+    },
+    {
+      "minWrong": 5,
+      "maxWrong": 6,
+      "label": "Zirah Rusak",
+      "line": "Cat zirah mulai mengelupas; silakan gunakan penilaian yang tenang."
+    },
+    {
+      "minWrong": 7,
+      "maxWrong": 10,
+      "label": "Berasap & Letih",
+      "line": "Peralatan berasap, tetapi semangat pahlawan tetap membara."
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-01",
+      "order": 1,
+      "topic": "Phishing",
+      "title": "Email Phishing Mengetuk Pintu",
+      "boss": {
+        "id": "phishing-fiend",
+        "name": "Iblis Email Phishing",
+        "level": 10,
+        "visualKeywords": ["jubah hitam", "cahaya ungu jahat", "alat pancing", "kait pancing", "amplop", "halaman login palsu"],
+        "introLine": "Hehehe, email ini terlihat sangat darurat dan asli. Apakah kamu berani mengkliknya?",
+        "attackLine": "Mantra Pemberitahuan Darurat! Klik dan dapatkan paket mewah halaman login palsu!",
+        "defeatedLine": "Sialan, kamu benar-benar memeriksa pengirim dan tautan terlebih dahulu!"
+      },
+      "question": "Anda menerima email yang mengaku dari IT Perusahaan, meminta Anda untuk segera mengklik tautan untuk masuk kembali, jika tidak, akun Anda akan ditangguhkan. Tindakan teraman adalah?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Segera masuk melalui tautan tersebut, karena email tampak sangat darurat",
+          "isCorrect": false,
+          "feedback": "Rasa darurat adalah taktik umum dalam phishing; berhentilah sejenak saat terasa mendesak."
+        },
+        {
+          "id": "B",
+          "text": "Verifikasi pengirim, arahkan kursor untuk memeriksa tautan, dan verifikasi melalui saluran IT resmi jika perlu",
+          "isCorrect": true,
+          "feedback": "Benar! Memeriksa sumber dan tautan terlebih dahulu akan memblokir halaman phishing."
+        },
+        {
+          "id": "C",
+          "text": "Balas email dengan nama pengguna dan kata sandi Anda, meminta mereka untuk menanganinya",
+          "isCorrect": false,
+          "feedback": "Kredensial tidak boleh dikirim melalui email kepada siapa pun."
+        },
+        {
+          "id": "D",
+          "text": "Kirimkan ke rekan kerja untuk melihat apakah mereka bisa mengkliknya",
+          "isCorrect": false,
+          "feedback": "Jangan menyebarkan email mencurigakan. Laporkan atau verifikasi saja."
+        }
+      ],
+      "explanation": "Email phishing menggunakan taktik darurat, ancaman, atau hadiah menarik. Ketika ada permintaan kredensial, pembayaran, atau kata sandi, verifikasi pengirim, domain tautan, dan gunakan saluran IT resmi.",
+      "skillCard": {
+        "id": "skill-01-phishing-shield",
+        "name": "Perisai Tutup Panci Pendeteksi Phishing",
+        "rarity": "R",
+        "effect": "Membentuk pelindung untuk memblokir tautan mencurigakan dan halaman login palsu.",
+        "securityPoint": "Jangan mengklik tautan mencurigakan atau membuka lampiran yang aneh; verifikasi pengirim dan URL terlebih dahulu.",
+        "iconConcept": "Perisai biru, kait amplop ditandai dengan lingkaran radar, desain pelindung berbentuk tutup panci."
+      }
+    },
+    {
+      "id": "stage-02",
+      "order": 2,
+      "topic": "Weak Password",
+      "title": "Jangan Biarkan Kata Sandi Telanjang",
+      "boss": {
+        "id": "password-streaker",
+        "name": "Si Telanjang Kata Sandi",
+        "level": 12,
+        "visualKeywords": ["papan kata sandi rusak", "ikon gembok terbuka", "papan sensor", "ekspresi panik", "garis peringatan merah"],
+        "introLine": "Haha! Tanggal lahir + 1234 adalah jalan pintas masuk tercepat dalam hidup!",
+        "attackLine": "Tabrakan Kata Sandi Lemah! Pertahanan akun Anda akan segera lepas!",
+        "defeatedLine": "Apa? Kamu menggunakan kata sandi panjang dan mengaktifkan MFA? Biarkan aku memakai celana dulu!"
+      },
+      "question": "Manakah dari praktik kata sandi berikut yang paling aman?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Gunakan tanggal lahir Anda ditambah 1234 agar mudah diingat",
+          "isCorrect": false,
+          "feedback": "Tanggal lahir, nomor telepon, dan angka berurutan sangat mudah ditebak."
+        },
+        {
+          "id": "B",
+          "text": "Gunakan kata sandi yang sama untuk semua sistem agar tidak lupa",
+          "isCorrect": false,
+          "feedback": "Jika satu kata sandi bocor, semua sistem lain akan ikut jatuh."
+        },
+        {
+          "id": "C",
+          "text": "Gunakan kata sandi yang panjang, unik, dan aktifkan Autentikasi Multi-Faktor (MFA)",
+          "isCorrect": true,
+          "feedback": "Benar! Kata sandi panjang, unik, dengan MFA adalah kunci keamanan akun."
+        },
+        {
+          "id": "D",
+          "text": "Tempel kata sandi Anda di catatan tempel di samping monitor",
+          "isCorrect": false,
+          "feedback": "Catatan tempel adalah pameran publik untuk kata sandi. Sangat tidak disarankan."
+        }
+      ],
+      "explanation": "Hindari informasi pribadi, pola umum, atau menggunakan kembali kata sandi. Gunakan pengelola kata sandi untuk membuat kata sandi yang panjang, dan aktifkan autentikasi multi-faktor.",
+      "skillCard": {
+        "id": "skill-02-password-belt",
+        "name": "Ikat Pinggang Pengencang Sandi",
+        "rarity": "R",
+        "effect": "Mengikat kata sandi yang longgar dengan erat, meningkatkan pertahanan akun.",
+        "securityPoint": "Gunakan kata sandi yang panjang, berbeda untuk setiap sistem, dan aktifkan MFA.",
+        "iconConcept": "Gembok, kata sandi tanda bintang, ikat pinggang lucu, cahaya perlindungan biru."
+      }
+    },
+    {
+      "id": "stage-03",
+      "order": 3,
+      "topic": "Unknown Device",
+      "title": "USB Bukan Kotak Harta Karun Rahasia",
+      "boss": {
+        "id": "usb-ghost-king",
+        "name": "Raja Hantu USB",
+        "level": 14,
+        "visualKeywords": ["USB raksasa", "api hantu", "asap hitam", "port aneh", "label tanda tanya"],
+        "introLine": "Menemukan USB gratis di lantai. Colokkan saja, mengapa tidak?",
+        "attackLine": "Kerasukan Perangkat Tidak Dikenal! Biarkan komputer Anda mulai berpesta secara otomatis!",
+        "defeatedLine": "Kamu malah tidak mencolokkannya dan menyerahkannya kepada IT untuk diperiksa!?"
+      },
+      "question": "Anda menemukan USB flash drive tanpa label di koridor perusahaan. Apa yang harus Anda lakukan?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Colokkan ke komputer Anda untuk melihat apa yang ada di dalamnya",
+          "isCorrect": false,
+          "feedback": "USB tidak dikenal mungkin mengandung malware. Jangan colokkan ke perangkat perusahaan."
+        },
+        {
+          "id": "B",
+          "text": "Bawa pulang dan colokkan ke PC pribadi Anda saja",
+          "isCorrect": false,
+          "feedback": "Perangkat pribadi juga dapat terinfeksi dan memengaruhi perusahaan secara tidak langsung."
+        },
+        {
+          "id": "C",
+          "text": "Serahkan ke IT atau petugas keamanan; jangan mencolokkannya sendiri",
+          "isCorrect": true,
+          "feedback": "Benar! Serahkan perangkat tidak dikenal ke bagian layanan IT untuk diperiksa."
+        },
+        {
+          "id": "D",
+          "text": "Berikan kepada rekan kerja yang mungkin membutuhkannya",
+          "isCorrect": false,
+          "feedback": "Perangkat mencurigakan tidak boleh disebarluaskan."
+        }
+      ],
+      "explanation": "USB atau perangkat eksternal yang tidak dikenal mungkin memiliki malware tersembunyi. Jangan pernah mencolokkannya sendiri; serahkan ke IT atau petugas keamanan sesuai prosedur.",
+      "skillCard": {
+        "id": "skill-03-usb-finger",
+        "name": "Telunjuk Sakti Anti-Colok USB",
+        "rarity": "R",
+        "effect": "Menjulurkan telunjuk suci untuk menahan keinginan mencolokkan USB sembarangan.",
+        "securityPoint": "Jangan menghubungkan perangkat eksternal tidak dikenal ke peralatan perusahaan.",
+        "iconConcept": "Jari membentuk tanda silang, USB disegel, tanda larangan merah, cahaya aman biru-putih."
+      }
+    },
+    {
+      "id": "stage-04",
+      "order": 4,
+      "topic": "Social Engineering",
+      "title": "IT Palsu Juga Jago Berakting",
+      "boss": {
+        "id": "fake-it-engineer",
+        "name": "Teknisi IT Palsu",
+        "level": 16,
+        "visualKeywords": ["lencana palsu", "headset", "topeng penyamaran", "laptop", "gelembung percakapan"],
+        "introLine": "Saya dari IT. Tolong sebutkan kode verifikasi Anda kepada saya, sekarang juga, terima kasih.",
+        "attackLine": "Menyamar sebagai Saluran Dukungan! Mengubah kepercayaan menjadi kekuatan serangan!",
+        "defeatedLine": "Kamu malah menutup telepon dan menelepon kembali via nomor resmi! Terlalu berhati-hati!"
+      },
+      "question": "Seseorang menelepon mengaku sebagai IT, mengatakan mereka sedang mengatasi masalah, dan meminta kode sandi satu kali (OTP) Anda. Apa yang harus Anda lakukan?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Berikan kode tersebut, karena mereka mengaku sebagai IT",
+          "isCorrect": false,
+          "feedback": "Kode OTP adalah kunci login Anda. Jangan pernah memberitahukannya kepada siapa pun."
+        },
+        {
+          "id": "B",
+          "text": "Minta mereka menunggu, dan verifikasi melalui saluran kontak IT resmi perusahaan",
+          "isCorrect": true,
+          "feedback": "Benar! Gunakan saluran resmi untuk memverifikasi identitas, mengamankan akun Anda."
+        },
+        {
+          "id": "C",
+          "text": "Asalkan mereka tahu nama Anda, mereka pasti IT asli",
+          "isCorrect": false,
+          "feedback": "Nama dan departemen Anda dapat dengan mudah dikumpulkan; itu tidak membuktikan identitas."
+        },
+        {
+          "id": "D",
+          "text": "Tangkapan layar kode SMS tersebut dan kirimkan kepada mereka",
+          "isCorrect": false,
+          "feedback": "Tangkapan layar juga dapat membocorkan OTP atau informasi sensitif lainnya."
+        }
+      ],
+      "explanation": "Rekayasa sosial mengeksploitasi otoritas, urgensi, dan keakraban. Tangani OTP, kata sandi, dan akses jarak jauh dengan hati-hati; verifikasi melalui saluran resmi.",
+      "skillCard": {
+        "id": "skill-04-otp-silence",
+        "name": "Mantra Kunci Mulut Simpan Kode Verifikasi",
+        "rarity": "SR",
+        "effect": "Menyimpan OTP dalam botol kaca pengaman, tidak akan bocor siapa pun yang bertanya.",
+        "securityPoint": "OTP, kata sandi, dan tautan setel ulang sandi tidak boleh dibagikan kepada orang lain.",
+        "iconConcept": "Botol kaca mengunci OTP 6 digit, mulut dengan ritsleting rapat, cahaya hijau-emas."
+      }
+    },
+    {
+      "id": "stage-05",
+      "order": 5,
+      "topic": "Ransomware",
+      "title": "Hentikan Penyebaran Ransomware",
+      "boss": {
+        "id": "ransomware-king",
+        "name": "Raja Ransomware",
+        "level": 20,
+        "visualKeywords": ["rantai belenggu", "hitung mundur", "jendela tebusan", "peringatan merah-hitam", "file terenkripsi"],
+        "introLine": "File-filemu terlihat sangat cocok untuk koleksi enkripsi saya!",
+        "attackLine": "Enkripsi Rantai Hitung Mundur! 3, 2, 1, datamu menjadi sandera!",
+        "defeatedLine": "Kamu malah langsung mencabut jaringan, melaporkan, dan membiarkan perangkat! Penyebaran saya terputus!"
+      },
+      "question": "Jika Anda mencurigai komputer Anda terinfeksi virus tebusan (Ransomware) dan file dienkripsi dengan cepat, apa langkah pertama yang terbaik?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Lanjutkan bekerja dan buka file penting dengan cepat untuk memeriksa kerusakan",
+          "isCorrect": false,
+          "feedback": "Melanjutkan aktivitas dapat memperburuk enkripsi atau penyebaran."
+        },
+        {
+          "id": "B",
+          "text": "Putuskan koneksi jaringan segera (cabut kabel LAN/matikan Wifi) dan laporkan ke IT atau keamanan siber",
+          "isCorrect": true,
+          "feedback": "Benar! Hentikan penyebaran terlebih dahulu, lalu biarkan tim ahli yang menanganinya."
+        },
+        {
+          "id": "C",
+          "text": "Bayar uang tebusan sendiri agar masalah cepat selesai",
+          "isCorrect": false,
+          "feedback": "Membayar tebusan tidak menjamin pemulihan data dan mendanai serangan di masa depan."
+        },
+        {
+          "id": "D",
+          "text": "Kirim file mencurigakan melalui email ke rekan kerja untuk membantu Anda menguji",
+          "isCorrect": false,
+          "feedback": "Jangan pernah mengirim file yang berpotensi terinfeksi kepada orang lain."
+        }
+      ],
+      "explanation": "Saat mencurigai infeksi ransomware, isolasi perangkat dari jaringan, pertahankan kondisi perangkat, dan laporkan segera. Jangan pernah membayar tebusan, menghapus file, atau membagikan file terinfeksi.",
+      "skillCard": {
+        "id": "skill-05-disconnect-blade",
+        "name": "Pedang Pemutus Jaringan",
+        "rarity": "SSR",
+        "effect": "Seketika memotong jalur penyebaran virus, menjaga peluang pemulihan data.",
+        "securityPoint": "Jika dicurigai terinfeksi, segera isolasi perangkat dan laporkan, jangan ditangani sendiri.",
+        "iconConcept": "Cahaya pedang memotong kabel jaringan, rantai tebusan hancur, cahaya ungu-emas."
+      }
+    },
+    {
+      "id": "stage-06",
+      "order": 6,
+      "topic": "QR Code Scam",
+      "title": "Perhatikan Baik-Baik Sebelum Memindai QR",
+      "boss": {
+        "id": "fake-qr-merchant",
+        "name": "Pedagang QR Palsu",
+        "level": 22,
+        "visualKeywords": ["QR Code", "papan stan", "kupon palsu", "kaca pembesar", "stiker penutup"],
+        "introLine": "Penawaran terbatas! Pindai QR code ini, bagi-bagi info akun gratis!",
+        "attackLine": "Mantra Pindai Kupon Palsu! Terlihat menguntungkan, sebenarnya jebakan!",
+        "defeatedLine": "Kamu malah memeriksa tautan dan sumbernya, serta menolak memindai stiker aneh!"
+      },
+      "question": "Anda melihat stiker QR Code aneh di pantry bertuliskan 'Kupon gratis untuk karyawan perusahaan'. Apa yang harus Anda lakukan?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Segera pindai, barang gratis adalah yang terbaik",
+          "isCorrect": false,
+          "feedback": "QR Code tidak dikenal dapat mengarah ke situs phishing atau tautan berbahaya."
+        },
+        {
+          "id": "B",
+          "text": "Pindai saja, dan baru masukkan kredensial jika diminta untuk login",
+          "isCorrect": false,
+          "feedback": "Harap sangat waspada jika diminta untuk login dari sumber tidak dikenal."
+        },
+        {
+          "id": "C",
+          "text": "Pastikan apakah ada pengumuman resmi perusahaan, dan periksa URL sebelum memindai",
+          "isCorrect": true,
+          "feedback": "Benar! Periksa sumber dan URL terlebih dahulu; jangan tertipu promosi palsu."
+        },
+        {
+          "id": "D",
+          "text": "Ambil foto dan kirimkan ke obrolan grup agar semua orang bisa mendapatkannya",
+          "isCorrect": false,
+          "feedback": "Jangan membantu menyebarkan tautan mencurigakan sebelum verifikasi selesai."
+        }
+      ],
+      "explanation": "QR Code hanyalah URL dalam bentuk gambar. Pastikan sumbernya sebelum memindai, periksa domain setelah membuka, dan jangan pernah memasukkan kredensial pada halaman tidak tepercaya.",
+      "skillCard": {
+        "id": "skill-06-qr-magnifier",
+        "name": "Kaca Pembesar Penyingkap QR",
+        "rarity": "SR",
+        "effect": "Mengungkap URL asli di balik QR Code, menyingkap penawaran palsu.",
+        "securityPoint": "Verifikasi sumber sebelum memindai, dan periksa URL setelah membuka.",
+        "iconConcept": "Kaca pembesar menyingkap monster bertopeng di balik QR Code, cahaya hijau-emas."
+      }
+    },
+    {
+      "id": "stage-07",
+      "order": 7,
+      "topic": "Patching",
+      "title": "Jangan Tunda Pembaruan Terus-Menerus",
+      "boss": {
+        "id": "patch-procrastination-beast",
+        "name": "Monster Penunda Pembaruan",
+        "level": 24,
+        "visualKeywords": ["jam alarm", "ingatkan nanti", "stiker patch", "perisai sistem retak", "ekspresi malas"],
+        "introLine": "Pembaruan? Klik 'ingatkan nanti' saja, nanti berarti selamanya!",
+        "attackLine": "Sinar Tunggu Nanti! Biarkan celah keamanan bersantai di sofa sistem Anda!",
+        "defeatedLine": "Kamu malah menjadwalkan waktu untuk pembaruan! Sofa celah keamanan saya disingkirkan!"
+      },
+      "question": "Notifikasi pembaruan keamanan sistem muncul, tetapi Anda sedang sibuk. Tindakan terbaik adalah?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Selalu klik 'ingatkan nanti'; selama komputer masih bisa digunakan, tidak apa-apa",
+          "isCorrect": false,
+          "feedback": "Menunda pembaruan terus-menerus membiarkan celah keamanan yang diketahui tetap terbuka."
+        },
+        {
+          "id": "B",
+          "text": "Cari waktu yang tepat untuk memperbarui, dan mulai ulang perangkat sesuai aturan perusahaan jika perlu",
+          "isCorrect": true,
+          "feedback": "Benar! Pembaruan keamanan memperbaiki celah keamanan kritis yang ditemukan."
+        },
+        {
+          "id": "C",
+          "text": "Matikan fitur pembaruan sepenuhnya agar tidak mengganggu waktu kerja",
+          "isCorrect": false,
+          "feedback": "Mematikan pembaruan akan membuat risiko menumpuk."
+        },
+        {
+          "id": "D",
+          "text": "Cari file pembaruan dari internet dan instal sendiri",
+          "isCorrect": false,
+          "feedback": "Pembaruan harus menggunakan saluran resmi atau yang disetujui perusahaan."
+        }
+      ],
+      "explanation": "Pembaruan keamanan memperbaiki celah keamanan yang diketahui. Jika diizinkan perusahaan, selesaikan pembaruan pada waktu yang tepat, hindari penundaan yang lama.",
+      "skillCard": {
+        "id": "skill-07-patch-rocket",
+        "name": "Peluncur Roket Pembaruan Cepat",
+        "rarity": "R",
+        "effect": "Meniup opsi 'ingatkan nanti' hingga hilang, mengirimkan patch pembaruan tepat waktu.",
+        "securityPoint": "Perbarui sistem dan perangkat lunak secara berkala untuk menutup celah keamanan yang diketahui.",
+        "iconConcept": "Peluncur roket menembakkan stiker patch, jam alarm meledak, cahaya biru."
+      }
+    },
+    {
+      "id": "stage-08",
+      "order": 8,
+      "topic": "Privilege Management",
+      "title": "Akses Berlebih Bukan Berarti Keren",
+      "boss": {
+        "id": "permission-abuse-mage",
+        "name": "Penyihir Penyalahguna Hak Akses",
+        "level": 26,
+        "visualKeywords": ["banyak kunci", "mahkota kebesaran", "gulungan hak akses", "stempel admin", "jubah mengembang"],
+        "introLine": "Berikan saya hak akses admin untuk semua sistem! Kemudahan adalah segalanya!",
+        "attackLine": "Ayunan Badai Master Key! Buka semua pintu data!",
+        "defeatedLine": "Hak akses minimum? Pemeriksaan berkala? Mahkota saya mengecil!"
+      },
+      "question": "Seorang rekan memerlukan hak akses tingkat tinggi sementara untuk proyek jangka pendek. Apa yang harus dilakukan setelah proyek berakhir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Pertahankan hak akses tersebut, siapa tahu nanti diperlukan lagi",
+          "isCorrect": false,
+          "feedback": "Mempertahankan akses tingkat tinggi yang tidak perlu meningkatkan risiko penyalahgunaan akun."
+        },
+        {
+          "id": "B",
+          "text": "Lakukan penyesuaian atau pencabutan akses kembali ke tingkat yang diperlukan sesuai prosedur",
+          "isCorrect": true,
+          "feedback": "Benar! Akses harus mengikuti prinsip hak akses minimum yang diperlukan."
+        },
+        {
+          "id": "C",
+          "text": "Bagikan akun dan akses tersebut kepada anggota proyek lain yang membutuhkannya",
+          "isCorrect": false,
+          "feedback": "Akun tidak boleh digunakan bersama demi pertanggungjawaban yang jelas atas aktivitas pengguna."
+        },
+        {
+          "id": "D",
+          "text": "Tangkapan layar rincian akses dan bagikan di obrolan grup agar semua orang tahu",
+          "isCorrect": false,
+          "feedback": "Informasi hak akses adalah informasi sensitif, tidak boleh disebarkan secara sembarangan."
+        }
+      ],
+      "explanation": "Akses harus diberikan berdasarkan kebutuhan tugas dan dicabut setelah tugas selesai. Hak akses minimum mengurangi dampak jika akun disusupi.",
+      "skillCard": {
+        "id": "skill-08-permission-slim-fit",
+        "name": "Pakaian Pelangsing Hak Akses",
+        "rarity": "SR",
+        "effect": "Mengurangi hak akses berlebih hingga sesuai kebutuhan nyata, membuat aktivitas lebih aman.",
+        "securityPoint": "Berikan hak akses minimum sesuai peran; tinjau dan cabut secara berkala.",
+        "iconConcept": "Mahkota menyusut, kunci berkurang, lencana akses hijau-emas."
+      }
+    },
+    {
+      "id": "stage-09",
+      "order": 9,
+      "topic": "Data Leakage",
+      "title": "Jangan Buka Akses Publik di Penyimpanan Awan",
+      "boss": {
+        "id": "cloud-leak-dragon",
+        "name": "Naga Awan Kebocoran Data",
+        "level": 28,
+        "visualKeywords": ["awan", "tas dokumen robek", "kebocoran air", "tautan publik", "sayap naga"],
+        "introLine": "Bagikan file sebagai 'siapa saja yang memiliki tautan' - cepat sekali seperti terbang!",
+        "attackLine": "Pusaran Air Tautan Publik! Data mengalir deras ke cakrawala!",
+        "defeatedLine": "Kamu malah membatasi pengguna, menentukan batas waktu, dan memeriksa izin berbagi!?"
+      },
+      "question": "Anda perlu membagikan dokumen cloud berisi informasi internal kepada anggota proyek. Metode mana yang paling tepat?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Atur agar siapa saja yang memiliki tautan dapat melihat dokumen",
+          "isCorrect": false,
+          "feedback": "Tautan publik dapat diteruskan dengan mudah, menyebabkan kebocoran data internal."
+        },
+        {
+          "id": "B",
+          "text": "Bagikan hanya kepada anggota yang diperlukan, atur izin yang sesuai, dan tinjau secara berkala",
+          "isCorrect": true,
+          "feedback": "Benar! Membatasi audiens, izin, dan durasi mengurangi risiko kebocoran data."
+        },
+        {
+          "id": "C",
+          "text": "Unduh file tersebut lalu kirimkan ke ruang obrolan grup publik",
+          "isCorrect": false,
+          "feedback": "Data internal tidak boleh disebarkan di saluran publik atau saluran yang tidak disetujui."
+        },
+        {
+          "id": "D",
+          "text": "Berikan izin pengeditan (Editor) kepada semua orang agar lebih mudah",
+          "isCorrect": false,
+          "feedback": "Hak pengeditan harus dibatasi hanya untuk mereka yang benar-benar membutuhkannya."
+        }
+      ],
+      "explanation": "Batasi penerima dan izin saat berbagi dokumen cloud; hindari tautan publik untuk data sensitif. Tinjau dan hapus izin akses yang tidak diperlukan secara berkala.",
+      "skillCard": {
+        "id": "skill-09-share-lock",
+        "name": "Gembok Pengaman Izin Berbagi",
+        "rarity": "SSR",
+        "effect": "Menutup pintu akses file cloud, hanya mengizinkan anggota yang berwenang untuk masuk.",
+        "securityPoint": "Berbagi file cloud harus membatasi pengguna, izin akses, dan menentukan batas waktu.",
+        "iconConcept": "Folder cloud terkunci, tautan publik dipotong, barrier keamanan ungu-emas."
+      }
+    },
+    {
+      "id": "stage-10",
+      "order": 10,
+      "topic": "Synthesis",
+      "title": "Ujian Pembaruan Terakhir",
+      "boss": {
+        "id": "dark-ransom-overlord",
+        "name": "Raja Iblis Tebusan Kegelapan",
+        "level": 30,
+        "visualKeywords": ["mahkota hitam", "gembok", "bola virus", "pusaran data", "ikon serangan multi-arah"],
+        "introLine": "Saya menggabungkan phishing, kata sandi lemah, celah keamanan, dan kebocoran data untuk menghancurkanmu sekaligus!",
+        "attackLine": "Serangan Hibrida Siber Gelap! Kelalaian kecil akan menjadi masalah besar!",
+        "defeatedLine": "Kamu mengaktifkan verifikasi, pembaruan, hak akses minimum, dan cadangan data lengkap? Curang!"
+      },
+      "question": "Manakah dari kebiasaan sehari-hari berikut yang secara keseluruhan paling mengurangi risiko keamanan siber?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Mengklik tautan apa saja, menggunakan kata sandi yang sama, dan selalu menunda pembaruan",
+          "isCorrect": false,
+          "feedback": "Ini adalah menu kombo mewah favorit Raja Iblis Tebusan Kegelapan."
+        },
+        {
+          "id": "B",
+          "text": "Hanya memasang antivirus lalu mengabaikan aspek lainnya",
+          "isCorrect": false,
+          "feedback": "Antivirus hanyalah satu lapisan pertahanan; perilaku pengguna yang baik tetaplah yang utama."
+        },
+        {
+          "id": "C",
+          "text": "Verifikasi hal mencurigakan, kata sandi unik, pembaruan berkala, hak akses minimum, dan segera laporkan anomali",
+          "isCorrect": true,
+          "feedback": "Benar! Pertahanan berlapis ditambah pelaporan cepat adalah inti dari peningkatan level keamanan siber."
+        },
+        {
+          "id": "D",
+          "text": "Saat menemukan masalah, coba selesaikan sendiri dulu agar tidak merepotkan IT",
+          "isCorrect": false,
+          "feedback": "Anomali sistem harus segera dilaporkan; menundanya dapat memperluas tingkat kerusakan."
+        }
+      ],
+      "explanation": "Keamanan siber tidak bergantung pada satu alat saja, melainkan kombinasi dari verifikasi, perlindungan akun, pembaruan, kontrol hak akses, perlindungan data, dan pelaporan.",
+      "skillCard": {
+        "id": "skill-10-zero-trust-seal",
+        "name": "Segel Kebenaran Zero Trust",
+        "rarity": "SSR",
+        "effect": "Memanggil segel suci agung, mewajibkan setiap aktivitas mencurigakan untuk diverifikasi terlebih dahulu.",
+        "securityPoint": "Jangan berasumsi percaya pada siapa pun, perangkat, atau tautan apa pun; verifikasi terus-menerus dengan hak akses minimum.",
+        "iconConcept": "Segel emas-ungu, gembok, lingkaran verifikasi, Raja Iblis tersegel."
+      }
+    }
+  ],
+  "uiCopy": {
+    "home": {
+      "title": "Cyber Hero",
+      "subtitle": "Tantangan Keamanan Informasi Perusahaan",
+      "startButton": "Mulai Misi",
+      "leaderboardButton": "Papan Peringkat",
+      "soundToggle": "Suara"
+    },
+    "consent": {
+      "title": "Pemberitahuan Penggunaan Data",
+      "body": "Aktivitas ini adalah game pelatihan keamanan informasi internal perusahaan. Sistem akan mengumpulkan ID karyawan, nama asli, nama panggilan, pahlawan yang dipilih, jawaban pertanyaan, skor, durasi, dan waktu penyelesaian untuk mencatat partisipasi, menghitung skor, menghasilkan papan peringkat, dan kompilasi statistik. Papan peringkat hanya menampilkan nama panggilan, skor, durasi, dan pahlawan; ID karyawan atau nama asli tidak akan dipublikasikan. Percobaan berulang diizinkan; papan peringkat akan mengurutkan berdasarkan skor tertinggi Anda.",
+      "checkboxLabel": "Saya memahami dan menyetujui ketentuan penggunaan data di atas",
+      "continueButton": "Setuju & Lanjutkan"
+    },
+    "playerForm": {
+      "employeeIdLabel": "ID Karyawan",
+      "employeeIdPlaceholder": "misal, 0001",
+      "realNameLabel": "Nama Asli",
+      "nicknameLabel": "Nama Panggilan Pahlawan",
+      "nicknamePlaceholder": "2 hingga 12 karakter",
+      "continueButton": "Pilih Hero"
+    },
+    "story": {
+      "title": "Pasukan Tebusan Kegelapan Menyerang!",
+      "body": "Email phishing, kata sandi lemah, kode QR palsu, dan ransomware sedang menyerang dunia perusahaan. Anda dipilih sebagai Ksatria Siber. Tingkatkan level zirah Anda melalui keputusan yang tepat dan kalahkan 10 Boss keamanan siber.",
+      "startBattleButton": "Masuk ke Tahap 1"
+    },
+    "battle": {
+      "stageLabel": "Tahap {stage}",
+      "scoreLabel": "Skor",
+      "correctResult": "Benar! Serangan balasan Ksatria berhasil!",
+      "wrongResult": "Salah! Zirah Anda menerima kerusakan!",
+      "showCardButton": "Buka Kartu Keahlian",
+      "nextStageButton": "Tahap Berikutnya",
+      "finishButton": "Lihat Hasil"
+    },
+    "gacha": {
+      "title": "Mendapatkan Keahlian Sihir Baru!",
+      "tapToReveal": "Ketuk untuk Membuka",
+      "securityPointLabel": "Keamanan Utama"
+    },
+    "result": {
+      "title": "Peningkatan Level Berhasil!",
+      "perfect": "Skor sempurna! Anda adalah legenda keamanan siber perusahaan yang sesungguhnya.",
+      "great": "Kerja bagus! Keamanan sistem Anda telah ditingkatkan secara nyata.",
+      "pass": "Misi berhasil dilewati! Coba lagi agar menjadi lebih kuat.",
+      "retry": "Putaran ini agak babak belur, tetapi setiap putaran adalah peningkatan keahlian yang baik.",
+      "playAgainButton": "Main Lagi",
+      "leaderboardButton": "Papan Peringkat"
+    },
+    "leaderboard": {
+      "title": "Papan Peringkat Ksatria Siber",
+      "rank": "Peringkat",
+      "nickname": "Nama Panggilan",
+      "score": "Skor",
+      "time": "Durasi",
+      "hero": "Karakter"
+    },
+    "validation": {
+      "employeeIdInvalid": "Harap masukkan ID karyawan berupa 4 digit angka, misal 0001. Awalan huruf M akan ditambahkan secara otomatis.",
+      "required": "Kolom ini wajib diisi.",
+      "nicknameLength": "Nama panggilan harus memiliki panjang antara 2 hingga 12 karakter.",
+      "consentRequired": "Harap tandai kotak persetujuan untuk melanjutkan."
+    }
+  }
+}

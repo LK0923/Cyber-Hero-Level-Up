@@ -1,4 +1,4 @@
-import { firebaseEnabled, getFirebaseDb } from './firebaseClient.js';
+import { firebaseEnabled, getFirebaseDb, getFirebaseAuth } from './firebaseClient.js';
 
 const EVENT_ID = import.meta.env.VITE_EVENT_ID || '2026-security-week';
 const EVENT_SALT = import.meta.env.VITE_EVENT_SALT || 'mvp-local-salt';
@@ -176,7 +176,7 @@ export async function saveCompletedRun({ player, hero, answers, cards, startedAt
     employeeKey,
     realName: player.name.trim(),
     nickname: player.nickname.trim(),
-    language: 'zh-TW',
+    language: player.locale || 'zh-TW',
     characterType: hero.id,
     consentAccepted: true,
     consentAcceptedAt: new Date(player.consentAcceptedAt || completedAt),
@@ -330,3 +330,71 @@ function serializeLocalDates(value) {
     ]),
   );
 }
+
+export async function signInAdmin(email, password) {
+  if (!firebaseEnabled) return { uid: 'mock-admin', email };
+  const { signInWithEmailAndPassword } = await import('firebase/auth');
+  const auth = await getFirebaseAuth();
+  const userCredential = await signInWithEmailAndPassword(auth, email, password);
+  return userCredential.user;
+}
+
+export async function registerAdmin(email, password) {
+  if (!firebaseEnabled) return { uid: 'mock-admin', email };
+  const { createUserWithEmailAndPassword } = await import('firebase/auth');
+  const auth = await getFirebaseAuth();
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  const user = userCredential.user;
+
+  // In emulator mode, bypass rules using REST API to seed the admin user document
+  if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true') {
+    const host = import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1';
+    const port = import.meta.env.VITE_FIRESTORE_EMULATOR_PORT || 8080;
+    const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'cyber-hero-level-up';
+    const url = `http://${host}:${port}/v1/projects/${projectId}/databases/(default)/documents/adminUsers/${user.uid}`;
+    
+    await fetch(url, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': 'Bearer owner',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        fields: {
+          email: { stringValue: user.email },
+          isAdmin: { booleanValue: true },
+          createdAt: { timestampValue: new Date().toISOString() },
+        },
+      }),
+    });
+  } else {
+    // In production, write directly using firestore SDK (assumes current user already has admin permission, e.g. self-provisioning if allowed, or logs error)
+    const { doc, setDoc, serverTimestamp } = await import('firebase/firestore');
+    const db = await getFirebaseDb();
+    await setDoc(doc(db, 'adminUsers', user.uid), {
+      email: user.email,
+      isAdmin: true,
+      createdAt: serverTimestamp(),
+    });
+  }
+
+  return user;
+}
+
+export async function signOutAdmin() {
+  if (!firebaseEnabled) return;
+  const auth = await getFirebaseAuth();
+  const { signOut } = await import('firebase/auth');
+  await signOut(auth);
+}
+
+export async function onAdminAuthStateChanged(callback) {
+  if (!firebaseEnabled) {
+    callback({ uid: 'mock-admin', email: 'admin@local' });
+    return () => {};
+  }
+  const auth = await getFirebaseAuth();
+  const { onAuthStateChanged } = await import('firebase/auth');
+  return onAuthStateChanged(auth, callback);
+}
+
