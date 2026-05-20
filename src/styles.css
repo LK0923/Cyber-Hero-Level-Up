@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;700&display=swap');
+
 :root {
   color-scheme: dark;
   font-family: Inter, "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
@@ -52,6 +54,22 @@ button:disabled {
   border-radius: 28px;
   background: #121735;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Critical Damage Vignette Pulse */
+.phone-frame.critical-pulse-active {
+  animation: critical-pulse 1.6s infinite alternate;
+  border-color: rgba(255, 61, 74, 0.7) !important;
+}
+
+@keyframes critical-pulse {
+  0% {
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42), inset 0 0 12px rgba(255, 61, 74, 0.35);
+  }
+  100% {
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42), inset 0 0 38px rgba(255, 61, 74, 0.95);
+  }
 }
 
 .screen {
@@ -116,6 +134,31 @@ button:disabled {
     0 0 28px rgba(111, 247, 229, 0.38);
   font-size: 1.08rem;
   font-weight: 1000;
+  transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.home-start-button:hover {
+  transform: scale(1.03);
+  box-shadow:
+    0 20px 42px rgba(0, 0, 0, 0.5),
+    0 0 34px rgba(111, 247, 229, 0.55);
+  filter: brightness(1.08);
+}
+
+.home-start-button:active {
+  transform: scale(0.98);
+}
+
+.status-pill,
+.screen-heading span,
+.hud span,
+.final-boss-banner strong,
+.final-boss-banner span,
+.result-grid div strong,
+.admin-grid div strong,
+.rarity {
+  font-family: 'Orbitron', 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.05em;
 }
 
 .status-pill,
@@ -134,6 +177,11 @@ h2,
 h3,
 p {
   margin: 0;
+}
+
+h1, h2, h3 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
 h1 {
@@ -190,6 +238,7 @@ small {
   border-radius: 14px;
   padding: 13px 18px;
   font-weight: 900;
+  transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.15s ease, filter 0.15s ease;
 }
 
 .primary-button,
@@ -199,10 +248,35 @@ small {
   color: #10162f;
 }
 
+.primary-button:hover:not(:disabled),
+.hero-card button:hover:not(:disabled),
+.feedback button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(41, 211, 194, 0.42);
+  filter: brightness(1.08);
+}
+
+.primary-button:active:not(:disabled),
+.hero-card button:active:not(:disabled),
+.feedback button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .ghost-button {
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.08);
   color: #f8f1dc;
+  transition: all 0.15s ease;
+}
+
+.ghost-button:hover:not(:disabled) {
+  border-color: rgba(0, 242, 254, 0.55);
+  background: rgba(0, 242, 254, 0.14);
+  transform: translateY(-1px);
+}
+
+.ghost-button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .audio-controls {
@@ -248,9 +322,13 @@ small {
 .event-status,
 .admin-grid,
 .admin-run-list {
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(0, 242, 254, 0.22);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(16, 22, 47, 0.78);
+  backdrop-filter: blur(12px);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.38),
+    inset 0 0 14px rgba(0, 242, 254, 0.08);
 }
 
 .event-status {
@@ -882,6 +960,17 @@ small {
   font-weight: 800;
   font-size: 0.92rem;
   line-height: 1.22;
+  transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.answer-grid button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(41, 211, 194, 0.38);
+  background: #ffffff;
+}
+
+.answer-grid button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .feedback {
@@ -1005,13 +1094,33 @@ small {
   z-index: 5;
 }
 
-.rarity-sr {
-  border-color: #73ed83;
+.skill-card.rarity-r {
+  border-color: #5ee2ff;
+  box-shadow: 0 0 32px rgba(94, 226, 255, 0.18);
 }
 
-.rarity-ssr {
+.skill-card.rarity-sr {
+  border-color: #73ed83;
+  box-shadow: 
+    0 0 42px rgba(115, 237, 131, 0.32),
+    inset 0 0 20px rgba(115, 237, 131, 0.1);
+}
+
+.skill-card.rarity-ssr {
   border-color: #ffd84d;
-  box-shadow: 0 0 54px rgba(255, 216, 77, 0.34);
+  box-shadow: 
+    0 0 54px rgba(255, 216, 77, 0.45),
+    inset 0 0 24px rgba(255, 216, 77, 0.15);
+  animation: ssr-glow-pulse 2s infinite alternate;
+}
+
+@keyframes ssr-glow-pulse {
+  0% {
+    box-shadow: 0 0 44px rgba(255, 216, 77, 0.38), inset 0 0 18px rgba(255, 216, 77, 0.12);
+  }
+  100% {
+    box-shadow: 0 0 68px rgba(255, 216, 77, 0.58), inset 0 0 32px rgba(255, 216, 77, 0.22);
+  }
 }
 
 .result-grid {

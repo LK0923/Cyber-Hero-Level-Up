@@ -238,7 +238,7 @@ function App() {
 
   return (
     <main className="app-shell">
-      <div className="phone-frame">
+      <div className={`phone-frame ${damageStage >= 3 && view === views.BATTLE ? 'critical-pulse-active' : ''}`}>
         {view === views.HOME && (
           <Home
             player={player}
