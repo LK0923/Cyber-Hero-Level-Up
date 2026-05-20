@@ -1,0 +1,638 @@
+{
+  "meta": {
+    "projectName": "我持續升級",
+    "locale": "zh-TW",
+    "version": "0.1.0",
+    "updatedAt": "2026-05-17",
+    "description": "MVP 固定 10 關繁體中文內容資料，供前端遊戲流程、題庫、Boss、技能卡與 UI 文案使用。"
+  },
+  "heroes": [
+    {
+      "id": "male",
+      "name": "資安勇者",
+      "role": "防禦戰士",
+      "style": "熱血、近戰、防禦型",
+      "weapon": "資安巨劍",
+      "intro": "揮舞防火牆能量的熱血勇者，專門把可疑連結砍回垃圾郵件夾。",
+      "victoryLine": "資安守護成功！企業安全我來守護！"
+    },
+    {
+      "id": "female",
+      "name": "資安小魔女",
+      "role": "資安魔法師",
+      "style": "華麗、靈巧、結界型",
+      "weapon": "資安魔杖",
+      "intro": "用結界、星光與知識魔法守護資料，讓病毒和詐騙自動迷路。",
+      "victoryLine": "資安升級成功！公司安全我來守護！"
+    }
+  ],
+  "damageStates": [
+    {
+      "minWrong": 0,
+      "maxWrong": 0,
+      "label": "完整裝備",
+      "line": "裝備閃閃發亮，資安氣場全開。"
+    },
+    {
+      "minWrong": 1,
+      "maxWrong": 2,
+      "label": "衣服髒污",
+      "line": "披風沾到一點錯誤封包，還能打。"
+    },
+    {
+      "minWrong": 3,
+      "maxWrong": 4,
+      "label": "武器裂痕",
+      "line": "武器出現裂痕，資安觀念需要補丁。"
+    },
+    {
+      "minWrong": 5,
+      "maxWrong": 6,
+      "label": "裝備破損",
+      "line": "盔甲開始掉漆，請召喚冷靜判斷力。"
+    },
+    {
+      "minWrong": 7,
+      "maxWrong": 10,
+      "label": "冒煙狼狽",
+      "line": "裝備冒煙中，但勇者精神還在線。"
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-01",
+      "order": 1,
+      "topic": "Phishing",
+      "title": "釣魚信件來敲門",
+      "boss": {
+        "id": "phishing-fiend",
+        "name": "釣魚信件魔人",
+        "level": 10,
+        "visualKeywords": ["黑色斗篷", "紫色邪惡光效", "釣魚竿", "鉤子", "信封", "假登入頁"],
+        "introLine": "嘿嘿嘿，這封信看起來超急超像真的，你敢不敢點一下？",
+        "attackLine": "急件通知術！點下去就送你假登入頁豪華套餐！",
+        "defeatedLine": "可惡，你居然先查寄件者和連結！"
+      },
+      "question": "收到一封自稱公司 IT 的信，要求你立刻點連結重新登入帳號，否則帳號會被停用。你最安全的做法是？",
+      "options": [
+        {
+          "id": "A",
+          "text": "立刻點連結登入，因為信件寫得很緊急",
+          "isCorrect": false,
+          "feedback": "緊急感正是釣魚信常用招式，越急越要停一下。"
+        },
+        {
+          "id": "B",
+          "text": "確認寄件者、滑鼠檢查連結，必要時從官方入口或 IT 管道查證",
+          "isCorrect": true,
+          "feedback": "正確！先查證來源與連結，再從可信入口登入，能有效避開釣魚頁。"
+        },
+        {
+          "id": "C",
+          "text": "把帳號密碼回覆給對方，請他幫忙處理",
+          "isCorrect": false,
+          "feedback": "帳號密碼不能透過信件回覆給任何人。"
+        },
+        {
+          "id": "D",
+          "text": "轉寄給同事問問看，請大家一起點看看",
+          "isCorrect": false,
+          "feedback": "可疑信件不要擴散，應回報或查證。"
+        }
+      ],
+      "explanation": "釣魚信常用緊急、威脅或獎勵誘導點擊。遇到帳號、付款、密碼相關要求時，應確認寄件者、連結網域，並改從官方入口或 IT 管道查證。",
+      "skillCard": {
+        "id": "skill-01-phishing-shield",
+        "name": "釣魚雷達鍋蓋盾",
+        "rarity": "R",
+        "effect": "形成防護罩，阻擋可疑連結與假登入頁。",
+        "securityPoint": "不點可疑連結，不開可疑附件，先查證寄件者與網址。",
+        "iconConcept": "藍色盾牌、信封鉤子被雷達圈標記、鍋蓋造型防護。"
+      }
+    },
+    {
+      "id": "stage-02",
+      "order": 2,
+      "topic": "弱密碼",
+      "title": "密碼不要裸奔",
+      "boss": {
+        "id": "password-streaker",
+        "name": "密碼裸奔哥",
+        "level": 12,
+        "visualKeywords": ["破掉的密碼牌", "開鎖圖示", "遮羞牌", "驚慌表情", "紅色警示線"],
+        "introLine": "哈哈！生日加 1234 就是人生最快登入捷徑！",
+        "attackLine": "弱密碼裸奔衝撞！你的帳號防線快掉了！",
+        "defeatedLine": "什麼？你用了長密碼還開 MFA？我先去穿件褲子！"
+      },
+      "question": "以下哪一種密碼做法最安全？",
+      "options": [
+        {
+          "id": "A",
+          "text": "使用自己的生日加 1234，方便記憶",
+          "isCorrect": false,
+          "feedback": "生日、電話、連號都容易被猜中。"
+        },
+        {
+          "id": "B",
+          "text": "所有系統都用同一組密碼，才不會忘記",
+          "isCorrect": false,
+          "feedback": "一組密碼外洩，其他系統就會一起失守。"
+        },
+        {
+          "id": "C",
+          "text": "使用長且不重複的密碼，並啟用多因素認證",
+          "isCorrect": true,
+          "feedback": "正確！長密碼、不重複、搭配 MFA，是帳號防護基本功。"
+        },
+        {
+          "id": "D",
+          "text": "把密碼貼在螢幕旁，避免忘記",
+          "isCorrect": false,
+          "feedback": "便利貼是密碼的公開展覽，不建議。"
+        }
+      ],
+      "explanation": "密碼應避免使用個資、常見字串或重複使用。建議使用密碼管理工具產生長密碼，並開啟多因素認證。",
+      "skillCard": {
+        "id": "skill-02-password-belt",
+        "name": "密碼穿褲褲腰帶",
+        "rarity": "R",
+        "effect": "把裸奔密碼綁緊，提升帳號防禦力。",
+        "securityPoint": "使用長密碼、不同系統不同密碼，並啟用 MFA。",
+        "iconConcept": "鎖頭、星號密碼、搞笑腰帶、藍色防護光。"
+      }
+    },
+    {
+      "id": "stage-03",
+      "order": 3,
+      "topic": "不明裝置",
+      "title": "USB 不是神秘寶箱",
+      "boss": {
+        "id": "usb-ghost-king",
+        "name": "USB 鬼王",
+        "level": 14,
+        "visualKeywords": ["巨大 USB", "鬼火", "黑色煙霧", "詭異插孔", "問號標籤"],
+        "introLine": "地上撿到免費 USB，不插白不插，對吧？",
+        "attackLine": "未知裝置附身術！讓你的電腦自動開趴！",
+        "defeatedLine": "你居然不亂插，還交給 IT 檢查！"
+      },
+      "question": "在公司走廊撿到一個沒有標示的 USB 隨身碟，你應該怎麼做？",
+      "options": [
+        {
+          "id": "A",
+          "text": "插到自己電腦看看裡面有什麼",
+          "isCorrect": false,
+          "feedback": "不明 USB 可能含惡意程式，不要插入公司設備。"
+        },
+        {
+          "id": "B",
+          "text": "拿回家插私人電腦，反正不是公司設備",
+          "isCorrect": false,
+          "feedback": "私人設備也可能被感染，並間接影響公司。"
+        },
+        {
+          "id": "C",
+          "text": "交給 IT 或資安窗口處理，不自行插入",
+          "isCorrect": true,
+          "feedback": "正確！不明裝置交由專責單位檢查。"
+        },
+        {
+          "id": "D",
+          "text": "送給同事試用，看看誰需要",
+          "isCorrect": false,
+          "feedback": "可疑裝置不能轉送擴散。"
+        }
+      ],
+      "explanation": "不明 USB 或外接裝置可能被植入惡意程式。不要自行插入，應依公司流程交給 IT 或資安窗口。",
+      "skillCard": {
+        "id": "skill-03-usb-finger",
+        "name": "USB 不插神指",
+        "rarity": "R",
+        "effect": "伸出神指制止亂插 USB 的衝動。",
+        "securityPoint": "不明外接裝置不得自行接上公司設備。",
+        "iconConcept": "手指比叉、USB 被封印、紅色禁止符號、藍白安全光。"
+      }
+    },
+    {
+      "id": "stage-04",
+      "order": 4,
+      "topic": "社交工程",
+      "title": "假 IT 也會演戲",
+      "boss": {
+        "id": "fake-it-engineer",
+        "name": "假 IT 工程師",
+        "level": 16,
+        "visualKeywords": ["假名牌", "耳麥", "偽裝面具", "筆電", "對話泡泡"],
+        "introLine": "我是 IT，請把驗證碼念給我，現在，馬上，謝謝配合。",
+        "attackLine": "冒充支援熱線！把信任感變成攻擊力！",
+        "defeatedLine": "你竟然掛電話後改用官方管道回撥！太謹慎了吧！"
+      },
+      "question": "有人來電自稱 IT，說要協助排除問題，要求你提供一次性驗證碼。你應該怎麼做？",
+      "options": [
+        {
+          "id": "A",
+          "text": "提供驗證碼，因為對方說自己是 IT",
+          "isCorrect": false,
+          "feedback": "驗證碼等同登入鑰匙，不可告訴他人。"
+        },
+        {
+          "id": "B",
+          "text": "請對方稍等，改用公司公告的 IT 聯絡方式查證",
+          "isCorrect": true,
+          "feedback": "正確！使用官方管道查證身分，保護帳號安全。"
+        },
+        {
+          "id": "C",
+          "text": "只要對方知道你的姓名，就代表是真的",
+          "isCorrect": false,
+          "feedback": "姓名、部門等資訊可能被蒐集，不足以證明身分。"
+        },
+        {
+          "id": "D",
+          "text": "把手機簡訊截圖傳給對方比較快",
+          "isCorrect": false,
+          "feedback": "截圖也會洩漏驗證碼或敏感資訊。"
+        }
+      ],
+      "explanation": "社交工程常利用權威、緊急和熟悉資訊取得信任。驗證碼、密碼、遠端連線權限都應謹慎處理，並透過官方管道查證。",
+      "skillCard": {
+        "id": "skill-04-otp-silence",
+        "name": "驗證碼守口如瓶術",
+        "rarity": "SR",
+        "effect": "把一次性驗證碼封進安全瓶，誰問都不漏。",
+        "securityPoint": "驗證碼、密碼與重設連結不可提供給他人。",
+        "iconConcept": "玻璃瓶封住六位數驗證碼、嘴巴拉鍊、綠金光效。"
+      }
+    },
+    {
+      "id": "stage-05",
+      "order": 5,
+      "topic": "Ransomware",
+      "title": "勒索病毒不要擴散",
+      "boss": {
+        "id": "ransomware-king",
+        "name": "勒索病毒王",
+        "level": 20,
+        "visualKeywords": ["鎖鏈", "倒數計時", "勒索視窗", "紅黑警示", "加密檔案"],
+        "introLine": "你的檔案看起來很適合被我加密收藏！",
+        "attackLine": "倒數鎖鏈加密術！三、二、一，資料變人質！",
+        "defeatedLine": "你居然先斷網、通報、保留現場，我的擴散被切斷了！"
+      },
+      "question": "如果你懷疑電腦中了勒索病毒，看到檔案大量被加密，第一時間最適合怎麼做？",
+      "options": [
+        {
+          "id": "A",
+          "text": "繼續操作，把重要檔案趕快打開確認",
+          "isCorrect": false,
+          "feedback": "繼續操作可能讓加密或擴散更嚴重。"
+        },
+        {
+          "id": "B",
+          "text": "立即斷開網路並通報 IT 或資安窗口",
+          "isCorrect": true,
+          "feedback": "正確！先降低擴散風險，再交由專責單位處理。"
+        },
+        {
+          "id": "C",
+          "text": "自行付贖金，讓事情趕快結束",
+          "isCorrect": false,
+          "feedback": "付贖金不保證恢復，也可能助長攻擊。"
+        },
+        {
+          "id": "D",
+          "text": "把可疑檔案寄給同事請他幫忙測試",
+          "isCorrect": false,
+          "feedback": "不要把可能感染的檔案傳給他人。"
+        }
+      ],
+      "explanation": "疑似勒索病毒時，應降低擴散、保留現場並立即通報。不要自行付贖金、刪檔或傳播可疑檔案。",
+      "skillCard": {
+        "id": "skill-05-disconnect-blade",
+        "name": "斷網拔刀防擴散",
+        "rarity": "SSR",
+        "effect": "一刀斬斷病毒擴散路徑，保留救援機會。",
+        "securityPoint": "疑似感染時先隔離設備並通報，不自行處理。",
+        "iconConcept": "刀光切斷網路線、勒索鎖鏈碎裂、紫金爆發光。"
+      }
+    },
+    {
+      "id": "stage-06",
+      "order": 6,
+      "topic": "QR 詐騙",
+      "title": "掃碼前先看路",
+      "boss": {
+        "id": "fake-qr-merchant",
+        "name": "假 QR 商人",
+        "level": 22,
+        "visualKeywords": ["QR Code", "攤販招牌", "假優惠券", "放大鏡", "貼紙覆蓋"],
+        "introLine": "限時優惠！掃這張 QR Code，帳號資料自動大放送！",
+        "attackLine": "假優惠掃碼術！看起來像好康，其實是陷阱！",
+        "defeatedLine": "你居然檢查網址和來源，還不掃陌生貼紙！"
+      },
+      "question": "在茶水間看到一張陌生 QR Code 貼紙，寫著「公司員工免費領禮券」。你應該怎麼做？",
+      "options": [
+        {
+          "id": "A",
+          "text": "立刻掃描，免費的最香",
+          "isCorrect": false,
+          "feedback": "陌生 QR Code 可能導向釣魚網站或惡意連結。"
+        },
+        {
+          "id": "B",
+          "text": "掃描後如果要登入，再輸入帳密",
+          "isCorrect": false,
+          "feedback": "不明來源要求登入更要提高警覺。"
+        },
+        {
+          "id": "C",
+          "text": "確認是否為公司正式公告，掃碼前檢查連結網址",
+          "isCorrect": true,
+          "feedback": "正確！先確認來源與網址，不被假優惠帶走。"
+        },
+        {
+          "id": "D",
+          "text": "拍照傳到群組，請大家一起領",
+          "isCorrect": false,
+          "feedback": "未確認前不要幫可疑連結擴散。"
+        }
+      ],
+      "explanation": "QR Code 只是連結的另一種形式。掃碼前要確認來源，開啟後也要檢查網域，不在不明頁面輸入帳密。",
+      "skillCard": {
+        "id": "skill-06-qr-magnifier",
+        "name": "QR 照妖放大鏡",
+        "rarity": "SR",
+        "effect": "放大 QR 背後的真實網址，讓假優惠現形。",
+        "securityPoint": "掃碼前確認來源，開啟後檢查網址。",
+        "iconConcept": "放大鏡照出 QR Code 後方的假面怪物、綠金光。"
+      }
+    },
+    {
+      "id": "stage-07",
+      "order": 7,
+      "topic": "Patch",
+      "title": "更新不要一直等一下",
+      "boss": {
+        "id": "patch-procrastination-beast",
+        "name": "更新拖延獸",
+        "level": 24,
+        "visualKeywords": ["鬧鐘", "稍後提醒", "補丁貼紙", "裂掉的系統盾牌", "懶散表情"],
+        "introLine": "更新？按稍後就好啦，稍後就是永遠！",
+        "attackLine": "等等再說光線！讓漏洞住進你的系統沙發！",
+        "defeatedLine": "你居然安排時間完成更新，我的漏洞沙發被搬走了！"
+      },
+      "question": "系統跳出安全更新通知，但你正在忙。比較好的做法是？",
+      "options": [
+        {
+          "id": "A",
+          "text": "永遠按稍後，反正電腦還能用",
+          "isCorrect": false,
+          "feedback": "長期延後安全更新會讓已知漏洞持續暴露。"
+        },
+        {
+          "id": "B",
+          "text": "找合適時間完成更新，必要時依公司規範重開機",
+          "isCorrect": true,
+          "feedback": "正確！安全更新是修補已知漏洞的重要方式。"
+        },
+        {
+          "id": "C",
+          "text": "關掉更新功能，避免被打擾",
+          "isCorrect": false,
+          "feedback": "關閉更新會讓風險累積。"
+        },
+        {
+          "id": "D",
+          "text": "到網路上找不明更新檔自行安裝",
+          "isCorrect": false,
+          "feedback": "更新應使用官方或公司核准管道。"
+        }
+      ],
+      "explanation": "安全更新常用來修補已知漏洞。若公司允許，應在合適時間完成更新，避免長期延後。",
+      "skillCard": {
+        "id": "skill-07-patch-rocket",
+        "name": "更新不拖延火箭炮",
+        "rarity": "R",
+        "effect": "把稍後提醒轟飛，讓安全補丁準時抵達。",
+        "securityPoint": "定期更新系統與軟體，修補已知漏洞。",
+        "iconConcept": "火箭炮發射補丁貼紙、鬧鐘爆開、藍色安全光。"
+      }
+    },
+    {
+      "id": "stage-08",
+      "order": 8,
+      "topic": "權限管理",
+      "title": "權限不是越大越帥",
+      "boss": {
+        "id": "permission-abuse-mage",
+        "name": "權限濫用魔導士",
+        "level": 26,
+        "visualKeywords": ["多把鑰匙", "過大皇冠", "權限卷軸", "管理員印章", "膨脹披風"],
+        "introLine": "全部給我管理員權限！方便才是王道！",
+        "attackLine": "萬能鑰匙亂揮術！資料門通通打開！",
+        "defeatedLine": "最小權限？定期檢查？我的皇冠縮水了！"
+      },
+      "question": "同仁因短期專案需要某系統較高權限，專案結束後應怎麼處理？",
+      "options": [
+        {
+          "id": "A",
+          "text": "保留高權限，之後可能還會用到",
+          "isCorrect": false,
+          "feedback": "不必要的高權限會增加帳號被濫用的風險。"
+        },
+        {
+          "id": "B",
+          "text": "依流程移除或調回必要權限",
+          "isCorrect": true,
+          "feedback": "正確！權限應符合最小權限原則。"
+        },
+        {
+          "id": "C",
+          "text": "把帳號借給其他專案成員使用",
+          "isCorrect": false,
+          "feedback": "帳號不可共用，操作責任也會混亂。"
+        },
+        {
+          "id": "D",
+          "text": "把權限截圖留在群組，方便大家知道",
+          "isCorrect": false,
+          "feedback": "權限資訊也可能是敏感資訊，不應任意公開。"
+        }
+      ],
+      "explanation": "權限應依工作需要授予，專案或任務結束後應回收。最小權限能降低帳號被盜或誤用造成的影響。",
+      "skillCard": {
+        "id": "skill-08-permission-slim-fit",
+        "name": "權限瘦身緊身衣",
+        "rarity": "SR",
+        "effect": "把過大的權限縮到剛剛好，行動更安全。",
+        "securityPoint": "依職務給予最小必要權限，定期檢查與回收。",
+        "iconConcept": "巨大皇冠縮小、鑰匙變少、綠金權限徽章。"
+      }
+    },
+    {
+      "id": "stage-09",
+      "order": 9,
+      "topic": "資料外洩",
+      "title": "雲端分享不要開大門",
+      "boss": {
+        "id": "cloud-leak-dragon",
+        "name": "雲端洩密龍",
+        "level": 28,
+        "visualKeywords": ["雲朵", "破洞資料袋", "外洩水流", "公開連結", "龍翼"],
+        "introLine": "把資料設成知道連結都能看，分享速度快到飛起來！",
+        "attackLine": "公開連結水龍捲！資料咻一下流到天邊！",
+        "defeatedLine": "你居然限制對象、設定期限，還檢查分享權限！"
+      },
+      "question": "你要把含內部資訊的雲端文件分享給專案成員，最合適的做法是？",
+      "options": [
+        {
+          "id": "A",
+          "text": "設定成知道連結的任何人都能檢視",
+          "isCorrect": false,
+          "feedback": "公開連結容易被轉傳，造成資料外洩。"
+        },
+        {
+          "id": "B",
+          "text": "只分享給必要成員，設定合適權限並定期檢查",
+          "isCorrect": true,
+          "feedback": "正確！限制對象、權限與期限，可降低外洩風險。"
+        },
+        {
+          "id": "C",
+          "text": "把文件下載後丟到公開聊天室",
+          "isCorrect": false,
+          "feedback": "內部資料不應放到未核准或公開渠道。"
+        },
+        {
+          "id": "D",
+          "text": "權限全部給編輯，大家比較方便",
+          "isCorrect": false,
+          "feedback": "編輯權限應限縮給真正需要的人。"
+        }
+      ],
+      "explanation": "雲端分享應限制對象與權限，避免使用公開連結分享敏感資料。資料使用後也應檢查或移除不再需要的分享權限。",
+      "skillCard": {
+        "id": "skill-09-share-lock",
+        "name": "分享權限安全鎖",
+        "rarity": "SSR",
+        "effect": "鎖住雲端文件大門，只讓必要成員通行。",
+        "securityPoint": "雲端資料分享需限制對象、權限與期限。",
+        "iconConcept": "雲端資料夾上鎖、公開連結被剪斷、紫金安全結界。"
+      }
+    },
+    {
+      "id": "stage-10",
+      "order": 10,
+      "topic": "綜合題",
+      "title": "最終升級試煉",
+      "boss": {
+        "id": "dark-ransom-overlord",
+        "name": "暗黑勒索魔王",
+        "level": 30,
+        "visualKeywords": ["黑色王冠", "鎖頭", "病毒球", "資料漩渦", "多重攻擊符號"],
+        "introLine": "我集合了釣魚、弱密碼、漏洞和資料外洩，準備一次把你打包！",
+        "attackLine": "暗黑資安混合連擊！每個小疏忽都會變大麻煩！",
+        "defeatedLine": "你把查證、更新、權限、備份全都升級了？這不公平！"
+      },
+      "question": "下列哪一組日常習慣最能整體降低資安風險？",
+      "options": [
+        {
+          "id": "A",
+          "text": "看到連結就點、密碼共用、更新先略過",
+          "isCorrect": false,
+          "feedback": "這是暗黑勒索魔王最愛的豪華套餐。"
+        },
+        {
+          "id": "B",
+          "text": "只要裝防毒，其他都不用管",
+          "isCorrect": false,
+          "feedback": "防毒只是其中一層，仍需良好使用習慣。"
+        },
+        {
+          "id": "C",
+          "text": "可疑先查證、密碼不重複、定期更新、權限最小化、異常立即通報",
+          "isCorrect": true,
+          "feedback": "正確！多層防護加上即時通報，就是持續升級的核心。"
+        },
+        {
+          "id": "D",
+          "text": "遇到問題先自己解決，不要打擾 IT",
+          "isCorrect": false,
+          "feedback": "資安異常要及早通報，越晚處理影響可能越大。"
+        }
+      ],
+      "explanation": "資安不是單一工具就能完成，而是查證、帳號保護、更新、權限管理、資料保護與通報流程的組合。",
+      "skillCard": {
+        "id": "skill-10-zero-trust-seal",
+        "name": "零信任不要亂信聖印",
+        "rarity": "SSR",
+        "effect": "召喚最終聖印，讓所有可疑行為都先通過驗證。",
+        "securityPoint": "不預設信任任何人、裝置或連結，持續驗證與最小權限。",
+        "iconConcept": "金紫聖印、鎖頭、驗證光環、暗黑魔王被封印。"
+      }
+    }
+  ],
+  "uiCopy": {
+    "home": {
+      "title": "我持續升級",
+      "subtitle": "企業資安勇者挑戰",
+      "startButton": "開始升級",
+      "leaderboardButton": "查看排行榜",
+      "soundToggle": "音效"
+    },
+    "consent": {
+      "title": "資料使用告知",
+      "body": "本活動為公司內部資訊安全教育訓練遊戲。系統將收集您填寫的員工編號、姓名、暱稱、使用角色、答題結果、分數、通關時間與完成時間，用於記錄參與情形、計算分數、產生排行榜與訓練成效統計。排行榜僅顯示暱稱、分數、通關時間與使用角色，不會公開員工編號或真實姓名。本活動允許重複遊玩，排行榜以同一員工最高分紀錄排序。",
+      "checkboxLabel": "我已了解並同意上述資料使用方式",
+      "continueButton": "同意並繼續"
+    },
+    "playerForm": {
+      "employeeIdLabel": "員工編號",
+      "employeeIdPlaceholder": "例如 0001",
+      "realNameLabel": "姓名",
+      "nicknameLabel": "勇者暱稱",
+      "nicknamePlaceholder": "2 到 12 字",
+      "continueButton": "選擇勇者"
+    },
+    "story": {
+      "title": "暗黑勒索軍團入侵！",
+      "body": "釣魚信、弱密碼、假 QR Code 與勒索病毒正在攻擊企業世界。你將成為資安勇者，透過每一次正確判斷持續升級，擊敗 10 位資安 Boss。",
+      "startBattleButton": "進入第一關"
+    },
+    "battle": {
+      "stageLabel": "第 {stage} 關",
+      "scoreLabel": "分數",
+      "correctResult": "答對！勇者反擊成功！",
+      "wrongResult": "答錯！裝備受到一點衝擊！",
+      "showCardButton": "抽取技能卡",
+      "nextStageButton": "下一關",
+      "finishButton": "前往結算"
+    },
+    "gacha": {
+      "title": "技能卡獲得！",
+      "tapToReveal": "點擊翻開",
+      "securityPointLabel": "資安重點"
+    },
+    "result": {
+      "title": "升級完成！",
+      "perfect": "滿分通關！你就是公司資安傳說。",
+      "great": "表現很穩！資安防線明顯升級。",
+      "pass": "成功通關！再挑戰一次可以更強。",
+      "retry": "這次有點狼狽，但每一次通關都是升級。",
+      "playAgainButton": "再玩一次",
+      "leaderboardButton": "查看排行榜"
+    },
+    "leaderboard": {
+      "title": "資安勇者排行榜",
+      "rank": "排名",
+      "nickname": "暱稱",
+      "score": "分數",
+      "time": "通關時間",
+      "hero": "角色"
+    },
+    "validation": {
+      "employeeIdInvalid": "員工編號請輸入四位數字，例如 0001，後台會自動加上 M 前綴。",
+      "required": "此欄位必填。",
+      "nicknameLength": "暱稱請輸入 2 到 12 字。",
+      "consentRequired": "請先勾選同意資料使用告知。"
+    }
+  }
+}

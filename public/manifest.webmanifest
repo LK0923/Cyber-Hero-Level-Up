@@ -1,0 +1,19 @@
+{
+  "name": "我持續升級",
+  "short_name": "持續升級",
+  "description": "企業資訊安全宣導手機 RPG 遊戲",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10162f",
+  "theme_color": "#10162f",
+  "orientation": "portrait",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

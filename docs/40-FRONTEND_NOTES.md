@@ -1,0 +1,80 @@
+# Frontend 遊戲開發紀錄
+
+更新日期：2026-05-18
+負責角色：AG / Frontend 遊戲
+
+## 第一階段完成範圍
+
+- 建立 React + Vite + Phaser 前端骨架。
+- 建立手機優先的 PWA 基礎：`manifest.webmanifest`、`pwa-icon.svg`、`sw.js`。
+- 建立完整流程：首頁、活動狀態、資料同意與玩家資料、角色選擇、劇情、10 關戰鬥題目、答對技能卡、結算、排行榜、管理匯出入口。
+- 題庫主來源改為 `src/data/content.zh-TW.json`，`src/data/gameContent.js` 只負責把內容資料轉成前端可用結構並綁定素材。
+- Phaser 目前用於戰鬥區域，提供角色待機浮動、答對攻擊、答錯震動與受傷演出。
+- Generated MVP 素材已接入：
+  - 男 / 女勇者 idle、attack、success、failure 透明圖。
+  - 10 位 Boss idle、attack、defeated 透明圖。
+  - 10 關男 / 女技能卡圖。
+
+## 前端資料結構
+
+- `src/data/content.zh-TW.json`：繁中內容主來源，包含角色、破損階段、10 關題庫、Boss、技能卡與文案。
+- `src/data/gameContent.js`：素材與內容 adapter，輸出 `heroes`、`levels`、`storyBeats`。
+- `src/services/gameService.js`：活動狀態、排行榜、完成紀錄、管理匯出與 mock fallback。
+- `mockLeaderboard`：只在沒有 localStorage / Firebase 紀錄時作為初始展示資料。
+
+## 尚待 Content / Art 補齊素材與視覺檢查
+
+目前 10 關已改用 generated assets。下一步建議檢查：
+
+| 類型 | 數量 | 用途 |
+|---|---:|---|
+| Boss idle / attack / defeated 圖 | 30 | 檢查手機裁切與風格一致性 |
+| 男勇者戰鬥透明圖 | 4 | idle、attack、failure、success |
+| 女勇者戰鬥透明圖 | 4 | idle、attack、failure、success |
+| 裝備破損圖 | 每角色 5 | damage_0 到 damage_4 |
+| 技能卡圖示 | 20 | 男 / 女勇者對應卡圖 |
+| 戰鬥背景 | 2 到 3 | 一般關、Boss 關、Final Boss |
+| 抽卡背景 | 1 | 技能卡取得畫面 |
+| 音效 | 8 到 10 | 答對、答錯、攻擊、受傷、抽卡、通關等 |
+
+## Firebase 對接狀態
+
+- 已新增 `src/services/firebaseClient.js`，透過 `VITE_FIREBASE_*` 環境變數啟用 Firebase。
+- 沒有 Firebase 環境變數時，服務層會使用 localStorage mock fallback，方便本機離線測試。
+- 已接上：
+  - `getEventStatus()`
+  - `saveCompletedRun(...)`
+  - `getTopLeaderboard(limit = 10)`
+  - `getAdminRuns()`
+  - `runsToCsv(runs)`
+- 正式 Firebase 模式仍需建立 `.env.local`、`appConfig/eventStatus` 文件，並使用 Emulator / 測試專案驗證 rules。
+
+## 2026-05-18 第二輪體驗與效能優化
+
+已完成：
+
+- Lazy loading：
+  - `PhaserBattle` 改用 React `lazy()` / `Suspense`，戰鬥場景進入前不載入 Phaser component。
+  - Firebase SDK 改成動態 `import()`，沒有實際讀寫 Firebase 前不進首屏主 bundle。
+  - Build 後主 bundle 約 `249.60 kB gzip 80.85 kB`；Phaser 仍為獨立 chunk 約 `1.2 MB gzip 332 kB`。
+- 音效與 BGM：
+  - 新增 `src/hooks/useGameAudio.js`。
+  - 首頁與戰鬥頁加入音效 / BGM 開關。
+  - 已接按鈕、答對、答錯、抽卡、Boss 壓迫、通關音效。
+  - BGM 使用 Web Audio 低音量循環，預設關閉，避免干擾答題。
+- 裝備破損正式視覺：
+  - 新增 `DamagePortrait`，依破損階段顯示角色正式破損視覺層。
+  - 破損階段加入髒污、裂痕、焦黑、煙霧與失敗圖切換。
+  - Phaser fallback / 戰鬥區也加入破損 overlay，不再只有文字與濾鏡。
+- 最終 Boss 壓軸感：
+  - 第 10 關新增 `isFinalBoss` 標記。
+  - 戰鬥頁加入 FINAL BOSS banner。
+  - 最終 Boss 使用更暗的戰鬥背景、紅紫光暈、較大 Boss 尺寸與更強反擊演出。
+
+## 下一階段建議
+
+1. 建立 `.env.local` 並連接 Firebase Emulator / 測試專案。
+2. 用 Emulator 驗證 `playerRuns`、`leaderboard`、`appConfig/eventStatus` rules。
+3. 使用 Browser / Playwright 做手機 viewport 視覺檢查，確認文字不溢出。
+4. 產出真正的男 / 女勇者 5 階破損 PNG，替換目前 CSS 破損視覺層。
+5. 補正式音效檔授權來源，取代 Web Audio 合成音。

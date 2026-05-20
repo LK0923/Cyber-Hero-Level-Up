@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "cyber-hero-level-up-dev",
+    "staging": "cyber-hero-level-up-staging",
+    "production": "cyber-hero-level-up-prod"
+  },
+  "targets": {},
+  "etags": {}
+}

@@ -1,0 +1,225 @@
+# 《我持續升級》Firebase 本地操作與審視說明
+
+更新日期：2026-05-18
+負責範圍：AG / Firebase 資料
+狀態：已建立前端 service 層；尚未綁定正式 Firebase 專案、尚未部署
+
+## 1. 本次已建立的 Firebase 檔案
+
+| 檔案 | 用途 |
+|---|---|
+| `firebase.json` | Hosting、Firestore rules、indexes、Emulator 本地設定 |
+| `firestore.rules` | Security Rules 草案 |
+| `firestore.indexes.json` | 排行榜與後台查詢需要的複合索引草案 |
+| `.firebaserc.example` | 專案別名範例，不是真實專案設定 |
+| `.env.example` | 前端 Firebase / Emulator 環境變數範例 |
+| `src/services/firebaseClient.js` | Firebase SDK 初始化與 Emulator 連線切換 |
+| `src/services/gameService.js` | 活動狀態、完成紀錄、排行榜與管理匯出 service |
+| `docs/20-FIREBASE_SCHEMA.md` | 資料模型、權限與 CSV 匯出建議 |
+| `docs/21-FIREBASE_OPERATIONS.md` | 本地操作、審視流程與後續注意事項 |
+
+本次沒有建立 `.firebaserc`，避免誤綁老大的真實 Firebase 專案。
+
+## 1.1 前端環境變數
+
+正式或 Emulator 模式請先複製：
+
+```bash
+cp .env.example .env.local
+```
+
+必要欄位：
+
+```text
+VITE_FIREBASE_API_KEY
+VITE_FIREBASE_AUTH_DOMAIN
+VITE_FIREBASE_PROJECT_ID
+VITE_FIREBASE_STORAGE_BUCKET
+VITE_FIREBASE_MESSAGING_SENDER_ID
+VITE_FIREBASE_APP_ID
+```
+
+Emulator 模式：
+
+```text
+VITE_USE_FIREBASE_EMULATOR=true
+VITE_FIRESTORE_EMULATOR_HOST=127.0.0.1
+VITE_FIRESTORE_EMULATOR_PORT=8080
+```
+
+若沒有設定 `VITE_FIREBASE_*`，前端會自動改用 localStorage fallback，可測完整遊戲、排行榜與 CSV 匯出，但不會寫入 Firestore。
+
+## 2. 本地 Emulator 建議流程
+
+前置條件：
+
+- 安裝 Node.js。
+- 專案後續若建立前端 package，可用 `npm` 安裝 Firebase CLI。
+- 不需要登入 Firebase，也不需要連正式專案即可本機跑 Emulator。
+
+建議指令：
+
+```bash
+npx firebase-tools emulators:start --only firestore,hosting
+```
+
+Emulator UI：
+
+```text
+http://127.0.0.1:4000
+```
+
+Firestore Emulator：
+
+```text
+127.0.0.1:8080
+```
+
+Hosting Emulator：
+
+```text
+http://127.0.0.1:5000
+```
+
+## 3. 初始測試資料
+
+在 Emulator UI 手動新增：
+
+```text
+appConfig/eventStatus
+```
+
+範例欄位：
+
+```json
+{
+  "isOpen": true,
+  "startAt": "2026-06-01T00:00:00+08:00",
+  "endAt": "2026-06-07T23:59:59+08:00",
+  "mode": "open",
+  "message": "活動開放中，準備升級！",
+  "allowLeaderboardAfterClose": true,
+  "updatedAt": "serverTimestamp",
+  "updatedBy": "local-admin"
+}
+```
+
+正式程式寫入時，`updatedAt`、`createdAt`、`updatedAt` 類欄位需使用 Firebase `serverTimestamp()`。
+
+## 4. 前端 service 實作約定
+
+玩家完成遊戲時現在由 `saveCompletedRun(...)` 透過 transaction 做兩件事：
+
+1. 新增 `playerRuns/{runId}`。
+2. 新增或更新 `leaderboard/{employeeKey}`。
+
+建議流程：
+
+```text
+read appConfig/eventStatus
+validate event is open
+build run payload
+create playerRuns/{runId}
+read leaderboard/{employeeKey}
+if no entry or this run is better:
+  set leaderboard/{employeeKey}
+```
+
+排行榜查詢：
+
+```text
+leaderboard
+  orderBy("score", "desc")
+  orderBy("durationSeconds", "asc")
+  orderBy("completedAt", "asc")
+  limit(10)
+```
+
+管理頁查詢：
+
+```text
+playerRuns
+  orderBy("completedAt", "desc")
+```
+
+目前前端已提供「管理匯出」頁：
+
+- localStorage fallback：可直接讀本機測試紀錄並匯出 CSV。
+- Firebase 模式：會讀 `playerRuns`，正式使用前需補 Firebase Auth 管理者登入，否則 rules 會拒絕一般使用者讀取個資紀錄。
+
+員工單人歷史查詢：
+
+```text
+playerRuns
+  where("employeeNo", "==", "M0001")
+  orderBy("score", "desc")
+  orderBy("durationSeconds", "asc")
+```
+
+## 5. Security Rules 審視重點
+
+目前 rules 採 MVP 權限策略：
+
+- `appConfig/eventStatus`：所有人可讀，只有管理者可寫。
+- `playerRuns`：活動開放期間，未登入玩家可新增格式正確的紀錄；不可讀、不可改、不可刪。
+- `leaderboard`：所有人可讀；活動開放期間，未登入玩家可建立或更新自己的最佳成績投影。
+- `adminUsers`：只允許管理者管理。
+
+管理者判斷：
+
+```text
+request.auth.token.admin == true
+或
+adminUsers/{uid} 文件存在
+```
+
+正式上線前需確認至少一種管理者授權方式已完成，否則管理檢視頁無法讀 `playerRuns`。
+
+## 6. 後台與 CSV 匯出建議
+
+MVP 後台建議使用「管理檢視頁 + Firebase Auth」：
+
+- 管理者登入後讀 `playerRuns`。
+- 前端把資料轉成 CSV 並下載。
+- 不在 Firestore 另存匯出檔，避免個資副本增加。
+
+CSV 內容應包含：
+
+- `employeeNo`，由前端輸入的四位數字加上 `M` 前綴後寫入，例如玩家輸入 `0001`，後台儲存 `M0001`
+- `realName`
+- `nickname`
+- `score`
+- `correctCount`
+- `wrongCount`
+- `durationSeconds`
+- `completedAt`
+- 10 題選項與正誤
+
+排行榜公開頁只能讀 `leaderboard`，不得查 `playerRuns`，避免公開個資。
+
+## 7. 上線前檢查清單
+
+- 確認活動開始 / 結束時間。
+- 確認是否限制同一員工每日遊玩次數。
+- 確認管理者 Auth 方式：Google 登入、Email 登入或 custom claims。
+- 確認 `eventId` 命名。
+- 確認 `employeeKey` 產生方式。
+- 確認是否要加入 App Check。
+- 用 Emulator 測試以下案例：
+  - 活動未開始時不能寫 `playerRuns`。
+  - 活動結束時不能寫 `playerRuns`。
+  - 寫入 Firestore 的工號不是 `M0001` 格式時被拒絕；玩家端只輸入四位數字，送出前由程式組成完整工號。
+  - 分數不是 `correctCount * 10` 時被拒絕。
+  - 排行榜較差成績不能覆蓋較佳成績。
+  - 未登入使用者不能讀 `playerRuns`。
+  - 一般使用者不能改 `appConfig/eventStatus`。
+
+## 8. 後續第二階段建議
+
+若活動重要性提高，建議升級：
+
+- Cloud Functions 負責計分與排行榜 transaction。
+- App Check 限制來源。
+- 管理者 CSV 匯出改由 Cloud Functions 產生。
+- BigQuery 或 Looker Studio 做活動成效分析。
+- Firestore TTL 或保留政策，依公司個資治理規則清理資料。

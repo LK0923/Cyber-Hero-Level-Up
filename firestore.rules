@@ -1,0 +1,225 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && (
+          request.auth.token.admin == true
+          || exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        );
+    }
+
+    function eventStatus() {
+      return get(/databases/$(database)/documents/appConfig/eventStatus);
+    }
+
+    function eventAcceptsRuns() {
+      let status = eventStatus().data;
+      return status.isOpen == true
+        && status.mode == "open"
+        && request.time >= status.startAt
+        && request.time <= status.endAt;
+    }
+
+    function isLocale(locale) {
+      return locale in ["zh-TW", "en", "th", "id"];
+    }
+
+    function isCharacterType(characterType) {
+      return characterType in ["male", "female"];
+    }
+
+    function validEventStatus(data) {
+      return data.keys().hasOnly([
+          "isOpen",
+          "startAt",
+          "endAt",
+          "mode",
+          "message",
+          "allowLeaderboardAfterClose",
+          "updatedAt",
+          "updatedBy"
+        ])
+        && data.isOpen is bool
+        && data.startAt is timestamp
+        && data.endAt is timestamp
+        && data.startAt < data.endAt
+        && data.mode in ["beforeOpen", "open", "closed", "maintenance"]
+        && data.message is string
+        && data.message.size() <= 200
+        && data.allowLeaderboardAfterClose is bool
+        && data.updatedAt == request.time
+        && data.updatedBy is string
+        && data.updatedBy.size() <= 120;
+    }
+
+    function validAnswerSummary(data) {
+      return data.answers is list
+        && data.answers.size() == 10;
+    }
+
+    function validPlayerRun(data) {
+      return data.keys().hasOnly([
+          "eventId",
+          "employeeNo",
+          "employeeKey",
+          "realName",
+          "nickname",
+          "language",
+          "characterType",
+          "consentAccepted",
+          "consentAcceptedAt",
+          "score",
+          "correctCount",
+          "wrongCount",
+          "durationSeconds",
+          "damageLevel",
+          "skillCardKeys",
+          "answers",
+          "startedAt",
+          "completedAt",
+          "createdAt",
+          "clientVersion"
+        ])
+        && data.eventId is string
+        && data.eventId.size() >= 3
+        && data.eventId.size() <= 40
+        && data.employeeNo is string
+        && data.employeeNo.matches("^M\\d{4}$")
+        && data.employeeKey is string
+        && data.employeeKey.matches("^[a-f0-9]{64}$")
+        && data.realName is string
+        && data.realName.size() >= 1
+        && data.realName.size() <= 40
+        && data.nickname is string
+        && data.nickname.size() >= 2
+        && data.nickname.size() <= 12
+        && isLocale(data.language)
+        && isCharacterType(data.characterType)
+        && data.consentAccepted == true
+        && data.consentAcceptedAt is timestamp
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 100
+        && data.correctCount is int
+        && data.correctCount >= 0
+        && data.correctCount <= 10
+        && data.wrongCount is int
+        && data.wrongCount >= 0
+        && data.wrongCount <= 10
+        && data.correctCount + data.wrongCount == 10
+        && data.score == data.correctCount * 10
+        && data.durationSeconds is int
+        && data.durationSeconds >= 1
+        && data.durationSeconds <= 3600
+        && data.damageLevel is int
+        && data.damageLevel >= 0
+        && data.damageLevel <= 4
+        && data.skillCardKeys is list
+        && data.skillCardKeys.size() == data.correctCount
+        && validAnswerSummary(data)
+        && data.startedAt is timestamp
+        && data.completedAt is timestamp
+        && data.startedAt <= data.completedAt
+        && data.createdAt == request.time
+        && data.clientVersion is string
+        && data.clientVersion.size() <= 40;
+    }
+
+    function validLeaderboardEntry(data) {
+      return data.keys().hasOnly([
+          "eventId",
+          "employeeKey",
+          "bestRunId",
+          "nickname",
+          "characterType",
+          "score",
+          "correctCount",
+          "durationSeconds",
+          "completedAt",
+          "updatedAt"
+        ])
+        && data.eventId is string
+        && data.eventId.size() >= 3
+        && data.eventId.size() <= 40
+        && data.employeeKey is string
+        && data.employeeKey.matches("^[a-f0-9]{64}$")
+        && data.bestRunId is string
+        && data.bestRunId.size() >= 8
+        && data.bestRunId.size() <= 120
+        && data.nickname is string
+        && data.nickname.size() >= 2
+        && data.nickname.size() <= 12
+        && isCharacterType(data.characterType)
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 100
+        && data.correctCount is int
+        && data.correctCount >= 0
+        && data.correctCount <= 10
+        && data.score == data.correctCount * 10
+        && data.durationSeconds is int
+        && data.durationSeconds >= 1
+        && data.durationSeconds <= 3600
+        && data.completedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function improvesLeaderboard(newData, oldData) {
+      return newData.employeeKey == oldData.employeeKey
+        && (
+          newData.score > oldData.score
+          || (
+            newData.score == oldData.score
+            && newData.durationSeconds < oldData.durationSeconds
+          )
+          || (
+            newData.score == oldData.score
+            && newData.durationSeconds == oldData.durationSeconds
+            && newData.completedAt < oldData.completedAt
+          )
+        );
+    }
+
+    match /appConfig/eventStatus {
+      allow read: if true;
+      allow create, update: if isAdmin() && validEventStatus(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /appConfig/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /playerRuns/{runId} {
+      allow create: if eventAcceptsRuns() && validPlayerRun(request.resource.data);
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /leaderboard/{employeeKey} {
+      allow read: if true;
+      allow create: if eventAcceptsRuns()
+        && employeeKey == request.resource.data.employeeKey
+        && validLeaderboardEntry(request.resource.data);
+      allow update: if eventAcceptsRuns()
+        && employeeKey == request.resource.data.employeeKey
+        && validLeaderboardEntry(request.resource.data)
+        && improvesLeaderboard(request.resource.data, resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /adminUsers/{uid} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

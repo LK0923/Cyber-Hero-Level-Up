@@ -1,0 +1,301 @@
+# 《我持續升級》開發進度紀錄
+
+更新日期：2026-05-17
+主控：AG
+狀態：第一階段並行切分與可玩骨架完成
+
+---
+
+## 1. 本階段目標
+
+依老大核准，參考目錄下企劃與開發文件，並行啟動四條工作線：
+
+- PM 規格
+- Frontend 遊戲
+- Firebase 資料
+- Content / Art 整合
+
+本階段以「可重新審視、可接續開發」為核心，先完成規格基線、可玩前端骨架、Firebase 本地草案、內容與美術 prompt bible。
+
+---
+
+## 2. 完成項目
+
+### 2.1 PM 規格
+
+完成文件：
+
+- `docs/00-PM_SPEC.md`
+- `docs/01-ROADMAP.md`
+
+重點：
+
+- 整理 MVP 使用者流程。
+- 定義 10 關玩法規格。
+- 建立 Phase 0 到 Phase 6 Roadmap。
+- 補上第一階段驗收標準與需老大確認事項。
+
+### 2.2 Frontend 遊戲
+
+完成文件與程式：
+
+- `package.json`
+- `vite.config.js`
+- `index.html`
+- `src/App.jsx`
+- `src/components/PhaserBattle.jsx`
+- `src/data/gameContent.js`
+- `src/styles.css`
+- `public/manifest.webmanifest`
+- `public/pwa-icon.svg`
+- `public/sw.js`
+- `docs/40-FRONTEND_NOTES.md`
+
+重點：
+
+- 建立 React + Vite + Phaser 前端骨架。
+- 完成首頁、資料同意、玩家資料、角色選擇、劇情、第 1 到 10 關、技能卡、結算、排行榜假資料流程。
+- 接入現有圖例素材。
+- 第 2 到 10 關 Boss 先使用 placeholder。
+- 主控補強戰鬥區 DOM 視覺層，避免 Phaser canvas 或素材載入不穩時畫面空白。
+
+### 2.3 Firebase 資料
+
+完成文件與設定：
+
+- `firebase.json`
+- `firestore.rules`
+- `firestore.indexes.json`
+- `.firebaserc.example`
+- `docs/20-FIREBASE_SCHEMA.md`
+- `docs/21-FIREBASE_OPERATIONS.md`
+
+重點：
+
+- 建立本地 Firebase Hosting / Firestore / Emulator 草案。
+- 規劃 `appConfig/eventStatus`、`playerRuns`、`leaderboard`、`adminUsers`。
+- 明確標示 MVP 前端直寫 Firestore 僅能做格式防護，第二階段若要提高可信度需 Cloud Functions + App Check。
+- 本階段未部署、未連線上 Firebase、未建立真實 `.firebaserc`。
+
+### 2.4 Content / Art 整合
+
+完成文件與資料：
+
+- `docs/30-CONTENT_ART_GUIDE.md`
+- `src/data/content.zh-TW.json`
+- `assets/prompts/image-prompt-bible.md`
+
+重點：
+
+- 整合三份企劃 / 規格 / 美術文件。
+- 建立 10 關繁中題庫、Boss、技能卡、UI 文案、破損階段文案。
+- 建立圖片生成 prompt bible，要求維持 Q 版日系 RPG + KUSO 資安教育一致風格。
+- 本階段尚未實際生成正式圖片。
+
+---
+
+## 3. 驗證紀錄
+
+已完成：
+
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- `python3 -m json.tool src/data/content.zh-TW.json`：通過。
+- `curl -I http://127.0.0.1:5174/`：回應 `200 OK`。
+- Chrome smoke test：
+  - 首頁可開啟。
+  - 玩家資料與同意流程可用。
+  - 男勇者選擇可進入劇情。
+  - 第 1 關戰鬥畫面可顯示勇者、Boss、題目與選項。
+  - 答對可加分並顯示技能卡入口。
+
+注意：
+
+- `npm run build` 仍會提示 Phaser chunk 超過 500 kB；目前已拆成獨立 chunk，MVP 可接受，後續可再動態載入 Phaser。
+- 目前開發伺服器在 `http://localhost:5174/`，因 `5173` 已被其他程序佔用。
+- 目前資料夾尚未初始化 git repo。
+
+---
+
+## 4. 待老大確認
+
+1. Boss 名稱搞笑尺度已由老大確認可接受，包含「密碼裸奔哥」。
+2. 10 題資安題目先列入 `docs/10-QUESTION_REVIEW.md` 給老大審閱，暫不送 HR / 資安單位。
+3. Firebase MVP 已由老大確認先採「玩家不登入、前端直寫 Firestore」低成本方案。
+4. 美術正式生成改為先完成第一關，再往第 2 到 10 關展開。
+5. 是否要現在初始化 git，建立第一個 baseline commit。
+
+---
+
+## 6. 2026-05-17 老大回饋修正
+
+已完成：
+
+- 遊戲畫面移除「KUSO」字樣，改為「搞怪」等玩家可見用語。
+- 角色選擇、劇情、結算、技能卡與戰鬥區改用裁切顯示，不直接露出整張設定圖。
+- 第一關戰鬥視覺仍先沿用既有參考圖，但以裁切主體方式顯示。
+- 新增 10 題審閱文件：`docs/10-QUESTION_REVIEW.md`。
+
+待下一步：
+
+- 老大審閱 10 題題目與選項。
+- 第一關正式素材若裁切仍不夠精緻，再使用 imagegen skill 生成主角、釣魚信件魔人與第一張技能卡的可用 PNG。
+
+---
+
+## 7. 2026-05-17 第二輪遊戲規則修正
+
+老大回饋：
+
+- 裝備破損只有文字看不出來，需要確認破損數字計算邏輯。
+- 最終得分不到 70 分要顯示挑戰失敗與失敗圖；成功要顯示成功圖。
+- 員工編號只要輸入數字，`M` 由後台結合。
+- 技能卡要依男 / 女勇者顯示對應角色圖，不可混搭。
+
+已完成：
+
+- 破損計算改為明確函式：
+  - 0 題錯：0 階，完整裝備
+  - 1 到 2 題錯：1 階，輕微髒污
+  - 3 到 4 題錯：2 階，武器裂痕
+  - 5 到 6 題錯：3 階，裝備破損
+  - 7 題以上錯：4 階，冒煙狼狽
+- 戰鬥畫面新增破損視覺條、階段名稱與規則說明。
+- 戰鬥角色依破損階段套用視覺濾鏡，讓破損狀態更容易被看見。
+- 結算門檻設定為 `70` 分，低於 70 顯示挑戰失敗，高於或等於 70 顯示挑戰成功。
+- 新增男女成功 / 失敗裁切圖。
+- 員工編號輸入改為只收 4 位數字，畫面顯示固定 `M` 前綴，資料狀態只保存數字。
+- 第一關技能卡新增男 / 女各自裁切圖，依角色顯示，不再混搭。
+
+---
+
+## 5. 下一階段建議
+
+Phase 2 建議順序：
+
+1. 將前端 `src/data/gameContent.js` 與 `src/data/content.zh-TW.json` 整併，避免題庫雙來源。
+2. 生成 MVP 優先正式素材，並替換第 2 到 10 關 placeholder。
+3. 建立 Firebase service 層，先支援 mock fallback，再接 Emulator。
+4. 補手機 viewport 視覺測試與 10 關完整通關 smoke test。
+5. 初始化 git 並建立 baseline commit，保留可回退點。
+
+---
+
+## 8. 2026-05-18 Firebase service 與資料來源整併
+
+已完成：
+
+- 安裝 Firebase Web SDK。
+- 新增 `.env.example`，列出 Firebase、Emulator、event id、event salt 與 app version 設定。
+- 新增 `src/services/firebaseClient.js`：
+  - 有 `VITE_FIREBASE_*` 時初始化 Firestore。
+  - `VITE_USE_FIREBASE_EMULATOR=true` 時連到本機 Firestore Emulator。
+- 新增 `src/services/gameService.js`：
+  - `getEventStatus()` 讀 `appConfig/eventStatus`。
+  - `eventAllowsPlay()` 判斷活動是否可開始。
+  - `saveCompletedRun()` 完成遊戲後建立 `playerRuns`，並更新 `leaderboard` 最佳成績。
+  - `getTopLeaderboard()` 讀 Top 10 排行榜。
+  - `getAdminRuns()` 與 `runsToCsv()` 支援管理匯出。
+  - 無 Firebase 設定時使用 localStorage fallback，方便本機離線測試。
+- 整併題庫來源：
+  - `src/data/content.zh-TW.json` 成為角色、10 關題庫、Boss、技能卡文案主來源。
+  - `src/data/gameContent.js` 改為內容 adapter 與素材綁定，不再維護另一份題庫。
+- 前端新增：
+  - 首頁活動狀態顯示與不可開始 gating。
+  - 結算頁自動儲存成績，顯示 Firebase / 本機儲存狀態。
+  - 排行榜改讀 service。
+  - 輕量「管理匯出」頁，可讀紀錄、顯示摘要、匯出 CSV。
+
+驗證：
+
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- `curl -I http://127.0.0.1:5175/`：回應 `200 OK`。
+
+注意：
+
+- 目前尚未建立真實 `.env.local`、`.firebaserc` 或正式 Firebase 專案綁定。
+- Firebase 模式下的管理匯出仍需要補 Firebase Auth 管理者登入；否則符合 rules 設計，未登入使用者不能讀取 `playerRuns`。
+- build 通過，但主 bundle 因 Firebase SDK 約 509 kB，Phaser chunk 約 1.2 MB；後續可做 lazy loading。
+- 本輪無法使用 in-app Browser 自動操作，因目前工具沒有可用的 Node browser runtime；已改用 build 與 localhost HTTP smoke test。
+
+---
+
+## 9. 2026-05-19 裝備破損正式視覺層
+
+已完成：
+
+- 新增男 / 女勇者各 5 階透明破損圖：
+  - `assets/generated/characters/damage/hero_male_damage_stage_0_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_male_damage_stage_1_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_male_damage_stage_2_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_male_damage_stage_3_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_male_damage_stage_4_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_female_damage_stage_0_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_female_damage_stage_1_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_female_damage_stage_2_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_female_damage_stage_3_v1_alpha.png`
+  - `assets/generated/characters/damage/hero_female_damage_stage_4_v1_alpha.png`
+- 新增 `hero.damageArts[0-4]`，由資料層集中管理破損素材。
+- `DamagePortrait` 改用正式破損 PNG，依破損階段顯示髒污、裂痕、焦黑、煙霧與失敗姿勢。
+- 戰鬥區勇者圖改用當前破損階段 PNG，並新增局部破損 overlay 與 stage 4 煙霧層，不再只靠文字或單純濾鏡表示。
+- 失敗結算改用第 4 階破損圖，與戰鬥破損狀態一致。
+- `assets/generated/README.md` 已補上破損圖命名與階段定義。
+  - 依 2026-05-19 實測截圖修正戰鬥頁：
+  - Phaser 答題特效與角色 / Boss 貼圖在下一題會重設，不再殘留上一題攻擊狀態。
+  - 戰鬥頁暫時隱藏破損狀態條與 DamagePortrait 兩個大區塊，避免佔用手機畫面。
+  - 壓縮 HUD、Boss 台詞、題目、答案與回饋卡尺寸，讓手機解析度下盡量維持同頁操作、不必捲動。
+  - 移除 Phaser 戰鬥區 DOM fallback 角色 / Boss 圖層，避免 canvas 與 fallback 疊圖造成攻擊殘影。
+  - 移除 Phaser 戰鬥區 DOM fallback 光束 / 衝擊波 / 閃光特效節點，避免答題後白色斜向光影殘留。
+  - 依 2026-05-19 再次實測截圖，完全移除全畫面 `battle-damage-overlay` 破損疊層；破損只保留在角色素材本身，避免白 / 紅斜線常駐。
+  - 移除正式戰鬥畫面上方的 DOM aura 遮罩層，避免勇者被過度壓暗，也避免 Boss 反擊 FX 被覆蓋。
+  - Boss 答錯反擊 FX 改為 Phaser 內的紅橘衝擊波、白色核心光、斬擊與命中圈，讓奇數 / 偶數關都能清楚看到反擊。
+  - 勇者受擊透明度由 `0.45` 調整為 `0.78`，破損濾鏡也整體調淡，讓勇者更突出。
+  - 進一步修正奇數關答錯反擊 FX 偶發不出現：Phaser 戰鬥場景不再因 `damageStage` 變化而重建，避免答錯瞬間破損階段更新吃掉反擊動畫。
+  - 勇者受擊透明度再提高到 `0.92`，戰鬥中改用基礎勇者圖與輕量受擊閃爍，避免遮罩感過重。
+  - 移除第 10 關 Phaser 背景金色警示橫線，避免穿過關卡標籤造成誤判。
+  - 重新輸出男 / 女勇者第 4 階失敗破損圖，移除粗白裂痕與頂部黑影，改為柔和灰塵、髒污、短刮痕與低位煙塵。
+- 重新設計首頁：
+  - 新增 `public/home-key-art.png` 主視覺，使用男女勇者、各關 Boss、最終 Boss 壓迫感剪影與設計感標題合成。
+  - 新增 `public/home-title-tech.png` 科技風透明標題素材，並合成進首頁主視覺。
+  - 首頁移除原有說明文字、活動狀態、LV UP 圓章與音效控制，只保留主視覺與開始按鈕。
+  - 依 2026-05-19 實測截圖重做英雄周圍特效：改用乾淨透明勇者圖與程式繪製光弧 / 粒子，避免成功圖母版特效造成硬邊切割感。
+
+注意：
+
+- 目前破損圖是前端可用的合成版素材，適合 MVP 實測；正式上線前仍可請美術依同名檔案精修替換。
+
+---
+
+## 9. 2026-05-18 第二輪體驗與效能優化
+
+已完成：
+
+- Lazy loading：
+  - `src/App.jsx` 改用 `lazy()` / `Suspense` 載入 `PhaserBattle`。
+  - `src/services/firebaseClient.js` 與 `src/services/gameService.js` 改用動態 import 載入 Firebase SDK。
+  - Build 後首屏主 bundle 約 `249.60 kB`，比上一輪約 `508.79 kB` 明顯下降。
+- 音效 / BGM：
+  - 新增 `src/hooks/useGameAudio.js`。
+  - 首頁與戰鬥頁新增音效 / BGM 開關。
+  - 接上按鈕、答對、答錯、抽卡、Boss 壓迫與通關音效。
+  - BGM 預設關閉，避免影響閱讀。
+- 裝備破損正式視覺：
+  - 新增 `DamagePortrait`，依破損階段切換正式視覺層。
+  - 加入裂痕、髒污、焦黑、煙霧與高破損失敗圖顯示。
+  - 戰鬥區加入破損 overlay，不再只是文字說明。
+- 最終 Boss 壓軸：
+  - 第 10 關加上 `isFinalBoss`。
+  - 戰鬥頁顯示 FINAL BOSS banner。
+  - Final Boss 戰鬥背景、Boss 尺寸、紅紫光暈與反擊 FX 已強化。
+
+驗證：
+
+- `npm run lint`：通過。
+- `npm run build`：通過。
+
+待下一輪：
+
+- 用實際瀏覽器完成手機 10 關完整 smoke test。
+- 建立 Firebase Emulator 測試資料並驗證 Firestore rules。
+- 若要完全符合「正式破損圖」規格，仍建議產出男 / 女勇者各 5 階獨立 PNG，替換目前的 CSS 合成破損層。
