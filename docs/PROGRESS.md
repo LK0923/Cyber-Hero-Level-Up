@@ -333,4 +333,50 @@ Phase 2 建議順序：
 
 ---
 
+## 12. 2026-05-21 技能卡修正、視聽效果優化與正式部署（Phase 3 完成）
 
+更新日期：2026-05-21
+狀態：**線上正式版已部署，可進行線上測試**
+
+### 12.1 技能卡裁切與顯示優化
+
+- 重新裁切男 / 女勇者各 10 張技能卡（`assets/generated/cards/card_01~10_{male,female}_v1.png`）。
+- 使用 Python PIL 依真實座標精準裁切，並對四角背景 flood-fill 去背，確保透明底圖。
+- CSS `.skill-card-art` 的 `background-size` 由預設值調整為 `142%`，去除透明邊距，放大卡面細節。
+
+### 12.2 Phaser 視聽效果修正
+
+- `src/components/PhaserBattle.jsx`：
+  - 新增 `isPhaserReady` state，Phaser `create()` 完成前維持 DOM fallback，消除關卡切換時勇者 / 魔王短暫消失的閃爍問題。
+  - Phaser config 新增 `sound: { noAudio: true }`，音效完全交由 React `useGameAudio.js` 管理，解決手機端背景音樂因 Phaser AudioContext 衝突而中斷的問題。
+
+### 12.3 Firebase 正式專案
+
+| 項目 | 內容 |
+|---|---|
+| Firebase Project ID | `cyber-hero-level-up-lk0923` |
+| **線上 Hosting URL** | **https://cyber-hero-level-up-lk0923.web.app** |
+| Firebase Console | https://console.firebase.google.com/project/cyber-hero-level-up-lk0923/overview |
+| Firestore | 預設資料庫已建立，rules 與 indexes 已部署 |
+| Authentication | Email/Password 已啟用 |
+| 管理員帳號 | kunsong.lee@gmail.com（Auth custom claim `admin:true` + `adminUsers/{uid}` 文件均已設定） |
+| 活動狀態 | `appConfig/eventStatus` 已初始化（`isOpen: true`, `mode: "open"`, 2026-05-21 ~ 2026-06-07） |
+
+### 12.4 GitHub 儲存庫
+
+| 項目 | 內容 |
+|---|---|
+| Repository | https://github.com/LK0923/Cyber-Hero-Level-Up（Private） |
+| 分支 | `master` |
+| 最新 Commit | `feat: configure production Firebase deployment, process skill cards, and fix audio/visual issues` |
+
+### 12.5 環境設定變更
+
+- 新增 `.env.production`（已列入 `.gitignore`，內含正式 Firebase SDK config，`VITE_USE_FIREBASE_EMULATOR=false`）。
+- 新增 `.firebaserc`（`default` alias → `cyber-hero-level-up-lk0923`）。
+
+### 12.6 驗證結果
+
+- `npm run build`：通過（Vite 3.78s，80 個靜態資源成功上傳至 Firebase Hosting）。
+- Firebase 部署：Firestore rules 編譯通過，indexes 部署成功，Hosting release complete。
+- 管理員登入線上版：帳號建立、Auth claim 設定、Firestore adminUsers 文件寫入均已驗證。

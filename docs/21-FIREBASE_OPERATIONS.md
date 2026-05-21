@@ -1,8 +1,8 @@
-# 《我持續升級》Firebase 本地操作與審視說明
+# 《我持續升級》Firebase 操作說明
 
-更新日期：2026-05-18
+更新日期：2026-05-21
 負責範圍：AG / Firebase 資料
-狀態：已建立前端 service 層；尚未綁定正式 Firebase 專案、尚未部署
+狀態：**線上正式版已部署** — Firebase 專案 `cyber-hero-level-up-lk0923` 已上線
 
 ## 1. 本次已建立的 Firebase 檔案
 
@@ -242,3 +242,55 @@ CSV 內容應包含：
 - 管理者 CSV 匯出改由 Cloud Functions 產生。
 - BigQuery 或 Looker Studio 做活動成效分析。
 - Firestore TTL 或保留政策，依公司個資治理規則清理資料。
+
+---
+
+## 9. 正式部署資訊（2026-05-21）
+
+### 9.1 Firebase 正式專案
+
+| 項目 | 內容 |
+|---|---|
+| Project ID | `cyber-hero-level-up-lk0923` |
+| Hosting URL | https://cyber-hero-level-up-lk0923.web.app |
+| Firebase Console | https://console.firebase.google.com/project/cyber-hero-level-up-lk0923/overview |
+| Firestore Database | `(default)` — rules 與 indexes 已部署 |
+| Authentication | Email/Password 已啟用 |
+
+### 9.2 管理員帳號
+
+| 項目 | 內容 |
+|---|---|
+| Email | `kunsong.lee@gmail.com` |
+| Auth UID | `AbPlII9mOGVh2FmPbN0YIaizY4g2` |
+| Custom Claim | `admin: true` |
+| Firestore 文件 | `adminUsers/AbPlII9mOGVh2FmPbN0YIaizY4g2` (`isAdmin: true`) |
+
+### 9.3 活動狀態初始設定
+
+`appConfig/eventStatus` 文件已建立，初始值如下：
+
+```json
+{
+  "isOpen": true,
+  "mode": "open",
+  "startAt": "2026-05-21T00:00:00Z",
+  "endAt": "2026-06-07T23:59:59Z",
+  "message": "活動開放中，準備升級！",
+  "allowLeaderboardAfterClose": true,
+  "updatedBy": "admin"
+}
+```
+
+> [!NOTE]
+> `updatedAt` 欄位在正式寫入時需使用 `serverTimestamp()`。初始文件透過 MCP 工具建立，不含此欄位，不影響讀取功能，但若需更新請透過 Firebase Console 或 Admin SDK 補充。
+
+### 9.4 本地開發 vs 線上環境切換
+
+| 環境 | 設定檔 | Emulator |
+|---|---|---|
+| 本地開發 | `.env.local` | `VITE_USE_FIREBASE_EMULATOR=true` |
+| 線上正式 | `.env.production` | `VITE_USE_FIREBASE_EMULATOR=false` |
+
+> [!IMPORTANT]
+> `.env.production` 已加入 `.gitignore`，不會被推送至 GitHub。如需在其他機器部署，請參考 `.env.example` 並填入正式 Firebase SDK 設定。
