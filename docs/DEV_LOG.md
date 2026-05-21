@@ -119,10 +119,20 @@
 |---|---|
 | Repository URL | https://github.com/LK0923/Cyber-Hero-Level-Up（Private） |
 | 分支 | `master` |
-| Commit | `feat: configure production Firebase deployment, process skill cards, and fix audio/visual issues` |
+| 部署功能 Commit | `742c031 feat: configure production Firebase deployment, process skill cards, and fix audio/visual issues` |
+| 最新文件 Commit | `39176b1 docs: update DEV_LOG, PROGRESS, and FIREBASE_OPERATIONS with 2026-05-21 production deployment info` |
 
 ### 環境設定
 
 - 新增 `.env.production`（已加入 `.gitignore`，不納入版本控制）：填入正式 Firebase SDK 設定、`VITE_USE_FIREBASE_EMULATOR=false`。
 - 新增 `.firebaserc`：`default` alias 指向 `cyber-hero-level-up-lk0923`。
 - 執行 `npm run build` 成功（Vite 3.78s，80 個靜態資源已上傳至 Firebase Hosting）。
+
+## 2026-05-21 文件與 Firebase 設定整理
+
+已完成：
+
+- 對齊 `docs/PROGRESS.md`、`docs/DEV_LOG.md` 與 `docs/21-FIREBASE_OPERATIONS.md` 的目前狀態，將早期「尚未部署 / 尚未初始化 / 尚未補 Auth」改為歷史註記，避免後續接手時誤判。
+- 保留 `.firebaserc` 中 Firebase CLI 產生的 `targets`、`etags` 空物件，與正式專案 alias 一起維持目前專案設定。
+- 保留 `firebase.json` 中 `auth.providers.emailPassword=true`，作為本專案正式 Auth provider 已啟用的設定註記；實際線上啟用狀態仍以 Firebase Console/Auth 後台為準。
+- 管理入口移到首頁主視覺標題區，連點 5 次進入管理登入頁；排行榜頁不再顯示明顯的管理按鈕。此入口只降低玩家誤觸，真正權限仍由 Firebase Auth、custom claim 與 Firestore rules 控制。

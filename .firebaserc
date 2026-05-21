@@ -1,5 +1,7 @@
 {
   "projects": {
     "default": "cyber-hero-level-up-lk0923"
-  }
+  },
+  "targets": {},
+  "etags": {}
 }

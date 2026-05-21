@@ -17,6 +17,11 @@ export function useGameAudio(damageStage = 0) {
   const [musicEnabled, setMusicEnabled] = useState(() => readPreference(MUSIC_KEY, true));
   const contextRef = useRef(null);
   const musicRef = useRef(null);
+  const damageStageRef = useRef(damageStage);
+
+  useEffect(() => {
+    damageStageRef.current = damageStage;
+  }, [damageStage]);
 
   const getContext = useCallback(() => {
     if (!audioEnabled) return null;
@@ -147,7 +152,7 @@ export function useGameAudio(damageStage = 0) {
     // BGM Master lowpass filter for premium HP-muffle effect
     const bgmFilter = context.createBiquadFilter();
     bgmFilter.type = 'lowpass';
-    bgmFilter.frequency.setValueAtTime(damageStage >= 3 ? 400 : 20000, context.currentTime);
+    bgmFilter.frequency.setValueAtTime(damageStageRef.current >= 3 ? 400 : 20000, context.currentTime);
 
     const bgmGain = context.createGain();
     bgmGain.gain.setValueAtTime(1.0, context.currentTime);

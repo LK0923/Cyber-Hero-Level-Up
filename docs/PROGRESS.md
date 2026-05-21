@@ -1,8 +1,8 @@
 # 《我持續升級》開發進度紀錄
 
-更新日期：2026-05-17
+更新日期：2026-05-21
 主控：AG
-狀態：第一階段並行切分與可玩骨架完成
+狀態：Phase 3 完成；線上正式版已部署，可進行線上測試
 
 ---
 
@@ -113,7 +113,7 @@
 
 - `npm run build` 仍會提示 Phaser chunk 超過 500 kB；目前已拆成獨立 chunk，MVP 可接受，後續可再動態載入 Phaser。
 - 目前開發伺服器在 `http://localhost:5174/`，因 `5173` 已被其他程序佔用。
-- 目前資料夾尚未初始化 git repo。
+- 歷史註記：本階段當時尚未初始化 git repo；後續已於 2026-05-20 完成 Git 初始化與 baseline commit。
 
 ---
 
@@ -214,8 +214,8 @@ Phase 2 建議順序：
 
 注意：
 
-- 目前尚未建立真實 `.env.local`、`.firebaserc` 或正式 Firebase 專案綁定。
-- Firebase 模式下的管理匯出仍需要補 Firebase Auth 管理者登入；否則符合 rules 設計，未登入使用者不能讀取 `playerRuns`。
+- 歷史註記：本階段當時尚未建立真實 `.env.local`、`.firebaserc` 或正式 Firebase 專案綁定；後續已於 2026-05-21 綁定正式 Firebase 專案 `cyber-hero-level-up-lk0923`。
+- 歷史註記：本階段當時 Firebase 模式下的管理匯出仍需要補 Firebase Auth 管理者登入；後續已完成管理員登入、custom claim 與 `adminUsers/{uid}` 設定。
 - build 通過，但主 bundle 因 Firebase SDK 約 509 kB，Phaser chunk 約 1.2 MB；後續可做 lazy loading。
 - 本輪無法使用 in-app Browser 自動操作，因目前工具沒有可用的 Node browser runtime；已改用 build 與 localhost HTTP smoke test。
 
@@ -368,7 +368,7 @@ Phase 2 建議順序：
 |---|---|
 | Repository | https://github.com/LK0923/Cyber-Hero-Level-Up（Private） |
 | 分支 | `master` |
-| 最新 Commit | `feat: configure production Firebase deployment, process skill cards, and fix audio/visual issues` |
+| 最新 Commit | `39176b1 docs: update DEV_LOG, PROGRESS, and FIREBASE_OPERATIONS with 2026-05-21 production deployment info` |
 
 ### 12.5 環境設定變更
 

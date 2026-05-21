@@ -267,6 +267,7 @@ function App() {
             eventLoading={eventLoading}
             canPlay={canPlayEvent}
             onStart={startGame}
+            onAdmin={() => setView(views.ADMIN)}
             uiCopy={uiCopy}
           />
         )}
@@ -334,7 +335,6 @@ function App() {
             entries={leaderboard}
             canPlay={canPlayEvent}
             onReplay={startGame}
-            onAdmin={() => setView(views.ADMIN)}
             player={player}
             uiCopy={uiCopy}
           />
@@ -347,11 +347,45 @@ function App() {
   );
 }
 
-function Home({ player, setPlayer, eventLoading, canPlay, onStart, uiCopy }) {
+function Home({ player, setPlayer, eventLoading, canPlay, onStart, onAdmin, uiCopy }) {
   const t = uiCopy?.home || {};
+  const adminTapCountRef = useRef(0);
+  const adminTapTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (adminTapTimerRef.current) {
+        clearTimeout(adminTapTimerRef.current);
+      }
+    };
+  }, []);
+
+  function handleTitleTap() {
+    adminTapCountRef.current += 1;
+
+    if (adminTapTimerRef.current) {
+      clearTimeout(adminTapTimerRef.current);
+    }
+
+    if (adminTapCountRef.current >= 5) {
+      adminTapCountRef.current = 0;
+      onAdmin();
+      return;
+    }
+
+    adminTapTimerRef.current = setTimeout(() => {
+      adminTapCountRef.current = 0;
+    }, 2500);
+  }
+
   return (
     <section className="screen home-screen">
-      <div className="home-key-art" role="img" aria-label="Cyber Hero - Level Up" />
+      <button
+        className="home-key-art home-title-trigger"
+        type="button"
+        aria-label="Cyber Hero - Level Up"
+        onClick={handleTitleTap}
+      />
       <div className="home-lang-select" style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 10 }}>
         <select
           value={player.locale}
@@ -833,7 +867,7 @@ function Result({ player, hero, score, answers, cards, duration, saveState, onLe
   );
 }
 
-function Leaderboard({ entries, canPlay, onReplay, onAdmin, player, uiCopy }) {
+function Leaderboard({ entries, canPlay, onReplay, player, uiCopy }) {
   const tLeaderboard = uiCopy?.leaderboard || {};
   const tResult = uiCopy?.result || {};
 
@@ -866,9 +900,6 @@ function Leaderboard({ entries, canPlay, onReplay, onAdmin, player, uiCopy }) {
       </div>
       <button className="primary-button" type="button" disabled={!canPlay} onClick={onReplay}>
         {tResult.playAgainButton || '再挑戰一次'}
-      </button>
-      <button className="ghost-button" type="button" onClick={onAdmin}>
-        {player.locale === 'en' ? 'Admin Panel' : (player.locale === 'th' ? 'ผู้ดูแลระบบ' : (player.locale === 'id' ? 'Panel Admin' : '管理匯出'))}
       </button>
     </section>
   );

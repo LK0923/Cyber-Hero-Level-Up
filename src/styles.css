@@ -110,6 +110,18 @@ button:disabled {
   background-size: 100% 100%;
 }
 
+.home-title-trigger {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-title-trigger:focus {
+  outline: none;
+}
+
 .home-key-art::after {
   content: "";
   position: absolute;

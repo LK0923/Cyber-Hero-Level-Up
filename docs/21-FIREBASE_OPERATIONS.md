@@ -11,14 +11,15 @@
 | `firebase.json` | Hosting、Firestore rules、indexes、Emulator 本地設定 |
 | `firestore.rules` | Security Rules 草案 |
 | `firestore.indexes.json` | 排行榜與後台查詢需要的複合索引草案 |
-| `.firebaserc.example` | 專案別名範例，不是真實專案設定 |
+| `.firebaserc` | 正式專案 alias，`default` 指向 `cyber-hero-level-up-lk0923` |
+| `.firebaserc.example` | 專案別名範例，供其他環境參考 |
 | `.env.example` | 前端 Firebase / Emulator 環境變數範例 |
 | `src/services/firebaseClient.js` | Firebase SDK 初始化與 Emulator 連線切換 |
 | `src/services/gameService.js` | 活動狀態、完成紀錄、排行榜與管理匯出 service |
 | `docs/20-FIREBASE_SCHEMA.md` | 資料模型、權限與 CSV 匯出建議 |
 | `docs/21-FIREBASE_OPERATIONS.md` | 本地操作、審視流程與後續注意事項 |
 
-本次沒有建立 `.firebaserc`，避免誤綁老大的真實 Firebase 專案。
+目前已建立 `.firebaserc` 並綁定正式 Firebase 專案 `cyber-hero-level-up-lk0923`。若在其他機器或其他 Firebase 專案操作，請先確認 `.firebaserc` 的 `projects.default`，避免部署到錯誤專案。
 
 ## 1.1 前端環境變數
 
@@ -164,7 +165,7 @@ playerRuns
 目前前端已提供「管理匯出」頁：
 
 - localStorage fallback：可直接讀本機測試紀錄並匯出 CSV。
-- Firebase 模式：會讀 `playerRuns`，正式使用前需補 Firebase Auth 管理者登入，否則 rules 會拒絕一般使用者讀取個資紀錄。
+- Firebase 模式：管理者登入後會讀 `playerRuns`。正式專案目前已完成 Email/Password Auth、custom claim `admin:true` 與 `adminUsers/{uid}` 文件設定；一般未登入使用者仍不可讀取個資紀錄。
 
 員工單人歷史查詢：
 
@@ -192,7 +193,7 @@ request.auth.token.admin == true
 adminUsers/{uid} 文件存在
 ```
 
-正式上線前需確認至少一種管理者授權方式已完成，否則管理檢視頁無法讀 `playerRuns`。
+正式專案目前已完成管理者授權：`kunsong.lee@gmail.com` 具備 Auth custom claim `admin:true`，且 Firestore 已有對應 `adminUsers/{uid}` 文件。若日後新增管理員，需同步完成 Auth 帳號與管理者授權設定。
 
 ## 6. 後台與 CSV 匯出建議
 
@@ -294,3 +295,9 @@ CSV 內容應包含：
 
 > [!IMPORTANT]
 > `.env.production` 已加入 `.gitignore`，不會被推送至 GitHub。如需在其他機器部署，請參考 `.env.example` 並填入正式 Firebase SDK 設定。
+
+### 9.5 版本控制中的 Firebase 設定
+
+- `.firebaserc`：保留正式專案 alias，以及 Firebase CLI 產生的 `targets`、`etags` 欄位。
+- `firebase.json`：保留 Hosting、Firestore、Emulator 設定，並加入 `auth.providers.emailPassword=true` 作為目前正式 Auth provider 已啟用的專案註記。
+- 實際 Auth provider 啟用狀態仍以 Firebase Console 為準；`firebase.json` 不應取代正式環境檢查。
