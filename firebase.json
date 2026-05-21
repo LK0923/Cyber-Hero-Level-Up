@@ -18,6 +18,7 @@
     "indexes": "firestore.indexes.json"
   },
   "emulators": {
+    "host": "0.0.0.0",
     "auth": {
       "port": 9099
     },

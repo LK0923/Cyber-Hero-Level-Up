@@ -12,9 +12,9 @@ function readPreference(key, fallback) {
   }
 }
 
-export function useGameAudio() {
+export function useGameAudio(damageStage = 0) {
   const [audioEnabled, setAudioEnabled] = useState(() => readPreference(AUDIO_KEY, true));
-  const [musicEnabled, setMusicEnabled] = useState(() => readPreference(MUSIC_KEY, false));
+  const [musicEnabled, setMusicEnabled] = useState(() => readPreference(MUSIC_KEY, true));
   const contextRef = useRef(null);
   const musicRef = useRef(null);
 
@@ -26,19 +26,49 @@ export function useGameAudio() {
       contextRef.current = new AudioContextClass();
     }
     if (contextRef.current.state === 'suspended') {
-      contextRef.current.resume();
+      contextRef.current.resume().catch(() => {
+        // Safe catch for suspended context resume rejections before user interaction
+      });
     }
     return contextRef.current;
   }, [audioEnabled]);
 
+  // Global user interaction listener to unlock Web Audio API on mobile browsers
+  useEffect(() => {
+    const unlock = () => {
+      if (audioEnabled) {
+        const context = getContext();
+        if (context && context.state === 'suspended') {
+          context.resume().catch(() => {});
+        }
+      }
+    };
+    window.addEventListener('click', unlock);
+    window.addEventListener('touchstart', unlock);
+    return () => {
+      window.removeEventListener('click', unlock);
+      window.removeEventListener('touchstart', unlock);
+    };
+  }, [audioEnabled, getContext]);
+
   const stopMusic = useCallback(() => {
     if (!musicRef.current) return;
-    musicRef.current.nodes.forEach((node) => node.stop?.());
-    musicRef.current.gain.disconnect();
+    if (typeof musicRef.current.stop === 'function') {
+      musicRef.current.stop();
+    } else if (musicRef.current.nodes) {
+      musicRef.current.nodes.forEach((node) => {
+        try {
+          node.stop?.();
+        } catch {
+          // ignore
+        }
+      });
+      musicRef.current.gain.disconnect();
+    }
     musicRef.current = null;
   }, []);
 
-  const playSfx = useCallback((type) => {
+  const playSfx = useCallback((type, combo = 1) => {
     const context = getContext();
     if (!context) return;
 
@@ -58,15 +88,24 @@ export function useGameAudio() {
     };
     const preset = presets[type] || presets.click;
 
+    let baseFreq = preset.freq;
+    let secFreq = preset.second;
+
+    if (type === 'correct') {
+      const pitchMultiplier = 1 + Math.min(8, combo - 1) * 0.12;
+      baseFreq = preset.freq * pitchMultiplier;
+      secFreq = preset.second * pitchMultiplier;
+    }
+
     oscillator.type = preset.type;
     secondary.type = type === 'wrong' || type === 'boss' ? 'square' : 'sine';
-    oscillator.frequency.setValueAtTime(preset.freq, now);
-    secondary.frequency.setValueAtTime(preset.second, now);
+    oscillator.frequency.setValueAtTime(baseFreq, now);
+    secondary.frequency.setValueAtTime(secFreq, now);
     if (type === 'correct' || type === 'victory') {
-      oscillator.frequency.exponentialRampToValueAtTime(preset.freq * 1.7, now + preset.duration);
+      oscillator.frequency.exponentialRampToValueAtTime(baseFreq * 1.7, now + preset.duration);
     }
     if (type === 'wrong' || type === 'boss') {
-      oscillator.frequency.exponentialRampToValueAtTime(Math.max(40, preset.freq * 0.45), now + preset.duration);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(40, baseFreq * 0.45), now + preset.duration);
     }
 
     filter.type = 'lowpass';
@@ -100,31 +139,142 @@ export function useGameAudio() {
     }
 
     const context = getContext();
-    if (!context || musicRef.current) return;
+    if (!context) return;
 
-    const gain = context.createGain();
-    const bass = context.createOscillator();
-    const pulse = context.createOscillator();
-    const filter = context.createBiquadFilter();
+    // Stop existing music first
+    stopMusic();
 
-    bass.type = 'triangle';
-    pulse.type = 'sine';
-    bass.frequency.value = 82.41;
-    pulse.frequency.value = 164.82;
-    filter.type = 'lowpass';
-    filter.frequency.value = 420;
-    gain.gain.value = 0.018;
+    // BGM Master lowpass filter for premium HP-muffle effect
+    const bgmFilter = context.createBiquadFilter();
+    bgmFilter.type = 'lowpass';
+    bgmFilter.frequency.setValueAtTime(damageStage >= 3 ? 400 : 20000, context.currentTime);
 
-    bass.connect(filter);
-    pulse.connect(filter);
-    filter.connect(gain);
-    gain.connect(context.destination);
-    bass.start();
-    pulse.start();
-    musicRef.current = { gain, nodes: [bass, pulse] };
+    const bgmGain = context.createGain();
+    bgmGain.gain.setValueAtTime(1.0, context.currentTime);
+
+    bgmFilter.connect(bgmGain);
+    bgmGain.connect(context.destination);
+
+    const bpm = 130;
+    const stepDuration = 60 / bpm / 2; // 8th note duration (~0.23s)
+    let currentStep = 0;
+    let nextNoteTime = context.currentTime;
+    let timerId = null;
+
+    // Pentatonic upbeat loop: C major / A minor feel
+    const melody = [
+      261.63, 329.63, 392.00, 440.00, // C4, E4, G4, A4
+      392.00, 329.63, 293.66, 261.63, // G4, E4, D4, C4
+      329.63, 392.00, 440.00, 523.25, // E4, G4, A4, C5
+      440.00, 392.00, 329.63, 293.66  // A4, G4, E4, D4
+    ];
+
+    // Bass line
+    const bass = [
+      130.81, 130.81, 98.00, 98.00,
+      110.00, 110.00, 87.31, 87.31
+    ];
+
+    const scheduler = () => {
+      if (musicRef.current) {
+        musicRef.current.activeNodes = musicRef.current.activeNodes.filter(
+          (node) => node.stopTime > context.currentTime
+        );
+      }
+
+      // Reset nextNoteTime if it falls behind (e.g., when the AudioContext was suspended and then resumed)
+      // to prevent catch-up CPU spikes and sound bursts
+      if (nextNoteTime < context.currentTime) {
+        nextNoteTime = context.currentTime;
+      }
+
+      while (nextNoteTime < context.currentTime + 0.1) {
+        scheduleNote(currentStep, nextNoteTime);
+        nextNoteTime += stepDuration;
+        currentStep = (currentStep + 1) % 16;
+      }
+    };
+
+  const scheduleNote = (step, time) => {
+    // 1. Melody Synth
+    const osc = context.createOscillator();
+    const gainNode = context.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(melody[step], time);
+
+    gainNode.gain.setValueAtTime(0, time);
+    gainNode.gain.linearRampToValueAtTime(0.015, time + 0.01);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, time + stepDuration - 0.02);
+
+    osc.connect(gainNode);
+    gainNode.connect(bgmFilter);
+    osc.start(time);
+    osc.stop(time + stepDuration);
+    osc.stopTime = time + stepDuration;
+
+    if (musicRef.current) {
+      musicRef.current.activeNodes.push(osc);
+    }
+
+    // 2. Bass Synth
+    if (step % 2 === 0) {
+      const bassOsc = context.createOscillator();
+      const bassGain = context.createGain();
+      bassOsc.type = 'sine';
+
+      const bassFreq = bass[Math.floor(step / 2) % 8];
+      bassOsc.frequency.setValueAtTime(bassFreq, time);
+
+      bassGain.gain.setValueAtTime(0, time);
+      bassGain.gain.linearRampToValueAtTime(0.022, time + 0.02);
+      bassGain.gain.exponentialRampToValueAtTime(0.0001, time + stepDuration * 2 - 0.04);
+
+      bassOsc.connect(bassGain);
+      bassGain.connect(bgmFilter);
+      bassOsc.start(time);
+      bassOsc.stop(time + stepDuration * 2);
+      bassOsc.stopTime = time + stepDuration * 2;
+
+      if (musicRef.current) {
+        musicRef.current.activeNodes.push(bassOsc);
+      }
+    }
+  };
+
+    musicRef.current = {
+      activeNodes: [],
+      filter: bgmFilter,
+      stop: () => {
+        if (timerId) clearInterval(timerId);
+        if (musicRef.current) {
+          musicRef.current.activeNodes.forEach((node) => {
+            try {
+              node.stop();
+            } catch {
+              // ignore
+            }
+          });
+        }
+      }
+    };
+
+    scheduler();
+    timerId = setInterval(scheduler, 50);
 
     return stopMusic;
   }, [audioEnabled, getContext, musicEnabled, stopMusic]);
+
+  // Watch damageState changes to smoothly transition BGM lowpass filter frequency
+  useEffect(() => {
+    if (musicRef.current && musicRef.current.filter) {
+      const context = getContext();
+      if (context) {
+        const targetFreq = damageStage >= 3 ? 400 : 20000;
+        musicRef.current.filter.frequency.setValueAtTime(musicRef.current.filter.frequency.value, context.currentTime);
+        musicRef.current.filter.frequency.exponentialRampToValueAtTime(targetFreq, context.currentTime + 0.35);
+      }
+    }
+  }, [damageStage, getContext]);
 
   return {
     audioEnabled,

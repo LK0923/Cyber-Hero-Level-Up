@@ -66,12 +66,101 @@ function rankEntries(entries, limit = 10) {
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }
 
+function sha256Fallback(ascii) {
+  function rightRotate(value, amount) {
+    return (value >>> amount) | (value << (32 - amount));
+  }
+  
+  const mathPow = Math.pow;
+  const maxWord = mathPow(2, 32);
+  const lengthProperty = 'length';
+  let i, j;
+  let result = '';
+
+  const words = [];
+  const asciiLength = ascii[lengthProperty] * 8;
+  
+  let hash = sha256Fallback.h = sha256Fallback.h || [];
+  let k = sha256Fallback.k = sha256Fallback.k || [];
+  let primeCounter = k[lengthProperty];
+
+  const isPrime = (n) => {
+    for (let factor = 2; factor * factor <= n; factor++) {
+      if (n % factor === 0) return false;
+    }
+    return true;
+  };
+
+  let candidate = 2;
+  while (primeCounter < 64) {
+    if (isPrime(candidate)) {
+      hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+      k[primeCounter] = (mathPow(candidate, 1/3) * maxWord) | 0;
+      primeCounter++;
+    }
+    candidate++;
+  }
+  
+  const h = hash.slice(0, 8);
+  let paddedAscii = ascii + '\x80';
+  while ((paddedAscii[lengthProperty] % 64) !== 56) {
+    paddedAscii += '\x00';
+  }
+  
+  for (i = 0; i < paddedAscii[lengthProperty]; i++) {
+    j = paddedAscii.charCodeAt(i);
+    if (j >> 8) throw new Error('ASCII only');
+    words[i >> 2] |= j << ((3 - i % 4) * 8);
+  }
+  
+  words[words[lengthProperty]] = ((asciiLength / maxWord) | 0);
+  words[words[lengthProperty]] = (asciiLength);
+  
+  for (j = 0; j < words[lengthProperty]; ) {
+    const w = words.slice(j, j += 16);
+    const oldHash = h.slice(0);
+    
+    for (i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const s0 = rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3);
+      const s1 = rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10);
+      const ch = (h[4] & h[5]) ^ (~h[4] & h[6]);
+      const maj = (h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2]);
+      
+      const temp1 = h[7] + (rightRotate(h[4], 6) ^ rightRotate(h[4], 11) ^ rightRotate(h[4], 25)) + ch + k[i] + (w[i] = (i < 16 ? w[i] : (w[i - 16] + s0 + w[i - 7] + s1) | 0));
+      const temp2 = (rightRotate(h[0], 2) ^ rightRotate(h[0], 13) ^ rightRotate(h[0], 22)) + maj;
+      
+      h.unshift((temp1 + temp2) | 0);
+      h[4] = (h[4] + temp1) | 0;
+      h.pop();
+    }
+    
+    for (i = 0; i < 8; i++) {
+      h[i] = (h[i] + oldHash[i]) | 0;
+    }
+  }
+  
+  for (i = 0; i < 8; i++) {
+    let byte = h[i];
+    if (byte < 0) byte += maxWord;
+    result += byte.toString(16).padStart(8, '0');
+  }
+  return result;
+}
+
 async function sha256Hex(value) {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
+  try {
+    if (typeof window !== 'undefined' && window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function') {
+      const bytes = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest))
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+    }
+  } catch (err) {
+    console.warn('Web Crypto API failed, falling back to pure JS SHA-256:', err);
+  }
+  return sha256Fallback(value);
 }
 
 export async function getEventStatus() {
@@ -370,7 +459,7 @@ export async function registerAdmin(email, password) {
 
   // In emulator mode, bypass rules using REST API to seed the admin user document
   if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true') {
-    const host = import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1';
+    const host = (typeof window !== 'undefined' && window.location.hostname) || import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1';
     const port = import.meta.env.VITE_FIRESTORE_EMULATOR_PORT || 8080;
     const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'cyber-hero-level-up';
     const url = `http://${host}:${port}/v1/projects/${projectId}/databases/(default)/documents/adminUsers/${user.uid}`;
@@ -418,5 +507,49 @@ export async function onAdminAuthStateChanged(callback) {
   const auth = await getFirebaseAuth();
   const { onAuthStateChanged } = await import('firebase/auth');
   return onAuthStateChanged(auth, callback);
+}
+
+export function leaderboardToCsv(entries) {
+  const headers = ['rank', 'nickname', 'score', 'durationSeconds', 'duration', 'hero', 'completedAt'];
+  const lines = entries.map((entry) =>
+    headers
+      .map((header) => csvCell(entry[header]))
+      .join(','),
+  );
+  return [headers.join(','), ...lines].join('\n');
+}
+
+export async function clearLeaderboard() {
+  if (!firebaseEnabled) {
+    writeLocalJson(LOCAL_RUNS_KEY, []);
+    writeLocalJson(LOCAL_LEADERBOARD_KEY, {});
+    return { source: 'local' };
+  }
+
+  try {
+    const { collection, getDocs, doc, writeBatch } = await import('firebase/firestore');
+    const db = await getFirebaseDb();
+
+    // Delete in chunks of 500
+    const deleteCollection = async (collectionName) => {
+      const snap = await getDocs(collection(db, collectionName));
+      const docs = snap.docs;
+      for (let i = 0; i < docs.length; i += 500) {
+        const batch = writeBatch(db);
+        const chunk = docs.slice(i, i + 500);
+        chunk.forEach((docSnap) => {
+          batch.delete(doc(db, collectionName, docSnap.id));
+        });
+        await batch.commit();
+      }
+    };
+
+    await deleteCollection('playerRuns');
+    await deleteCollection('leaderboard');
+    return { source: 'firebase' };
+  } catch (error) {
+    console.error('Firebase clear leaderboard failed:', error);
+    throw error;
+  }
 }
 

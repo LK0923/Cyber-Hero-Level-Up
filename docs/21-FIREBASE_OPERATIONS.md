@@ -54,13 +54,32 @@ VITE_FIRESTORE_EMULATOR_PORT=8080
 前置條件：
 
 - 安裝 Node.js。
-- 專案後續若建立前端 package，可用 `npm` 安裝 Firebase CLI。
+- **安裝 Java Runtime (JRE)**：Firestore 模擬器需要 Java 環境才能啟動。若 Mac 未安裝，可使用 Homebrew 安裝：
+  ```bash
+  brew install openjdk
+  ```
 - 不需要登入 Firebase，也不需要連正式專案即可本機跑 Emulator。
+
+💡 **常見問題與排除方式**：
+1. **macOS 連接埠 5000 衝突**：
+   macOS 的「控制中心 (AirPlay 接收器)」預設會佔用 port `5000`，導致 Hosting 模擬器啟動失敗。因為開發時主要使用 Vite (`localhost:5173`) 運作前端，因此**可以直接排除 hosting 模擬器**，只啟動資料庫與驗證服務：
+   ```bash
+   npx firebase-tools emulators:start --only firestore,auth
+   ```
+2. **註冊管理者帳號失敗 / 權限不足**：
+   * 註冊模擬器帳號時，必須確保 **Firestore 與 Auth 兩者皆為啟動狀態**。
+   * 若在 Firestore 離線時點擊註冊，只會在 Auth 中產生帳號，而無法在 Firestore 中寫入 `adminUsers` 的管理權限文檔，這會導致登入成功但無法讀取數據或清除排行。
+   * **修復方式**：在模擬器全開狀態下，使用另一個**全新信箱**重新點選「註冊模擬器帳號」；或至 Emulator UI 的 Firestore 頁面手動新增 `adminUsers/{UID}` 文件，並設定欄位 `email` (string) 與 `isAdmin` (boolean: `true`)。
 
 建議指令：
 
 ```bash
-npx firebase-tools emulators:start --only firestore,hosting
+# 最推薦：只啟動有使用到的資料庫與驗證服務，避免 port 5000 衝突
+npx firebase-tools emulators:start --only firestore,auth
+```
+或啟動所有設定的模擬器（可能需關閉 AirPlay 接收器釋放 port 5000）：
+```bash
+npx firebase-tools emulators:start
 ```
 
 Emulator UI：

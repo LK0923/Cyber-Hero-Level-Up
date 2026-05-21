@@ -8,11 +8,13 @@ import {
   getEventStatus,
   getTopLeaderboard,
   runsToCsv,
+  leaderboardToCsv,
   saveCompletedRun,
   signInAdmin,
   registerAdmin,
   signOutAdmin,
   onAdminAuthStateChanged,
+  clearLeaderboard,
 } from './services/gameService.js';
 
 const PhaserBattle = lazy(() => import('./components/PhaserBattle.jsx'));
@@ -71,7 +73,12 @@ function App() {
   const [saveState, setSaveState] = useState({ status: 'idle', message: '' });
   const [finishedAt, setFinishedAt] = useState(null);
   const savedRunKeyRef = useRef(null);
-  const audio = useGameAudio();
+  const [combo, setCombo] = useState(0);
+  const [effectClass, setEffectClass] = useState('');
+
+  const wrongCount = answers.filter((answer) => !answer.correct).length;
+  const damageStage = getDamageStage(wrongCount);
+  const audio = useGameAudio(damageStage);
 
   const gameContent = useMemo(() => getGameContent(player.locale), [player.locale]);
   const { heroes, levels, storyBeats, uiCopy, damageStates } = gameContent;
@@ -79,8 +86,6 @@ function App() {
   const hero = selectedHero ? heroes[selectedHero] : null;
   const currentLevel = levels[levelIndex];
   const score = answers.filter((answer) => answer.correct).length * 10;
-  const wrongCount = answers.filter((answer) => !answer.correct).length;
-  const damageStage = getDamageStage(wrongCount);
   const damageState = damageStates ? damageStates[damageStage] : null;
   const effectiveFinishedAt = finishedAt || Date.now();
   const duration = startedAt ? formatDuration(startedAt, effectiveFinishedAt) : '00:00';
@@ -180,6 +185,8 @@ function App() {
     setFinishedAt(null);
     setSaveState({ status: 'idle', message: '' });
     savedRunKeyRef.current = null;
+    setCombo(0);
+    setEffectClass('');
     setView(views.PROFILE);
   }
 
@@ -208,10 +215,22 @@ function App() {
     setAnswers((previous) => [...previous, result]);
     setFeedback({ correct, level: currentLevel });
     setLastBattleResult(correct ? 'correct' : 'wrong');
-    audio.playSfx(correct ? 'correct' : currentLevel.isFinalBoss ? 'boss' : 'wrong');
+
     if (correct) {
+      const nextCombo = combo + 1;
+      setCombo(nextCombo);
+      audio.playSfx('correct', nextCombo);
       setCards((previous) => [...previous, currentLevel.card]);
+      setEffectClass('flash-success');
+    } else {
+      setCombo(0);
+      audio.playSfx(currentLevel.isFinalBoss ? 'boss' : 'wrong');
+      setEffectClass('flash-error screen-shake');
     }
+
+    setTimeout(() => {
+      setEffectClass('');
+    }, 600);
   }
 
   function continueAfterFeedback() {
@@ -240,7 +259,7 @@ function App() {
 
   return (
     <main className="app-shell">
-      <div className={`phone-frame ${damageStage >= 3 && view === views.BATTLE ? 'critical-pulse-active' : ''}`}>
+      <div className={`phone-frame ${damageStage >= 3 && view === views.BATTLE ? 'critical-pulse-active' : ''} ${effectClass}`}>
         {view === views.HOME && (
           <Home
             player={player}
@@ -396,7 +415,7 @@ function Profile({ player, setPlayer, onSubmit, uiCopy }) {
       <div className="notice-panel">
         <strong>{tConsent.title || '資料使用告知'}</strong>
         <p style={{ fontSize: '0.9rem', whiteSpace: 'pre-wrap' }}>
-          {tConsent.body || '本活動會記錄員工編號、姓名與答題成績作為資安培訓參與度統計與排行榜計算。所有資料僅限內部使用，並於活動結束後 30 天內刪除。'}
+          {tConsent.body || '本遊戲為內部資安宣導活動。系統會記錄您的員工編號、姓名、暱稱、遊玩紀錄與分數，僅用於統計參與度與排行榜展示，不會公開您的真實姓名與工號。'}
         </p>
         <label className="check-row">
           <input
@@ -819,7 +838,7 @@ function Leaderboard({ entries, canPlay, onReplay, onAdmin, player, uiCopy }) {
   const tResult = uiCopy?.result || {};
 
   return (
-    <section className="screen scroll-screen">
+    <section className="screen scroll-screen leaderboard-screen">
       <div className="screen-heading">
         <span>Top 10</span>
         <h2>{tLeaderboard.title || '企業勇者排行榜'}</h2>
@@ -945,6 +964,48 @@ function AdminPanel({ onBack }) {
     URL.revokeObjectURL(url);
   }
 
+  async function downloadLeaderboardCsv() {
+    setStatus('正在產生排行榜 CSV...');
+    try {
+      const entries = await getTopLeaderboard(500);
+      if (entries.length === 0) {
+        setStatus('排行榜無資料');
+        return;
+      }
+      const csv = leaderboardToCsv(entries);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `cyber-hero-leaderboard-${new Date().toISOString().slice(0, 10)}.csv`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setStatus('排行榜 CSV 匯出成功');
+    } catch (error) {
+      setStatus(`匯出失敗：${error.message}`);
+    }
+  }
+
+  async function handleClearLeaderboard() {
+    const confirmed1 = window.confirm('⚠️ 警告：這將會清除「所有玩家遊玩紀錄」與「排行榜數據」！此操作無法復原。是否確定？');
+    if (!confirmed1) return;
+
+    const userInput = window.prompt('🚨 再次確認：您真的要刪除所有數據嗎？請輸入「CLEAR」以確認清除：');
+    if (userInput !== 'CLEAR') {
+      setStatus('取消清除操作');
+      return;
+    }
+
+    setStatus('正在清除數據...');
+    try {
+      await clearLeaderboard();
+      setRuns([]);
+      setStatus('已成功清除所有數據');
+    } catch (error) {
+      setStatus(`清除失敗：${error.message}`);
+    }
+  }
+
   const totalPlayers = new Set(runs.map((run) => run.employeeNo)).size;
   const averageScore = runs.length
     ? Math.round(runs.reduce((sum, run) => sum + Number(run.score || 0), 0) / runs.length)
@@ -1045,12 +1106,20 @@ function AdminPanel({ onBack }) {
         <div><span>平均分數</span><strong>{averageScore}</strong></div>
       </div>
       <p className="tiny-copy">{status}</p>
-      <div className="button-row">
+      <div className="button-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
         <button className="primary-button" type="button" onClick={downloadCsv} disabled={runs.length === 0}>
-          匯出 CSV
+          匯出紀錄 CSV
         </button>
+        <button className="primary-button" type="button" onClick={downloadLeaderboardCsv}>
+          匯出排行 CSV
+        </button>
+      </div>
+      <div className="button-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
         <button className="ghost-button" type="button" onClick={loadRuns}>
           重新讀取
+        </button>
+        <button className="ghost-button danger-button" type="button" onClick={handleClearLeaderboard}>
+          清除所有數據
         </button>
       </div>
       <div className="admin-run-list">

@@ -26,9 +26,10 @@ export async function getFirebaseDb() {
   db = getFirestore(app);
 
   if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true' && !emulatorConnected) {
+    const host = (typeof window !== 'undefined' && window.location.hostname) || import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1';
     connectFirestoreEmulator(
       db,
-      import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1',
+      host,
       Number(import.meta.env.VITE_FIRESTORE_EMULATOR_PORT || 8080),
     );
     emulatorConnected = true;
@@ -47,9 +48,10 @@ export async function getFirebaseAuth() {
   auth = getAuth(app);
 
   if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true' && !authEmulatorConnected) {
+    const host = (typeof window !== 'undefined' && window.location.hostname) || import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1';
     connectAuthEmulator(
       auth,
-      `http://${import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1'}:9099`,
+      `http://${host}:9099`,
       { disableWarnings: true }
     );
     authEmulatorConnected = true;

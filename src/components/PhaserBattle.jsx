@@ -1,13 +1,16 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 
 export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 }) {
   const mountRef = useRef(null);
   const gameRef = useRef(null);
   const sceneRef = useRef(null);
+  const [isPhaserReady, setIsPhaserReady] = useState(false);
 
   useEffect(() => {
     if (!mountRef.current) return undefined;
+
+    setIsPhaserReady(false);
 
     class BattleScene extends Phaser.Scene {
       constructor() {
@@ -86,6 +89,8 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
             ease: 'Sine.easeInOut',
           });
         }
+
+        setIsPhaserReady(true);
       }
 
       resetBattle() {
@@ -257,6 +262,9 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
       width: 360,
       height: 290,
       transparent: true,
+      sound: {
+        noAudio: true
+      },
       scene: BattleScene,
       scale: {
         mode: Phaser.Scale.FIT,
@@ -286,16 +294,31 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
       className={`battle-canvas battle-damage-${damageStage} ${level.isFinalBoss ? 'battle-final-boss' : ''} ${lastResult ? `battle-${lastResult}` : ''}`}
       aria-label="戰鬥動畫區"
     >
-      <div className="battle-fallback" aria-hidden="true">
-        <span className="battle-stage-label">第 {level.id} 關</span>
-        <span className="battle-status-label">
-          {lastResult === 'correct'
-            ? '命中弱點！Boss 防線崩壞'
-            : lastResult === 'wrong'
-              ? 'Boss 反擊！裝備耐久下降'
-              : '選擇你的資安技能！'}
-        </span>
-      </div>
+      {!isPhaserReady && (
+        <div className="battle-fallback" aria-hidden="true">
+          <div className="battle-aura hero-aura" />
+          <div className="battle-aura boss-aura" />
+          <div
+            className={`battle-sprite battle-cropped-sprite hero-sprite ${hero.cropClass}`}
+            style={{ '--asset-image': `url(${hero.damageArts?.[damageStage] || hero.art})` }}
+          >
+            <span className="battle-hero-damage-overlay" aria-hidden="true" />
+            <span className="battle-hero-smoke" aria-hidden="true" />
+          </div>
+          <div
+            className={`battle-sprite battle-cropped-sprite boss-sprite ${level.cropClass || ''}`}
+            style={{ '--asset-image': `url(${level.art})` }}
+          />
+        </div>
+      )}
+      <span className="battle-stage-label" style={{ zIndex: 10 }}>第 {level.id} 關</span>
+      <span className="battle-status-label" style={{ zIndex: 10 }}>
+        {lastResult === 'correct'
+          ? '命中弱點！Boss 防線崩壞'
+          : lastResult === 'wrong'
+            ? 'Boss 反擊！裝備耐久下降'
+            : '選擇你的資安技能！'}
+      </span>
     </div>
   );
 }

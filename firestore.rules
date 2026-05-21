@@ -199,7 +199,8 @@ service cloud.firestore {
     match /playerRuns/{runId} {
       allow create: if eventAcceptsRuns() && validPlayerRun(request.resource.data);
       allow read: if isAdmin();
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     match /leaderboard/{employeeKey} {

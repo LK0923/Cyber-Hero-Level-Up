@@ -580,7 +580,7 @@
     },
     "consent": {
       "title": "Pemberitahuan Penggunaan Data",
-      "body": "Aktivitas ini adalah game pelatihan keamanan informasi internal perusahaan. Sistem akan mengumpulkan ID karyawan, nama asli, nama panggilan, pahlawan yang dipilih, jawaban pertanyaan, skor, durasi, dan waktu penyelesaian untuk mencatat partisipasi, menghitung skor, menghasilkan papan peringkat, dan kompilasi statistik. Papan peringkat hanya menampilkan nama panggilan, skor, durasi, dan pahlawan; ID karyawan atau nama asli tidak akan dipublikasikan. Percobaan berulang diizinkan; papan peringkat akan mengurutkan berdasarkan skor tertinggi Anda.",
+      "body": "Game ini adalah kegiatan pelatihan keamanan internal. Sistem akan mencatat ID Karyawan, Nama, Nama Panggilan, catatan bermain, dan skor Anda hanya untuk statistik dan papan peringkat. Nama asli dan ID Karyawan Anda tidak akan dipublikasikan.",
       "checkboxLabel": "Saya memahami dan menyetujui ketentuan penggunaan data di atas",
       "continueButton": "Setuju & Lanjutkan"
     },

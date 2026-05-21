@@ -580,7 +580,7 @@
     },
     "consent": {
       "title": "Data Usage Notification",
-      "body": "This activity is an internal security training game. The system will collect employee ID, name, nickname, selected hero, question answers, score, duration, and completion time to record participation, calculate scores, generate the leaderboard, and compile training stats. The leaderboard only displays nickname, score, duration, and hero; employee ID or real name will not be public. Multiple attempts are allowed; the leaderboard ranks by your highest score.",
+      "body": "This is an internal security training game. We collect your Employee ID, Name, Nickname, and play records solely for statistics and leaderboard display. Your real name and Employee ID will not be public.",
       "checkboxLabel": "I understand and agree to the data usage terms",
       "continueButton": "Agree & Continue"
     },
