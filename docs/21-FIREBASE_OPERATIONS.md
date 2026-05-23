@@ -1,8 +1,8 @@
 # 《我持續升級》Firebase 操作說明
 
-更新日期：2026-05-21
+更新日期：2026-05-23
 負責範圍：AG / Firebase 資料
-狀態：**線上正式版已部署** — Firebase 專案 `cyber-hero-level-up-lk0923` 已上線
+狀態：**新正式專案已部署** — Firebase 專案 `cyber-hero-level-up` 已上線
 
 ## 1. 本次已建立的 Firebase 檔案
 
@@ -11,7 +11,7 @@
 | `firebase.json` | Hosting、Firestore rules、indexes、Emulator 本地設定 |
 | `firestore.rules` | Security Rules 草案 |
 | `firestore.indexes.json` | 排行榜與後台查詢需要的複合索引草案 |
-| `.firebaserc` | 正式專案 alias，`default` 指向 `cyber-hero-level-up-lk0923` |
+| `.firebaserc` | 正式專案 alias，`default` 指向 `cyber-hero-level-up` |
 | `.firebaserc.example` | 專案別名範例，供其他環境參考 |
 | `.env.example` | 前端 Firebase / Emulator 環境變數範例 |
 | `src/services/firebaseClient.js` | Firebase SDK 初始化與 Emulator 連線切換 |
@@ -19,7 +19,9 @@
 | `docs/20-FIREBASE_SCHEMA.md` | 資料模型、權限與 CSV 匯出建議 |
 | `docs/21-FIREBASE_OPERATIONS.md` | 本地操作、審視流程與後續注意事項 |
 
-目前已建立 `.firebaserc` 並綁定正式 Firebase 專案 `cyber-hero-level-up-lk0923`。若在其他機器或其他 Firebase 專案操作，請先確認 `.firebaserc` 的 `projects.default`，避免部署到錯誤專案。
+目前已建立 `.firebaserc` 並綁定正式 Firebase 專案 `cyber-hero-level-up`。若在其他機器或其他 Firebase 專案操作，請先確認 `.firebaserc` 的 `projects.default`，避免部署到錯誤專案。
+
+2026-05-23 已將本地正式目標由舊專案切換為 `cyber-hero-level-up`，並完成新 Firebase project、Web App SDK 設定、Hosting、Firestore rules / indexes、Email/Password Auth provider 與主要資料遷移。舊專案的 Auth 帳號已用原 hash 設定匯入新專案，保留 UID 與 custom claim；Firestore 已搬遷 `appConfig`、`adminUsers`、`leaderboard`、`playerRuns` 四個集合。
 
 ## 1.1 前端環境變數
 
@@ -246,15 +248,15 @@ CSV 內容應包含：
 
 ---
 
-## 9. 正式部署資訊（2026-05-21）
+## 9. 正式部署資訊（2026-05-23）
 
 ### 9.1 Firebase 正式專案
 
 | 項目 | 內容 |
 |---|---|
-| Project ID | `cyber-hero-level-up-lk0923` |
-| Hosting URL | https://cyber-hero-level-up-lk0923.web.app |
-| Firebase Console | https://console.firebase.google.com/project/cyber-hero-level-up-lk0923/overview |
+| Project ID | `cyber-hero-level-up` |
+| Hosting URL | https://cyber-hero-level-up.web.app |
+| Firebase Console | https://console.firebase.google.com/project/cyber-hero-level-up/overview |
 | Firestore Database | `(default)` — rules 與 indexes 已部署 |
 | Authentication | Email/Password 已啟用 |
 
@@ -269,7 +271,7 @@ CSV 內容應包含：
 
 ### 9.3 活動狀態初始設定
 
-`appConfig/eventStatus` 文件已建立，初始值如下：
+`appConfig/eventStatus` 文件已搬遷至新專案，目前值如下：
 
 ```json
 {
@@ -284,7 +286,7 @@ CSV 內容應包含：
 ```
 
 > [!NOTE]
-> `updatedAt` 欄位在正式寫入時需使用 `serverTimestamp()`。初始文件透過 MCP 工具建立，不含此欄位，不影響讀取功能，但若需更新請透過 Firebase Console 或 Admin SDK 補充。
+> `updatedAt` 欄位在正式寫入時需使用 `serverTimestamp()`。初始文件由舊專案資料搬遷而來，不含此欄位，不影響讀取功能；若需更新請透過 Firebase Console、Admin SDK 或已授權管理介面補充。
 
 ### 9.4 本地開發 vs 線上環境切換
 

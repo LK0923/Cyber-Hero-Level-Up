@@ -602,6 +602,9 @@
       "scoreLabel": "Skor",
       "correctResult": "Benar! Serangan balasan Ksatria berhasil!",
       "wrongResult": "Salah! Zirah Anda menerima kerusakan!",
+      "chooseSkillPrompt": "Pilih keahlian keamanan Anda!",
+      "correctImpact": "Titik lemah terkena! Pertahanan Boss runtuh",
+      "wrongImpact": "Boss menyerang balik! Daya tahan perlengkapan turun",
       "showCardButton": "Buka Kartu Keahlian",
       "nextStageButton": "Tahap Berikutnya",
       "finishButton": "Lihat Hasil"
@@ -626,7 +629,8 @@
       "nickname": "Nama Panggilan",
       "score": "Skor",
       "time": "Durasi",
-      "hero": "Karakter"
+      "hero": "Karakter",
+      "backButton": "Kembali ke Beranda"
     },
     "validation": {
       "employeeIdInvalid": "Harap masukkan ID karyawan berupa 4 digit angka, misal 0001. Awalan huruf M akan ditambahkan secara otomatis.",

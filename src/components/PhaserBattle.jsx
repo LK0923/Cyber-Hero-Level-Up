@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 
-export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 }) {
+export default function PhaserBattle({ hero, level, lastResult, damageStage = 0, player, uiCopy }) {
   const mountRef = useRef(null);
   const gameRef = useRef(null);
   const sceneRef = useRef(null);
   const [isPhaserReady, setIsPhaserReady] = useState(false);
+  const locale = player?.locale || 'zh-TW';
+  const tBattle = uiCopy?.battle || {};
+  const battleCopy = {
+    stage: tBattle.stageLabel ? tBattle.stageLabel.replace('{stage}', level.id) : (locale === 'en' ? `Stage ${level.id}` : (locale === 'th' ? `ด่านที่ ${level.id}` : (locale === 'id' ? `Tahap ${level.id}` : `第 ${level.id} 關`))),
+    chooseSkill: tBattle.chooseSkillPrompt || (locale === 'en' ? 'Choose your security skill!' : (locale === 'th' ? 'เลือกทักษะความปลอดภัยของคุณ!' : (locale === 'id' ? 'Pilih keahlian keamanan Anda!' : '選擇你的資安技能！'))),
+    correct: tBattle.correctImpact || tBattle.correctResult || (locale === 'en' ? 'Weak point hit! Boss defense broken' : (locale === 'th' ? 'โจมตีจุดอ่อน! แนวป้องกันบอสพังแล้ว' : (locale === 'id' ? 'Titik lemah terkena! Pertahanan Boss runtuh' : '命中弱點！Boss 防線崩壞'))),
+    wrong: tBattle.wrongImpact || tBattle.wrongResult || (locale === 'en' ? 'Boss countered! Gear durability down' : (locale === 'th' ? 'บอสโต้กลับ! ความทนทานของอุปกรณ์ลดลง' : (locale === 'id' ? 'Boss menyerang balik! Daya tahan perlengkapan turun' : 'Boss 反擊！裝備耐久下降'))),
+    aria: locale === 'en' ? 'Battle animation area' : (locale === 'th' ? 'พื้นที่แอนิเมชันการต่อสู้' : (locale === 'id' ? 'Area animasi pertempuran' : '戰鬥動畫區')),
+  };
 
   useEffect(() => {
     if (!mountRef.current) return undefined;
@@ -55,14 +64,14 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
         };
         this.fxLayer = this.add.container(0, 0).setDepth(30);
 
-        this.add.text(width * 0.5, 18, `第 ${level.id} 關`, {
+        this.add.text(width * 0.5, 18, battleCopy.stage, {
           color: '#f7f1dc',
           fontFamily: 'system-ui, sans-serif',
           fontSize: '18px',
           fontStyle: '700',
         }).setOrigin(0.5, 0).setDepth(40);
 
-        this.statusText = this.add.text(width / 2, height - 34, '選擇你的資安技能！', {
+        this.statusText = this.add.text(width / 2, height - 34, battleCopy.chooseSkill, {
           color: '#ffffff',
           fontFamily: 'system-ui, sans-serif',
           fontSize: '15px',
@@ -109,7 +118,7 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
           .setAlpha(1)
           .setPosition(this.baseBossState.x, this.baseBossState.y)
           .setScale(this.baseBossState.scaleX, this.baseBossState.scaleY);
-        this.statusText?.setText('選擇你的資安技能！');
+        this.statusText?.setText(battleCopy.chooseSkill);
         this.tweens.add({
           targets: [this.heroSprite, this.bossSprite],
           y: '+=8',
@@ -139,7 +148,7 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
         this.fxLayer?.removeAll(true);
 
         if (result === 'correct') {
-          this.statusText.setText('命中弱點！Boss 防線崩壞');
+          this.statusText.setText(battleCopy.correct);
           this.heroSprite.setTexture('heroAttack');
           this.bossSprite.setTexture('bossDefeated');
           this.playHeroSkillFx();
@@ -162,7 +171,7 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
           return;
         }
 
-        this.statusText.setText('Boss 反擊！裝備耐久下降');
+        this.statusText.setText(battleCopy.wrong);
         this.heroSprite.setTexture('heroFailure');
         this.bossSprite.setTexture('bossAttack');
         this.playBossCounterFx();
@@ -277,7 +286,7 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
       gameRef.current = null;
       sceneRef.current = null;
     };
-  }, [hero, level]);
+  }, [battleCopy.chooseSkill, battleCopy.correct, battleCopy.stage, battleCopy.wrong, hero, level]);
 
   useEffect(() => {
     if (!sceneRef.current) return;
@@ -292,7 +301,7 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
     <div
       ref={mountRef}
       className={`battle-canvas battle-damage-${damageStage} ${level.isFinalBoss ? 'battle-final-boss' : ''} ${lastResult ? `battle-${lastResult}` : ''}`}
-      aria-label="戰鬥動畫區"
+      aria-label={battleCopy.aria}
     >
       {!isPhaserReady && (
         <div className="battle-fallback" aria-hidden="true">
@@ -311,13 +320,13 @@ export default function PhaserBattle({ hero, level, lastResult, damageStage = 0 
           />
         </div>
       )}
-      <span className="battle-stage-label" style={{ zIndex: 10 }}>第 {level.id} 關</span>
+      <span className="battle-stage-label" style={{ zIndex: 10 }}>{battleCopy.stage}</span>
       <span className="battle-status-label" style={{ zIndex: 10 }}>
         {lastResult === 'correct'
-          ? '命中弱點！Boss 防線崩壞'
+          ? battleCopy.correct
           : lastResult === 'wrong'
-            ? 'Boss 反擊！裝備耐久下降'
-            : '選擇你的資安技能！'}
+            ? battleCopy.wrong
+            : battleCopy.chooseSkill}
       </span>
     </div>
   );

@@ -1,6 +1,6 @@
 # Frontend 遊戲開發紀錄
 
-更新日期：2026-05-18
+更新日期：2026-05-23
 負責角色：AG / Frontend 遊戲
 
 ## 第一階段完成範圍
@@ -47,7 +47,7 @@
   - `getTopLeaderboard(limit = 10)`
   - `getAdminRuns()`
   - `runsToCsv(runs)`
-- 正式 Firebase 模式仍需建立 `.env.local`、`appConfig/eventStatus` 文件，並使用 Emulator / 測試專案驗證 rules。
+- 正式 Firebase 目標已切至 `cyber-hero-level-up`；Hosting、Firestore rules / indexes、Auth 與 `appConfig/eventStatus` 均已完成部署 / 遷移。本機開發仍可用 `.env.local` 指向 Emulator 或正式專案。
 
 ## 2026-05-18 第二輪體驗與效能優化
 
@@ -78,3 +78,13 @@
 3. 使用 Browser / Playwright 做手機 viewport 視覺檢查，確認文字不溢出。
 4. 產出真正的男 / 女勇者 5 階破損 PNG，替換目前 CSS 破損視覺層。
 5. 補正式音效檔授權來源，取代 Web Audio 合成音。
+
+## 2026-05-23 UI / PWA / 多語系收尾
+
+已完成：
+
+- 首頁新增「查看排行榜」入口。
+- 排行榜頁新增返回首頁按鈕。
+- 結算成功提示改為面向玩家的「成績紀錄完成」，隱藏 Firebase / localStorage 等技術來源文字。
+- `index.html` 補齊 `application-name`、`apple-mobile-web-app-title`、`apple-mobile-web-app-capable` 與 status bar meta，PWA 安裝名稱維持「我持續升級」。
+- `src/components/PhaserBattle.jsx` 改吃 `uiCopy.battle` 與玩家語系，讓 Phaser 內文字跟隨 EN / TH / ID / zh-TW 切換。

@@ -130,13 +130,25 @@ button:disabled {
   background: linear-gradient(180deg, transparent, rgba(4, 7, 18, 0.9));
 }
 
-.home-start-button {
+.home-actions {
   position: relative;
   z-index: 2;
+  display: grid;
+  gap: 10px;
   width: calc(100% - 48px);
-  min-height: 58px;
   margin: 0 24px max(28px, env(safe-area-inset-bottom));
+}
+
+.home-start-button,
+.home-leaderboard-button {
+  min-height: 58px;
   border-radius: 999px;
+  font-size: 1.08rem;
+  font-weight: 1000;
+  transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.home-start-button {
   background:
     linear-gradient(135deg, #6ff7e5, #ffd84d 52%, #ff6b4a),
     #ffd84d;
@@ -144,12 +156,19 @@ button:disabled {
   box-shadow:
     0 16px 34px rgba(0, 0, 0, 0.42),
     0 0 28px rgba(111, 247, 229, 0.38);
-  font-size: 1.08rem;
-  font-weight: 1000;
-  transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.15s ease, filter 0.15s ease;
 }
 
-.home-start-button:hover {
+.home-leaderboard-button {
+  border: 1px solid rgba(111, 247, 229, 0.55);
+  background: rgba(7, 11, 28, 0.76);
+  color: #f8f1dc;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.34),
+    inset 0 0 18px rgba(0, 242, 254, 0.12);
+}
+
+.home-start-button:hover,
+.home-leaderboard-button:hover {
   transform: scale(1.03);
   box-shadow:
     0 20px 42px rgba(0, 0, 0, 0.5),
@@ -157,7 +176,8 @@ button:disabled {
   filter: brightness(1.08);
 }
 
-.home-start-button:active {
+.home-start-button:active,
+.home-leaderboard-button:active {
   transform: scale(0.98);
 }
 

@@ -602,6 +602,9 @@
       "scoreLabel": "分數",
       "correctResult": "答對！勇者反擊成功！",
       "wrongResult": "答錯！裝備受到一點衝擊！",
+      "chooseSkillPrompt": "選擇你的資安技能！",
+      "correctImpact": "命中弱點！Boss 防線崩壞",
+      "wrongImpact": "Boss 反擊！裝備耐久下降",
       "showCardButton": "抽取技能卡",
       "nextStageButton": "下一關",
       "finishButton": "前往結算"
@@ -626,7 +629,8 @@
       "nickname": "暱稱",
       "score": "分數",
       "time": "通關時間",
-      "hero": "角色"
+      "hero": "角色",
+      "backButton": "返回首頁"
     },
     "validation": {
       "employeeIdInvalid": "員工編號請輸入四位數字，例如 0001，後台會自動加上 M 前綴。",

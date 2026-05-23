@@ -103,15 +103,17 @@
 
 ### Firebase 正式專案部署
 
+2026-05-23 更新：正式目標已改以 `cyber-hero-level-up` 為主，並完成新 Firebase project、Web App SDK 設定、Hosting、Firestore rules / indexes、Email/Password Auth provider 與主要資料遷移。舊專案 Auth 帳號已用原 hash 設定匯入新專案，保留 UID 與 custom claim；Firestore 已搬遷 `appConfig`、`adminUsers`、`leaderboard`、`playerRuns` 四個集合。
+
 | 項目 | 內容 |
 |---|---|
-| Firebase Project ID | `cyber-hero-level-up-lk0923` |
-| Hosting URL | https://cyber-hero-level-up-lk0923.web.app |
-| Firebase Console | https://console.firebase.google.com/project/cyber-hero-level-up-lk0923/overview |
+| Firebase Project ID | `cyber-hero-level-up` |
+| Hosting URL | https://cyber-hero-level-up.web.app |
+| Firebase Console | https://console.firebase.google.com/project/cyber-hero-level-up/overview |
 | Firestore | 預設資料庫建立，rules（`firestore.rules`）與 indexes（`firestore.indexes.json`）已部署 |
 | Auth | Email/Password 已啟用 |
-| 管理員帳號 | kunsong.lee@gmail.com（Firebase Auth custom claim `admin:true` + Firestore `adminUsers/{uid}` 均已完成） |
-| 活動狀態 | `appConfig/eventStatus` 已初始化（`isOpen: true`，`mode: "open"`，2026-05-21 至 2026-06-07） |
+| 管理員帳號 | kunsong.lee@gmail.com（Auth UID `AbPlII9mOGVh2FmPbN0YIaizY4g2`，custom claim `admin:true` + Firestore `adminUsers/{uid}` 均已搬遷） |
+| 活動狀態 | `appConfig/eventStatus` 已搬遷（`isOpen: true`，`mode: "open"`，2026-05-21 至 2026-06-07） |
 
 ### GitHub 儲存庫
 
@@ -124,9 +126,9 @@
 
 ### 環境設定
 
-- 新增 `.env.production`（已加入 `.gitignore`，不納入版本控制）：填入正式 Firebase SDK 設定、`VITE_USE_FIREBASE_EMULATOR=false`。
-- 新增 `.firebaserc`：`default` alias 指向 `cyber-hero-level-up-lk0923`。
-- 執行 `npm run build` 成功（Vite 3.78s，80 個靜態資源已上傳至 Firebase Hosting）。
+- 新增 `.env.production`（已加入 `.gitignore`，不納入版本控制）：正式目標已切至 `cyber-hero-level-up`，並已補入新 Firebase Web App SDK 設定，`VITE_USE_FIREBASE_EMULATOR=false`。
+- 新增 `.firebaserc`：`default` alias 指向 `cyber-hero-level-up`。
+- 執行 `npm run build` 成功；已部署至 Firebase Hosting `https://cyber-hero-level-up.web.app`。
 
 ## 2026-05-21 文件與 Firebase 設定整理
 
@@ -136,3 +138,23 @@
 - 保留 `.firebaserc` 中 Firebase CLI 產生的 `targets`、`etags` 空物件，與正式專案 alias 一起維持目前專案設定。
 - 保留 `firebase.json` 中 `auth.providers.emailPassword=true`，作為本專案正式 Auth provider 已啟用的設定註記；實際線上啟用狀態仍以 Firebase Console/Auth 後台為準。
 - 管理入口移到首頁主視覺標題區，連點 5 次進入管理登入頁；排行榜頁不再顯示明顯的管理按鈕。此入口只降低玩家誤觸，真正權限仍由 Firebase Auth、custom claim 與 Firestore rules 控制。
+
+## 2026-05-23 Firebase 專案遷移與 UI 收尾
+
+已完成：
+
+- 正式 Firebase 目標由 `cyber-hero-level-up-lk0923` 切換為 `cyber-hero-level-up`。
+- 建立新 Firebase project、Web App SDK config、Firestore `(default)` database，並部署 Hosting、Firestore rules / indexes、Email/Password Auth provider。
+- 使用舊專案 Auth hash 設定匯入管理員帳號，保留 UID `AbPlII9mOGVh2FmPbN0YIaizY4g2`、email `kunsong.lee@gmail.com` 與 custom claim `admin:true`。
+- 搬遷 Firestore 主要資料：`appConfig` 1 筆、`adminUsers` 1 筆、`leaderboard` 1 筆、`playerRuns` 1 筆。
+- 首頁新增「查看排行榜」入口，排行榜頁新增「返回首頁」按鈕。
+- 結算儲存成功提示統一為「成績紀錄完成」，不再對玩家顯示 Firebase / localStorage 等技術字樣。
+- 補齊 PWA / iOS 安裝名稱 meta，預設顯示名稱維持「我持續升級」。
+- `src/components/PhaserBattle.jsx` 戰鬥動畫內的關卡標籤、選擇技能提示、答對 / 答錯演出提示改為依目前語系顯示，不再硬編繁中。
+
+驗證：
+
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firebase Hosting 部署成功，Hosting URL：https://cyber-hero-level-up.web.app。
+- 線上 HTTP 檢查回 `HTTP/2 200`。

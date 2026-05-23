@@ -602,6 +602,9 @@
       "scoreLabel": "Score",
       "correctResult": "Correct! Hero counter-attack succeeded!",
       "wrongResult": "Incorrect! Gear took a hit!",
+      "chooseSkillPrompt": "Choose your security skill!",
+      "correctImpact": "Weak point hit! Boss defense broken",
+      "wrongImpact": "Boss countered! Gear durability down",
       "showCardButton": "Draw Skill Card",
       "nextStageButton": "Next Stage",
       "finishButton": "View Results"
@@ -626,7 +629,8 @@
       "nickname": "Nickname",
       "score": "Score",
       "time": "Time",
-      "hero": "Hero"
+      "hero": "Hero",
+      "backButton": "Back Home"
     },
     "validation": {
       "employeeIdInvalid": "Please enter a 4-digit number for Employee ID, e.g., 0001. An 'M' prefix will be added automatically.",

@@ -147,15 +147,14 @@ function App() {
       completedAt,
       levels,
     })
-      .then((result) => {
-        let msg = '';
-        if (result.source === 'firebase') {
-          msg = player.locale === 'en' ? 'Score saved to Firebase.' : (player.locale === 'th' ? 'บันทึกคะแนนลงใน Firebase สำเร็จ' : (player.locale === 'id' ? 'Skor berhasil disimpan ke Firebase.' : '成績已寫入 Firebase。'));
-        } else if (result.source === 'local-fallback') {
-          msg = player.locale === 'en' ? 'Firebase connection failed. Score saved to local storage.' : (player.locale === 'th' ? 'เชื่อมต่อ Firebase ล้มเหลว คะแนนถูกบันทึกในเครื่องโดยอัตโนมัติ' : (player.locale === 'id' ? 'Koneksi Firebase gagal. Skor disimpan ke penyimpanan lokal secara otomatis.' : 'Firebase 連線失敗，成績已自動儲存於本機。'));
-        } else {
-          msg = player.locale === 'en' ? 'Score saved to local test storage.' : (player.locale === 'th' ? 'บันทึกคะแนนในหน่วยความจำของเครื่องแล้ว' : (player.locale === 'id' ? 'Skor disimpan ke penyimpanan lokal.' : '成績已儲存在本機測試資料。'));
-        }
+      .then(() => {
+        const msg = player.locale === 'en'
+          ? 'Score record complete.'
+          : (player.locale === 'th'
+          ? 'บันทึกผลคะแนนเรียบร้อย'
+          : (player.locale === 'id'
+          ? 'Catatan skor selesai.'
+          : '成績紀錄完成。'));
         setSaveState({
           status: 'saved',
           message: msg,
@@ -268,6 +267,10 @@ function App() {
             canPlay={canPlayEvent}
             onStart={startGame}
             onAdmin={() => setView(views.ADMIN)}
+            onLeaderboard={() => {
+              audio.playSfx('click');
+              setView(views.LEADERBOARD);
+            }}
             uiCopy={uiCopy}
           />
         )}
@@ -335,6 +338,10 @@ function App() {
             entries={leaderboard}
             canPlay={canPlayEvent}
             onReplay={startGame}
+            onBack={() => {
+              audio.playSfx('click');
+              setView(views.HOME);
+            }}
             player={player}
             uiCopy={uiCopy}
           />
@@ -347,7 +354,7 @@ function App() {
   );
 }
 
-function Home({ player, setPlayer, eventLoading, canPlay, onStart, onAdmin, uiCopy }) {
+function Home({ player, setPlayer, eventLoading, canPlay, onStart, onAdmin, onLeaderboard, uiCopy }) {
   const t = uiCopy?.home || {};
   const adminTapCountRef = useRef(0);
   const adminTapTimerRef = useRef(null);
@@ -410,9 +417,14 @@ function Home({ player, setPlayer, eventLoading, canPlay, onStart, onAdmin, uiCo
           <option value="id">ID</option>
         </select>
       </div>
-      <button className="home-start-button" type="button" disabled={!canPlay || eventLoading} onClick={onStart}>
-        {canPlay ? (t.startButton || '開始任務') : (player.locale === 'en' ? 'Preparing...' : (player.locale === 'th' ? 'กำลังเตรียมการ' : (player.locale === 'id' ? 'Menyiapkan...' : '準備中')))}
-      </button>
+      <div className="home-actions">
+        <button className="home-start-button" type="button" disabled={!canPlay || eventLoading} onClick={onStart}>
+          {canPlay ? (t.startButton || '開始任務') : (player.locale === 'en' ? 'Preparing...' : (player.locale === 'th' ? 'กำลังเตรียมการ' : (player.locale === 'id' ? 'Menyiapkan...' : '準備中')))}
+        </button>
+        <button className="home-leaderboard-button" type="button" onClick={onLeaderboard}>
+          {t.leaderboardButton || '查看排行榜'}
+        </button>
+      </div>
     </section>
   );
 }
@@ -641,6 +653,8 @@ function Battle({
           level={level}
           lastResult={lastBattleResult}
           damageStage={damageStage}
+          player={player}
+          uiCopy={uiCopy}
         />
       </Suspense>
       <div className="battle-damage-panels" aria-hidden="true">
@@ -867,9 +881,16 @@ function Result({ player, hero, score, answers, cards, duration, saveState, onLe
   );
 }
 
-function Leaderboard({ entries, canPlay, onReplay, player, uiCopy }) {
+function Leaderboard({ entries, canPlay, onReplay, onBack, player, uiCopy }) {
   const tLeaderboard = uiCopy?.leaderboard || {};
   const tResult = uiCopy?.result || {};
+  const backLabel = tLeaderboard.backButton || (player.locale === 'en'
+    ? 'Back Home'
+    : (player.locale === 'th'
+    ? 'กลับหน้าแรก'
+    : (player.locale === 'id'
+    ? 'Kembali ke Beranda'
+    : '返回首頁')));
 
   return (
     <section className="screen scroll-screen leaderboard-screen">
@@ -898,9 +919,14 @@ function Leaderboard({ entries, canPlay, onReplay, player, uiCopy }) {
           );
         })}
       </div>
-      <button className="primary-button" type="button" disabled={!canPlay} onClick={onReplay}>
-        {tResult.playAgainButton || '再挑戰一次'}
-      </button>
+      <div className="button-row">
+        <button className="primary-button" type="button" disabled={!canPlay} onClick={onReplay}>
+          {tResult.playAgainButton || '再挑戰一次'}
+        </button>
+        <button className="ghost-button" type="button" onClick={onBack}>
+          {backLabel}
+        </button>
+      </div>
     </section>
   );
 }
