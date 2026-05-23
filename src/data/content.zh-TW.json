@@ -575,9 +575,8 @@
       "title": "我持續升級",
       "subtitle": "企業資安勇者挑戰",
       "startButton": "開始升級",
-      "leaderboardButton": "查看排行榜",
+      "leaderboardButton": "勇者榜",
       "difficultyTitle": "難度",
-      "difficultyHelp": "簡單會提示正確答案，困難會在每關變換選項位置。",
       "soundToggle": "音效"
     },
     "consent": {
@@ -623,7 +622,7 @@
       "pass": "成功通關！再挑戰一次可以更強。",
       "retry": "這次有點狼狽，但每一次通關都是升級。",
       "playAgainButton": "再玩一次",
-      "leaderboardButton": "查看排行榜"
+      "leaderboardButton": "勇者榜"
     },
     "leaderboard": {
       "title": "資安勇者排行榜",

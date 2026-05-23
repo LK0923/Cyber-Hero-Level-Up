@@ -421,7 +421,7 @@ Phase 2 建議順序：
 
 ## 14. 2026-05-23 難度選擇與音效升級
 
-狀態：**已完成本機驗證，待正式部署確認**
+狀態：**已完成並部署至正式 Firebase**
 
 ### 14.1 難度選擇
 
@@ -449,3 +449,31 @@ Phase 2 建議順序：
 
 - `npm run lint`：通過。
 - `npm run build`：通過。
+- Firebase Hosting / Firestore rules 部署成功。
+- `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+
+---
+
+## 15. 2026-05-23 首頁難度列與排行榜修正
+
+狀態：**已完成並部署至正式 Firebase**
+
+### 15.1 首頁操作區
+
+- 難度選擇改為精簡三段式按鈕，只顯示簡單、普通、困難。
+- 難度選擇移到與排行榜入口同一排，降低首頁垂直空間占用。
+- 中文排行榜入口改名為「勇者榜」，結算頁按鈕同步更新。
+
+### 15.2 排行榜資料可靠性
+
+- 進入排行榜前會重新讀取榜單。
+- Firebase 查詢成功時也會合併 localStorage 暫存榜單，避免玩家端曾經退回本機暫存後，榜單頁只顯示遠端資料而看不到剛完成的成績。
+- 已用正式 Firebase 做匿名寫入測試，`playerRuns` 與 `leaderboard` 均可寫入；測試資料已清除。
+
+### 15.3 驗證結果
+
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- 本機 Browser 檢查：首頁只顯示「簡單 / 普通 / 困難 / 勇者榜」，且位於同一排。
+- Firebase Hosting 部署成功。
+- `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。

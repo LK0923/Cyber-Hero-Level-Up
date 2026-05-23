@@ -334,6 +334,7 @@ function App() {
             onAdmin={() => setView(views.ADMIN)}
             onLeaderboard={() => {
               audio.playSfx('click');
+              refreshLeaderboard();
               setView(views.LEADERBOARD);
             }}
             uiCopy={uiCopy}
@@ -394,7 +395,10 @@ function App() {
             cards={cards}
             duration={duration}
             saveState={saveState}
-            onLeaderboard={() => setView(views.LEADERBOARD)}
+            onLeaderboard={() => {
+              refreshLeaderboard();
+              setView(views.LEADERBOARD);
+            }}
             onReplay={startGame}
             uiCopy={uiCopy}
           />
@@ -429,13 +433,6 @@ function Home({ player, setPlayer, eventLoading, canPlay, difficulty, setDifficu
     : (player.locale === 'id'
     ? 'Tingkat Kesulitan'
     : '難度')));
-  const difficultyHelp = t.difficultyHelp || (player.locale === 'en'
-    ? 'Easy highlights the right answer. Hard shuffles options every stage.'
-    : (player.locale === 'th'
-    ? 'โหมดง่ายจะไฮไลต์คำตอบที่ถูกต้อง โหมดยากจะสลับตำแหน่งตัวเลือกทุกด่าน'
-    : (player.locale === 'id'
-    ? 'Mode mudah menyorot jawaban benar. Mode sulit mengacak pilihan di setiap tahap.'
-    : '簡單會提示正確答案，困難會在每關變換選項位置。')));
   const adminTapCountRef = useRef(0);
   const adminTapTimerRef = useRef(null);
 
@@ -498,28 +495,28 @@ function Home({ player, setPlayer, eventLoading, canPlay, difficulty, setDifficu
         </select>
       </div>
       <div className="home-actions">
-        <div className="difficulty-panel" aria-label={difficultyTitle}>
-          <span>{difficultyTitle}</span>
-          <div className="difficulty-options">
-            {['easy', 'normal', 'hard'].map((item) => (
-              <button
-                className={difficulty === item ? 'is-active' : ''}
-                key={item}
-                type="button"
-                onClick={() => setDifficulty(item)}
-              >
-                {localizeDifficulty(item, player.locale)}
-              </button>
-            ))}
-          </div>
-          <small>{difficultyHelp}</small>
-        </div>
         <button className="home-start-button" type="button" disabled={!canPlay || eventLoading} onClick={onStart}>
           {canPlay ? (t.startButton || '開始任務') : (player.locale === 'en' ? 'Preparing...' : (player.locale === 'th' ? 'กำลังเตรียมการ' : (player.locale === 'id' ? 'Menyiapkan...' : '準備中')))}
         </button>
-        <button className="home-leaderboard-button" type="button" onClick={onLeaderboard}>
-          {t.leaderboardButton || '查看排行榜'}
-        </button>
+        <div className="home-secondary-actions">
+          <div className="difficulty-panel" aria-label={difficultyTitle}>
+            <div className="difficulty-options">
+              {['easy', 'normal', 'hard'].map((item) => (
+                <button
+                  className={difficulty === item ? 'is-active' : ''}
+                  key={item}
+                  type="button"
+                  onClick={() => setDifficulty(item)}
+                >
+                  {localizeDifficulty(item, player.locale)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button className="home-leaderboard-button" type="button" onClick={onLeaderboard}>
+            {t.leaderboardButton || '勇者榜'}
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -970,7 +967,7 @@ function Result({ player, hero, score, answers, cards, duration, saveState, onLe
       <p className="encourage">{resultMessage}</p>
       <div className="button-row">
         <button className="primary-button" type="button" onClick={onLeaderboard}>
-          {tResult.leaderboardButton || '查看排行榜'}
+          {tResult.leaderboardButton || '勇者榜'}
         </button>
         <button className="ghost-button" type="button" onClick={onReplay}>
           {tResult.playAgainButton || '再玩一次'}

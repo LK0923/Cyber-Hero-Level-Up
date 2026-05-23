@@ -177,3 +177,20 @@
 
 - `npm run lint`：通過。
 - `npm run build`：通過。
+
+## 2026-05-23 首頁難度列與排行榜讀取修正
+
+已完成：
+
+- 首頁難度選擇改為精簡三段式按鈕，移到與排行榜入口同一排，並移除難度說明文字。
+- 首頁與結算頁排行榜入口中文改名為「勇者榜」，其他語系同步改為對應的 Hero Board 文案。
+- 進入排行榜前會重新讀取榜單資料。
+- `getTopLeaderboard()` 在 Firebase 可讀但玩家端曾因連線或寫入錯誤退回本機暫存時，會合併本機排行榜紀錄，避免出現「成績紀錄完成」但榜單看不到自己紀錄的情況。
+- 實測正式 Firestore 匿名寫入 `playerRuns` 與 `leaderboard` 成功；測試資料已刪除。正式榜單目前保留既有 `LK` 一筆舊資料，該筆舊資料沒有 `difficulty` 欄位，前端讀取時會以 `normal` 相容處理。
+
+驗證：
+
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- 本機 Browser 檢查：首頁顯示「簡單 / 普通 / 困難 / 勇者榜」，且難度列與勇者榜位於同一排。
+- Firebase Hosting 部署成功，`curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。

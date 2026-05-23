@@ -66,6 +66,24 @@ function rankEntries(entries, limit = 10) {
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }
 
+function readLocalLeaderboardEntries() {
+  return Object.values(readLocalJson(LOCAL_LEADERBOARD_KEY, {}));
+}
+
+function mergeLeaderboardEntries(primaryEntries, fallbackEntries) {
+  const byEmployee = new Map();
+
+  [...primaryEntries, ...fallbackEntries].forEach((entry) => {
+    const key = entry.employeeKey || `${entry.nickname}-${entry.completedAt}`;
+    const current = byEmployee.get(key);
+    if (!current || isBetterScore(entry, current)) {
+      byEmployee.set(key, entry);
+    }
+  });
+
+  return Array.from(byEmployee.values());
+}
+
 function sha256Fallback(ascii) {
   function rightRotate(value, amount) {
     return (value >>> amount) | (value << (32 - amount));
@@ -198,7 +216,7 @@ export function eventAllowsPlay(status) {
 
 export async function getTopLeaderboard(limit = 10) {
   if (!firebaseEnabled) {
-    const entries = Object.values(readLocalJson(LOCAL_LEADERBOARD_KEY, {}));
+    const entries = readLocalLeaderboardEntries();
     return rankEntries(entries, limit);
   }
 
@@ -220,22 +238,29 @@ export async function getTopLeaderboard(limit = 10) {
     );
     const snapshot = await getDocs(leaderboardQuery);
 
-    return snapshot.docs.map((entry, index) => {
+    const firebaseEntries = snapshot.docs.map((entry) => {
       const data = entry.data();
       const completedAt = data.completedAt?.toDate?.()?.toISOString?.() || data.completedAt;
       return {
-        rank: index + 1,
+        employeeKey: data.employeeKey,
         nickname: data.nickname,
+        difficulty: data.difficulty || 'normal',
         score: data.score,
         durationSeconds: data.durationSeconds,
         duration: formatDurationSeconds(data.durationSeconds),
         hero: data.characterType === 'female' ? '女勇者' : '男勇者',
+        characterType: data.characterType,
         completedAt,
       };
     });
+
+    return rankEntries(
+      mergeLeaderboardEntries(firebaseEntries, readLocalLeaderboardEntries()),
+      limit,
+    );
   } catch (error) {
     console.warn('Firebase leaderboard fetch failed, falling back to local storage:', error);
-    const entries = Object.values(readLocalJson(LOCAL_LEADERBOARD_KEY, {}));
+    const entries = readLocalLeaderboardEntries();
     return rankEntries(entries, limit);
   }
 }

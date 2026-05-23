@@ -575,9 +575,8 @@
       "title": "Cyber Hero",
       "subtitle": "Tantangan Keamanan Informasi Perusahaan",
       "startButton": "Mulai Misi",
-      "leaderboardButton": "Papan Peringkat",
+      "leaderboardButton": "Papan Hero",
       "difficultyTitle": "Tingkat Kesulitan",
-      "difficultyHelp": "Mode mudah menyorot jawaban benar. Mode sulit mengacak pilihan di setiap tahap.",
       "soundToggle": "Suara"
     },
     "consent": {
@@ -623,7 +622,7 @@
       "pass": "Misi berhasil dilewati! Coba lagi agar menjadi lebih kuat.",
       "retry": "Putaran ini agak babak belur, tetapi setiap putaran adalah peningkatan keahlian yang baik.",
       "playAgainButton": "Main Lagi",
-      "leaderboardButton": "Papan Peringkat"
+      "leaderboardButton": "Papan Hero"
     },
     "leaderboard": {
       "title": "Papan Peringkat Ksatria Siber",

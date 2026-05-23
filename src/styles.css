@@ -139,44 +139,40 @@ button:disabled {
   margin: 0 24px max(28px, env(safe-area-inset-bottom));
 }
 
-.difficulty-panel {
+.home-secondary-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 0.38fr);
   gap: 8px;
-  padding: 12px;
+  align-items: stretch;
+}
+
+.difficulty-panel {
+  display: flex;
+  align-items: center;
+  padding: 6px;
   border: 1px solid rgba(111, 247, 229, 0.4);
-  border-radius: 18px;
+  border-radius: 999px;
   background: rgba(7, 11, 28, 0.78);
   color: #f8f1dc;
   box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.32),
+    0 10px 24px rgba(0, 0, 0, 0.28),
     inset 0 0 18px rgba(0, 242, 254, 0.1);
-}
-
-.difficulty-panel > span {
-  color: #ffd84d;
-  font-size: 0.86rem;
-  font-weight: 1000;
-}
-
-.difficulty-panel small {
-  color: #aeb4d8;
-  font-size: 0.72rem;
-  line-height: 1.35;
 }
 
 .difficulty-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
+  width: 100%;
 }
 
 .difficulty-options button {
-  min-height: 38px;
+  min-height: 44px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 12px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: #f8f1dc;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 1000;
 }
 
@@ -189,7 +185,7 @@ button:disabled {
 
 .home-start-button,
 .home-leaderboard-button {
-  min-height: 58px;
+  min-height: 56px;
   border-radius: 999px;
   font-size: 1.08rem;
   font-weight: 1000;
@@ -213,6 +209,12 @@ button:disabled {
   box-shadow:
     0 10px 24px rgba(0, 0, 0, 0.34),
     inset 0 0 18px rgba(0, 242, 254, 0.12);
+}
+
+@media (max-width: 390px) {
+  .home-secondary-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 .home-start-button:hover,

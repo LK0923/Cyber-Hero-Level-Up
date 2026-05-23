@@ -312,3 +312,13 @@ CSV 內容應包含：
 - `leaderboard.difficulty`：記錄目前最佳成績所屬難度。
 - 允許值：`easy`、`normal`、`hard`。
 - 若調整 Firestore rules，需與前端部署同步，避免新舊欄位不一致造成寫入失敗。
+- 舊遷移榜單資料可能沒有 `difficulty` 欄位；前端讀取公開排行榜時會以 `normal` 相容處理。
+
+### 9.7 排行榜讀寫檢查
+
+2026-05-23 針對玩家回報「不同工號完成遊戲後排行榜未出現」進行檢查：
+
+- 正式 `appConfig/eventStatus` 仍為 open，活動期間涵蓋目前日期。
+- 正式 Firestore 匿名寫入測試成功，可建立 `playerRuns/{runId}` 與 `leaderboard/{employeeKey}`；測試資料已刪除。
+- 前端已加強 `getTopLeaderboard()`：Firebase 查詢成功時仍會合併 localStorage 暫存榜單，避免玩家端短暫離線或寫入 fallback 後，榜單頁只看遠端資料而遺漏剛完成紀錄。
+- 進入排行榜前會重新讀取資料，降低玩家剛完成結算後看到舊榜單的機率。
