@@ -576,6 +576,8 @@
       "subtitle": "企業資安勇者挑戰",
       "startButton": "開始升級",
       "leaderboardButton": "查看排行榜",
+      "difficultyTitle": "難度",
+      "difficultyHelp": "簡單會提示正確答案，困難會在每關變換選項位置。",
       "soundToggle": "音效"
     },
     "consent": {

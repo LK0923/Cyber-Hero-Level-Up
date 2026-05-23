@@ -40,6 +40,57 @@ const initialPlayer = {
 };
 
 const PASS_SCORE = 70;
+const DEFAULT_DIFFICULTY = 'normal';
+
+const difficultyLabels = {
+  easy: {
+    'zh-TW': '簡單',
+    'zh-Hant': '簡單',
+    en: 'Easy',
+    th: 'ง่าย',
+    id: 'Mudah',
+  },
+  normal: {
+    'zh-TW': '普通',
+    'zh-Hant': '普通',
+    en: 'Normal',
+    th: 'ปกติ',
+    id: 'Normal',
+  },
+  hard: {
+    'zh-TW': '困難',
+    'zh-Hant': '困難',
+    en: 'Hard',
+    th: 'ยาก',
+    id: 'Sulit',
+  },
+};
+
+function localizeDifficulty(difficulty, locale) {
+  return difficultyLabels[difficulty]?.[locale] || difficultyLabels[difficulty]?.['zh-TW'] || difficulty;
+}
+
+function shuffledIndices(length) {
+  const order = Array.from({ length }, (_, index) => index);
+  for (let index = order.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+  }
+  return order;
+}
+
+function applyOptionOrder(level, order) {
+  if (!order) return level;
+  const optionIds = order.map((index) => level.optionIds[index]);
+  const answerId = level.optionIds[level.answerIndex];
+  return {
+    ...level,
+    options: order.map((index) => level.options[index]),
+    optionIds,
+    optionFeedback: order.map((index) => level.optionFeedback[index]),
+    answerIndex: optionIds.indexOf(answerId),
+  };
+}
 
 function formatDuration(startedAt, finishedAt = Date.now()) {
   const total = Math.max(0, Math.floor((finishedAt - startedAt) / 1000));
@@ -75,6 +126,8 @@ function App() {
   const savedRunKeyRef = useRef(null);
   const [combo, setCombo] = useState(0);
   const [effectClass, setEffectClass] = useState('');
+  const [difficulty, setDifficulty] = useState(DEFAULT_DIFFICULTY);
+  const [optionOrders, setOptionOrders] = useState({});
 
   const wrongCount = answers.filter((answer) => !answer.correct).length;
   const damageStage = getDamageStage(wrongCount);
@@ -84,7 +137,11 @@ function App() {
   const { heroes, levels, storyBeats, uiCopy, damageStates } = gameContent;
 
   const hero = selectedHero ? heroes[selectedHero] : null;
-  const currentLevel = levels[levelIndex];
+  const baseCurrentLevel = levels[levelIndex];
+  const currentLevel = useMemo(
+    () => applyOptionOrder(baseCurrentLevel, optionOrders[baseCurrentLevel?.id]),
+    [baseCurrentLevel, optionOrders],
+  );
   const score = answers.filter((answer) => answer.correct).length * 10;
   const damageState = damageStates ? damageStates[damageStage] : null;
   const effectiveFinishedAt = finishedAt || Date.now();
@@ -140,6 +197,7 @@ function App() {
 
     saveCompletedRun({
       player,
+      difficulty,
       hero,
       answers,
       cards,
@@ -165,7 +223,7 @@ function App() {
         const errorMsg = player.locale === 'en' ? `Failed to save score: ${error.message}` : (player.locale === 'th' ? `บันทึกคะแนนล้มเหลว: ${error.message}` : (player.locale === 'id' ? `Gagal menyimpan skor: ${error.message}` : `成績儲存失敗：${error.message}`));
         setSaveState({ status: 'error', message: errorMsg });
       });
-  }, [answers, cards, finishedAt, hero, player, refreshLeaderboard, startedAt, view, levels]);
+  }, [answers, cards, difficulty, finishedAt, hero, player, refreshLeaderboard, startedAt, view, levels]);
 
   function startGame() {
     if (!canPlayEvent) return;
@@ -184,6 +242,9 @@ function App() {
     setFinishedAt(null);
     setSaveState({ status: 'idle', message: '' });
     savedRunKeyRef.current = null;
+    setOptionOrders(difficulty === 'hard'
+      ? Object.fromEntries(levels.map((level) => [level.id, shuffledIndices(level.options.length)]))
+      : {});
     setCombo(0);
     setEffectClass('');
     setView(views.PROFILE);
@@ -209,6 +270,8 @@ function App() {
       levelId: currentLevel.id,
       correct,
       selected: optionIndex,
+      selectedOptionId: currentLevel.optionIds?.[optionIndex],
+      correctOptionId: currentLevel.optionIds?.[currentLevel.answerIndex],
       answeredAt: new Date().toISOString(),
     };
     setAnswers((previous) => [...previous, result]);
@@ -265,6 +328,8 @@ function App() {
             setPlayer={setPlayer}
             eventLoading={eventLoading}
             canPlay={canPlayEvent}
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
             onStart={startGame}
             onAdmin={() => setView(views.ADMIN)}
             onLeaderboard={() => {
@@ -296,6 +361,7 @@ function App() {
             hero={hero}
             level={currentLevel}
             levelIndex={levelIndex}
+            difficulty={difficulty}
             score={score}
             damageStage={damageStage}
             damageState={damageState}
@@ -354,8 +420,22 @@ function App() {
   );
 }
 
-function Home({ player, setPlayer, eventLoading, canPlay, onStart, onAdmin, onLeaderboard, uiCopy }) {
+function Home({ player, setPlayer, eventLoading, canPlay, difficulty, setDifficulty, onStart, onAdmin, onLeaderboard, uiCopy }) {
   const t = uiCopy?.home || {};
+  const difficultyTitle = t.difficultyTitle || (player.locale === 'en'
+    ? 'Difficulty'
+    : (player.locale === 'th'
+    ? 'ระดับความยาก'
+    : (player.locale === 'id'
+    ? 'Tingkat Kesulitan'
+    : '難度')));
+  const difficultyHelp = t.difficultyHelp || (player.locale === 'en'
+    ? 'Easy highlights the right answer. Hard shuffles options every stage.'
+    : (player.locale === 'th'
+    ? 'โหมดง่ายจะไฮไลต์คำตอบที่ถูกต้อง โหมดยากจะสลับตำแหน่งตัวเลือกทุกด่าน'
+    : (player.locale === 'id'
+    ? 'Mode mudah menyorot jawaban benar. Mode sulit mengacak pilihan di setiap tahap.'
+    : '簡單會提示正確答案，困難會在每關變換選項位置。')));
   const adminTapCountRef = useRef(0);
   const adminTapTimerRef = useRef(null);
 
@@ -418,6 +498,22 @@ function Home({ player, setPlayer, eventLoading, canPlay, onStart, onAdmin, onLe
         </select>
       </div>
       <div className="home-actions">
+        <div className="difficulty-panel" aria-label={difficultyTitle}>
+          <span>{difficultyTitle}</span>
+          <div className="difficulty-options">
+            {['easy', 'normal', 'hard'].map((item) => (
+              <button
+                className={difficulty === item ? 'is-active' : ''}
+                key={item}
+                type="button"
+                onClick={() => setDifficulty(item)}
+              >
+                {localizeDifficulty(item, player.locale)}
+              </button>
+            ))}
+          </div>
+          <small>{difficultyHelp}</small>
+        </div>
         <button className="home-start-button" type="button" disabled={!canPlay || eventLoading} onClick={onStart}>
           {canPlay ? (t.startButton || '開始任務') : (player.locale === 'en' ? 'Preparing...' : (player.locale === 'th' ? 'กำลังเตรียมการ' : (player.locale === 'id' ? 'Menyiapkan...' : '準備中')))}
         </button>
@@ -619,6 +715,7 @@ function Battle({
   level,
   levelIndex,
   score,
+  difficulty,
   damageStage,
   damageState,
   damageStates,
@@ -633,6 +730,7 @@ function Battle({
 }) {
   const isFinalBoss = level.isFinalBoss;
   const tBattle = uiCopy?.battle || {};
+  const isEasyMode = difficulty === 'easy';
 
   return (
     <section className={`screen battle-screen ${isFinalBoss ? 'final-boss-screen' : ''}`}>
@@ -671,6 +769,7 @@ function Battle({
           <div className="answer-grid">
             {level.options.map((option, index) => (
               <button
+                className={isEasyMode && index === level.answerIndex ? 'is-hinted-answer' : ''}
                 key={option}
                 type="button"
                 disabled={Boolean(feedback)}

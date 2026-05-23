@@ -16,6 +16,7 @@ export function useGameAudio(damageStage = 0) {
   const [audioEnabled, setAudioEnabled] = useState(() => readPreference(AUDIO_KEY, true));
   const [musicEnabled, setMusicEnabled] = useState(() => readPreference(MUSIC_KEY, true));
   const contextRef = useRef(null);
+  const graphRef = useRef(null);
   const musicRef = useRef(null);
   const damageStageRef = useRef(damageStage);
 
@@ -37,6 +38,32 @@ export function useGameAudio(damageStage = 0) {
     }
     return contextRef.current;
   }, [audioEnabled]);
+
+  const getAudioGraph = useCallback((context) => {
+    if (graphRef.current?.context === context) return graphRef.current;
+
+    const masterGain = context.createGain();
+    const sfxGain = context.createGain();
+    const musicGain = context.createGain();
+    const compressor = context.createDynamicsCompressor();
+
+    masterGain.gain.setValueAtTime(0.82, context.currentTime);
+    sfxGain.gain.setValueAtTime(0.9, context.currentTime);
+    musicGain.gain.setValueAtTime(0.72, context.currentTime);
+    compressor.threshold.setValueAtTime(-22, context.currentTime);
+    compressor.knee.setValueAtTime(24, context.currentTime);
+    compressor.ratio.setValueAtTime(8, context.currentTime);
+    compressor.attack.setValueAtTime(0.006, context.currentTime);
+    compressor.release.setValueAtTime(0.18, context.currentTime);
+
+    sfxGain.connect(compressor);
+    musicGain.connect(compressor);
+    compressor.connect(masterGain);
+    masterGain.connect(context.destination);
+
+    graphRef.current = { context, masterGain, sfxGain, musicGain, compressor };
+    return graphRef.current;
+  }, []);
 
   // Global user interaction listener to unlock Web Audio API on mobile browsers
   useEffect(() => {
@@ -76,25 +103,29 @@ export function useGameAudio(damageStage = 0) {
   const playSfx = useCallback((type, combo = 1) => {
     const context = getContext();
     if (!context) return;
+    const { sfxGain } = getAudioGraph(context);
 
     const now = context.currentTime;
     const gain = context.createGain();
     const oscillator = context.createOscillator();
     const secondary = context.createOscillator();
     const filter = context.createBiquadFilter();
+    const delay = context.createDelay();
+    const delayGain = context.createGain();
 
     const presets = {
-      click: { freq: 520, second: 780, duration: 0.08, volume: 0.05, type: 'triangle' },
-      correct: { freq: 620, second: 940, duration: 0.18, volume: 0.08, type: 'triangle' },
-      wrong: { freq: 170, second: 90, duration: 0.22, volume: 0.08, type: 'sawtooth' },
-      card: { freq: 760, second: 1320, duration: 0.42, volume: 0.08, type: 'sine' },
-      boss: { freq: 82, second: 124, duration: 0.52, volume: 0.1, type: 'sawtooth' },
-      victory: { freq: 660, second: 990, duration: 0.48, volume: 0.08, type: 'triangle' },
+      click: { freq: 520, second: 780, duration: 0.08, volume: 0.045, type: 'triangle', filter: 2600 },
+      correct: { freq: 620, second: 940, duration: 0.2, volume: 0.078, type: 'triangle', filter: 3600 },
+      wrong: { freq: 170, second: 90, duration: 0.24, volume: 0.082, type: 'sawtooth', filter: 980 },
+      card: { freq: 760, second: 1320, duration: 0.46, volume: 0.082, type: 'sine', filter: 4200 },
+      boss: { freq: 82, second: 124, duration: 0.58, volume: 0.105, type: 'sawtooth', filter: 700 },
+      victory: { freq: 660, second: 990, duration: 0.52, volume: 0.084, type: 'triangle', filter: 4600 },
     };
     const preset = presets[type] || presets.click;
 
-    let baseFreq = preset.freq;
-    let secFreq = preset.second;
+    const pitchDrift = 1 + (Math.random() - 0.5) * 0.035;
+    let baseFreq = preset.freq * pitchDrift;
+    let secFreq = preset.second * pitchDrift;
 
     if (type === 'correct') {
       const pitchMultiplier = 1 + Math.min(8, combo - 1) * 0.12;
@@ -113,21 +144,53 @@ export function useGameAudio(damageStage = 0) {
       oscillator.frequency.exponentialRampToValueAtTime(Math.max(40, baseFreq * 0.45), now + preset.duration);
     }
 
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(type === 'boss' ? 620 : 1800, now);
+    filter.type = type === 'correct' || type === 'card' || type === 'victory' ? 'bandpass' : 'lowpass';
+    filter.frequency.setValueAtTime(preset.filter, now);
+    filter.Q.setValueAtTime(type === 'click' ? 0.8 : 1.2, now);
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(preset.volume, now + 0.018);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + preset.duration);
+    delay.delayTime.setValueAtTime(type === 'card' || type === 'victory' ? 0.105 : 0.055, now);
+    delayGain.gain.setValueAtTime(type === 'card' || type === 'victory' ? 0.18 : 0.06, now);
+    delayGain.gain.exponentialRampToValueAtTime(0.0001, now + preset.duration + 0.18);
 
     oscillator.connect(filter);
     secondary.connect(filter);
     filter.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(sfxGain);
+    if (type === 'correct' || type === 'card' || type === 'victory') {
+      gain.connect(delay);
+      delay.connect(delayGain);
+      delayGain.connect(sfxGain);
+    }
+
+    if (type === 'wrong' || type === 'boss' || type === 'card') {
+      const noiseBuffer = context.createBuffer(1, Math.floor(context.sampleRate * 0.16), context.sampleRate);
+      const noiseData = noiseBuffer.getChannelData(0);
+      for (let index = 0; index < noiseData.length; index += 1) {
+        noiseData[index] = (Math.random() * 2 - 1) * (1 - index / noiseData.length);
+      }
+      const noise = context.createBufferSource();
+      const noiseGain = context.createGain();
+      const noiseFilter = context.createBiquadFilter();
+      noise.buffer = noiseBuffer;
+      noiseFilter.type = type === 'card' ? 'highpass' : 'bandpass';
+      noiseFilter.frequency.setValueAtTime(type === 'card' ? 2600 : 520, now);
+      noiseFilter.Q.setValueAtTime(type === 'boss' ? 0.55 : 1.8, now);
+      noiseGain.gain.setValueAtTime(type === 'boss' ? 0.034 : 0.018, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(sfxGain);
+      noise.start(now);
+      noise.stop(now + 0.17);
+    }
+
     oscillator.start(now);
     secondary.start(now);
     oscillator.stop(now + preset.duration + 0.02);
     secondary.stop(now + preset.duration + 0.02);
-  }, [getContext]);
+  }, [getAudioGraph, getContext]);
 
   useEffect(() => {
     window.localStorage.setItem(AUDIO_KEY, String(audioEnabled));
@@ -145,6 +208,7 @@ export function useGameAudio(damageStage = 0) {
 
     const context = getContext();
     if (!context) return;
+    const { musicGain } = getAudioGraph(context);
 
     // Stop existing music first
     stopMusic();
@@ -155,10 +219,10 @@ export function useGameAudio(damageStage = 0) {
     bgmFilter.frequency.setValueAtTime(damageStageRef.current >= 3 ? 400 : 20000, context.currentTime);
 
     const bgmGain = context.createGain();
-    bgmGain.gain.setValueAtTime(1.0, context.currentTime);
+    bgmGain.gain.setValueAtTime(0.86, context.currentTime);
 
     bgmFilter.connect(bgmGain);
-    bgmGain.connect(context.destination);
+    bgmGain.connect(musicGain);
 
     const bpm = 130;
     const stepDuration = 60 / bpm / 2; // 8th note duration (~0.23s)
@@ -249,6 +313,7 @@ export function useGameAudio(damageStage = 0) {
     musicRef.current = {
       activeNodes: [],
       filter: bgmFilter,
+      gain: bgmGain,
       stop: () => {
         if (timerId) clearInterval(timerId);
         if (musicRef.current) {
@@ -267,7 +332,7 @@ export function useGameAudio(damageStage = 0) {
     timerId = setInterval(scheduler, 50);
 
     return stopMusic;
-  }, [audioEnabled, getContext, musicEnabled, stopMusic]);
+  }, [audioEnabled, getAudioGraph, getContext, musicEnabled, stopMusic]);
 
   // Watch damageState changes to smoothly transition BGM lowpass filter frequency
   useEffect(() => {

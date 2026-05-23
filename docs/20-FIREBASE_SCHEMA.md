@@ -1,6 +1,6 @@
 # 《我持續升級》Firebase 資料模型草案
 
-更新日期：2026-05-17
+更新日期：2026-05-23
 負責範圍：Firebase資料 sub agent
 狀態：本地草案，尚未連線上 Firebase、尚未部署
 
@@ -68,6 +68,7 @@ appConfig/eventStatus
 | `realName` | string | 真實姓名，僅後台使用 |
 | `nickname` | string | 排行榜顯示暱稱，2 到 12 字 |
 | `language` | string | `zh-TW`，預留 `en` / `th` / `id` |
+| `difficulty` | string | `easy` / `normal` / `hard` |
 | `characterType` | string | `male` / `female` |
 | `consentAccepted` | boolean | 必須為 `true` |
 | `consentAcceptedAt` | timestamp | 同意資料使用告知時間 |
@@ -116,6 +117,7 @@ Rules 目前只驗證 `answers` 是 10 筆陣列，細項格式建議由前端 s
 | `employeeKey` | string | 與文件 ID 相同 |
 | `bestRunId` | string | 對應最佳成績的 `playerRuns/{runId}` |
 | `nickname` | string | 公開顯示 |
+| `difficulty` | string | 目前最佳成績所屬難度 |
 | `characterType` | string | `male` / `female` |
 | `score` | number | 公開顯示 |
 | `correctCount` | number | 內部排序 / 顯示可用 |

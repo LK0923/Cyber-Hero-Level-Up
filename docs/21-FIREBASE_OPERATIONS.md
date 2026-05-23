@@ -303,3 +303,12 @@ CSV 內容應包含：
 - `.firebaserc`：保留正式專案 alias，以及 Firebase CLI 產生的 `targets`、`etags` 欄位。
 - `firebase.json`：保留 Hosting、Firestore、Emulator 設定，並加入 `auth.providers.emailPassword=true` 作為目前正式 Auth provider 已啟用的專案註記。
 - 實際 Auth provider 啟用狀態仍以 Firebase Console 為準；`firebase.json` 不應取代正式環境檢查。
+
+### 9.6 難度欄位
+
+2026-05-23 新增 `difficulty` 欄位：
+
+- `playerRuns.difficulty`：記錄該次遊玩難度。
+- `leaderboard.difficulty`：記錄目前最佳成績所屬難度。
+- 允許值：`easy`、`normal`、`hard`。
+- 若調整 Firestore rules，需與前端部署同步，避免新舊欄位不一致造成寫入失敗。

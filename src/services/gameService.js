@@ -240,7 +240,7 @@ export async function getTopLeaderboard(limit = 10) {
   }
 }
 
-export async function saveCompletedRun({ player, hero, answers, cards, startedAt, completedAt, levels }) {
+export async function saveCompletedRun({ player, difficulty = 'normal', hero, answers, cards, startedAt, completedAt, levels }) {
   const completedDate = new Date(completedAt);
   const employeeNo = `M${player.employeeId}`;
   const employeeKey = await sha256Hex(`${employeeNo}:${EVENT_SALT}`);
@@ -258,8 +258,8 @@ export async function saveCompletedRun({ player, hero, answers, cards, startedAt
       questionId: level.key,
       bossKey: level.bossKey,
       topic: level.topic,
-      selectedOption: level.optionIds?.[answer.selected] || String.fromCharCode(65 + answer.selected),
-      correctOption: level.optionIds?.[level.answerIndex] || String.fromCharCode(65 + level.answerIndex),
+      selectedOption: answer.selectedOptionId || level.optionIds?.[answer.selected] || String.fromCharCode(65 + answer.selected),
+      correctOption: answer.correctOptionId || level.optionIds?.[level.answerIndex] || String.fromCharCode(65 + level.answerIndex),
       isCorrect: answer.correct,
       answeredAtOffsetSeconds: Math.max(0, Math.floor((new Date(answer.answeredAt).getTime() - startedAt) / 1000)),
     };
@@ -272,6 +272,7 @@ export async function saveCompletedRun({ player, hero, answers, cards, startedAt
     realName: player.name.trim(),
     nickname: player.nickname.trim(),
     language: player.locale || 'zh-TW',
+    difficulty,
     characterType: hero.id,
     consentAccepted: true,
     consentAcceptedAt: new Date(player.consentAcceptedAt || completedAt),
@@ -292,6 +293,7 @@ export async function saveCompletedRun({ player, hero, answers, cards, startedAt
     employeeKey,
     bestRunId: runId,
     nickname: runPayload.nickname,
+    difficulty,
     characterType: hero.id,
     score,
     correctCount,
@@ -398,6 +400,7 @@ export function runsToCsv(runs) {
     'realName',
     'nickname',
     'language',
+    'difficulty',
     'characterType',
     'score',
     'correctCount',
@@ -510,7 +513,7 @@ export async function onAdminAuthStateChanged(callback) {
 }
 
 export function leaderboardToCsv(entries) {
-  const headers = ['rank', 'nickname', 'score', 'durationSeconds', 'duration', 'hero', 'completedAt'];
+  const headers = ['rank', 'nickname', 'difficulty', 'score', 'durationSeconds', 'duration', 'hero', 'completedAt'];
   const lines = entries.map((entry) =>
     headers
       .map((header) => csvCell(entry[header]))
@@ -552,4 +555,3 @@ export async function clearLeaderboard() {
     throw error;
   }
 }
-

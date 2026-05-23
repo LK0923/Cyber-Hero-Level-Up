@@ -88,3 +88,13 @@
 - 結算成功提示改為面向玩家的「成績紀錄完成」，隱藏 Firebase / localStorage 等技術來源文字。
 - `index.html` 補齊 `application-name`、`apple-mobile-web-app-title`、`apple-mobile-web-app-capable` 與 status bar meta，PWA 安裝名稱維持「我持續升級」。
 - `src/components/PhaserBattle.jsx` 改吃 `uiCopy.battle` 與玩家語系，讓 Phaser 內文字跟隨 EN / TH / ID / zh-TW 切換。
+
+## 2026-05-23 難度與音效升級
+
+已完成：
+
+- 首頁新增三段式難度控制，預設「普通」。
+- 簡單模式在正確答案按鈕加發光提示；普通模式維持既有體驗；困難模式每局重新打亂各關選項。
+- 答題判斷與紀錄改以 option id 為準，避免選項位置打亂造成資料錯位。
+- `useGameAudio.js` 新增 master / SFX / BGM bus、compressor、SFX pitch drift、delay tail 與 noise transient。
+- 本版先不修改 UI 主題風格，辦公室 RPG / 像素風保留為後續視覺升級議題。

@@ -139,6 +139,54 @@ button:disabled {
   margin: 0 24px max(28px, env(safe-area-inset-bottom));
 }
 
+.difficulty-panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(111, 247, 229, 0.4);
+  border-radius: 18px;
+  background: rgba(7, 11, 28, 0.78);
+  color: #f8f1dc;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.32),
+    inset 0 0 18px rgba(0, 242, 254, 0.1);
+}
+
+.difficulty-panel > span {
+  color: #ffd84d;
+  font-size: 0.86rem;
+  font-weight: 1000;
+}
+
+.difficulty-panel small {
+  color: #aeb4d8;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.difficulty-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.difficulty-options button {
+  min-height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8f1dc;
+  font-size: 0.84rem;
+  font-weight: 1000;
+}
+
+.difficulty-options button.is-active {
+  border-color: rgba(255, 216, 77, 0.8);
+  background: linear-gradient(135deg, rgba(111, 247, 229, 0.28), rgba(255, 216, 77, 0.22));
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 216, 77, 0.24);
+}
+
 .home-start-button,
 .home-leaderboard-button {
   min-height: 58px;
@@ -1026,6 +1074,33 @@ small {
   transform: translateY(1px);
   background: #e2d9be;
   color: #151936;
+}
+
+.answer-grid button.is-hinted-answer {
+  border: 2px solid rgba(255, 216, 77, 0.92);
+  background:
+    linear-gradient(135deg, #fff8d6, #ffffff),
+    #ffffff;
+  box-shadow:
+    0 0 0 2px rgba(255, 216, 77, 0.24),
+    0 0 22px rgba(255, 216, 77, 0.58),
+    0 8px 22px rgba(41, 211, 194, 0.24);
+  animation: answer-hint-glow 1.45s ease-in-out infinite alternate;
+}
+
+@keyframes answer-hint-glow {
+  from {
+    box-shadow:
+      0 0 0 2px rgba(255, 216, 77, 0.18),
+      0 0 16px rgba(255, 216, 77, 0.42),
+      0 8px 20px rgba(41, 211, 194, 0.18);
+  }
+  to {
+    box-shadow:
+      0 0 0 3px rgba(255, 216, 77, 0.34),
+      0 0 30px rgba(255, 216, 77, 0.74),
+      0 10px 26px rgba(41, 211, 194, 0.34);
+  }
 }
 
 .feedback {

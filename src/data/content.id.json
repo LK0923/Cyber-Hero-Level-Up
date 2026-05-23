@@ -576,6 +576,8 @@
       "subtitle": "Tantangan Keamanan Informasi Perusahaan",
       "startButton": "Mulai Misi",
       "leaderboardButton": "Papan Peringkat",
+      "difficultyTitle": "Tingkat Kesulitan",
+      "difficultyHelp": "Mode mudah menyorot jawaban benar. Mode sulit mengacak pilihan di setiap tahap.",
       "soundToggle": "Suara"
     },
     "consent": {

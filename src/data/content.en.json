@@ -576,6 +576,8 @@
       "subtitle": "Enterprise Security Challenge",
       "startButton": "Start Mission",
       "leaderboardButton": "Leaderboard",
+      "difficultyTitle": "Difficulty",
+      "difficultyHelp": "Easy highlights the right answer. Hard shuffles options every stage.",
       "soundToggle": "SFX"
     },
     "consent": {

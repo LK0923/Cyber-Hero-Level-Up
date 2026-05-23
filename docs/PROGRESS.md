@@ -416,3 +416,36 @@ Phase 2 建議順序：
 - `npm run build`：通過。
 - Firebase Hosting 部署成功。
 - `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+
+---
+
+## 14. 2026-05-23 難度選擇與音效升級
+
+狀態：**已完成本機驗證，待正式部署確認**
+
+### 14.1 難度選擇
+
+- 首頁新增難度選擇，預設為「普通」。
+- 簡單模式：正確答案按鈕會發光提示。
+- 普通模式：維持目前答題體驗。
+- 困難模式：每次開始遊戲時，每一關選項會重新打亂位置。
+- 答題結果改存 `selectedOptionId` / `correctOptionId`，確保困難模式打亂選項後資料仍正確。
+
+### 14.2 Firebase 資料欄位
+
+- `playerRuns` 新增 `difficulty`。
+- `leaderboard` 新增 `difficulty`，代表該榜單最佳成績對應的難度。
+- Firestore rules 新增 `difficulty` 驗證，允許 `easy`、`normal`、`hard`。
+- 管理匯出 CSV 與排行榜 CSV 已加入 difficulty 欄位。
+
+### 14.3 音效升級
+
+- `useGameAudio.js` 保留 Web Audio 架構，但新增 master / SFX / BGM bus。
+- 新增 dynamics compressor，降低爆音與刺耳感。
+- SFX 加入 pitch 微變化、延遲尾音與 noise transient，使點擊、答對、答錯、抽卡、Boss、勝利音效更有層次。
+- BGM 改接音樂專用 bus，保留破損狀態低通濾波效果。
+
+### 14.4 驗證結果
+
+- `npm run lint`：通過。
+- `npm run build`：通過。

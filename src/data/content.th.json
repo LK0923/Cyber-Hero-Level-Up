@@ -576,6 +576,8 @@
       "subtitle": "ภารกิจท้าทายความปลอดภัยองค์กร",
       "startButton": "เริ่มภารกิจ",
       "leaderboardButton": "ตารางคะแนน",
+      "difficultyTitle": "ระดับความยาก",
+      "difficultyHelp": "โหมดง่ายจะไฮไลต์คำตอบที่ถูกต้อง โหมดยากจะสลับตำแหน่งตัวเลือกทุกด่าน",
       "soundToggle": "เสียง"
     },
     "consent": {
