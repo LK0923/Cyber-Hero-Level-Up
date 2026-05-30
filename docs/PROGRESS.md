@@ -467,7 +467,7 @@ Phase 2 建議順序：
 ### 15.2 排行榜資料可靠性
 
 - 進入排行榜前會重新讀取榜單。
-- Firebase 查詢成功時也會合併 localStorage 暫存榜單，避免玩家端曾經退回本機暫存後，榜單頁只顯示遠端資料而看不到剛完成的成績。
+- 2026-05-30 起，正式 Firebase 查詢成功時不再合併 localStorage 榜單，避免正式活動榜單被本機資料誤導；寫入失敗改走待補記佇列。
 - 已用正式 Firebase 做匿名寫入測試，`playerRuns` 與 `leaderboard` 均可寫入；測試資料已清除。
 
 ### 15.3 驗證結果
@@ -475,5 +475,37 @@ Phase 2 建議順序：
 - `npm run lint`：通過。
 - `npm run build`：通過。
 - 本機 Browser 檢查：首頁只顯示「簡單 / 普通 / 困難 / 勇者榜」，且位於同一排。
+- Firebase Hosting 部署成功。
+- `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+
+---
+
+## 16. 2026-05-30 Firebase 存檔、首頁音效與動畫載入檢查
+
+狀態：**已完成並部署至正式 Firebase**
+
+### 16.1 成績存檔可靠性
+
+- 正式 Firebase 啟用時，成績寫入失敗不再被視為「成績紀錄完成」。
+- 寫入失敗會保留在 `cyberHero.pendingRuns.v1` 待補記佇列，結算頁顯示待補記訊息。
+- 讀取排行榜前與瀏覽器恢復連線時會自動執行 `syncPendingRuns()`，成功寫回 Firestore 後才移除待補記資料。
+- Firebase 榜單可讀時不合併 localStorage 榜單，避免玩家端本機資料污染正式榜單顯示。
+
+### 16.2 首頁音效開關
+
+- 首頁左上角新增喇叭圖示按鈕，可切換全域音效。
+- 關閉音效會同步停止 BGM；再次開啟後沿用既有 Web Audio 設定。
+
+### 16.3 動畫載入效能
+
+- `PhaserBattle` dynamic import 改為可預載函式。
+- 首頁 idle 時預載戰鬥動畫 chunk。
+- 選角後預熱目前與下一關的勇者、破損勇者與 Boss 圖片，降低首次戰鬥與換關時等待。
+
+### 16.4 驗證結果
+
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- 正式 Firestore 匿名寫入測試成功，可建立 `playerRuns` 與 `leaderboard`；測試資料已清除。
 - Firebase Hosting 部署成功。
 - `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。

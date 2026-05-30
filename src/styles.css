@@ -139,6 +139,41 @@ button:disabled {
   margin: 0 24px max(28px, env(safe-area-inset-bottom));
 }
 
+.home-audio-button {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(16, 22, 47, 0.85);
+  color: #ffd84d;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.28),
+    inset 0 0 14px rgba(0, 242, 254, 0.1);
+}
+
+.home-audio-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-audio-button.is-off {
+  color: #aeb4d8;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(7, 11, 28, 0.7);
+}
+
 .home-secondary-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(112px, 0.38fr);
@@ -1290,6 +1325,10 @@ small {
 
 .save-saved {
   background: rgba(41, 211, 194, 0.14);
+}
+
+.save-pending {
+  background: rgba(255, 216, 77, 0.16);
 }
 
 .save-error {

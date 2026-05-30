@@ -156,6 +156,8 @@
 
 - `npm run lint`：通過。
 - `npm run build`：通過。
+- 正式 Firestore 匿名寫入測試成功，可建立 `playerRuns` 與 `leaderboard`；測試資料已刪除。
+- Firebase Hosting 部署成功，`curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
 - Firebase Hosting 部署成功，Hosting URL：https://cyber-hero-level-up.web.app。
 - 線上 HTTP 檢查回 `HTTP/2 200`。
 
@@ -194,3 +196,18 @@
 - `npm run build`：通過。
 - 本機 Browser 檢查：首頁顯示「簡單 / 普通 / 困難 / 勇者榜」，且難度列與勇者榜位於同一排。
 - Firebase Hosting 部署成功，`curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+
+## 2026-05-30 Firebase 存檔、首頁音效與動畫載入檢查
+
+已完成：
+
+- 正式 Firebase 啟用時，`saveCompletedRun()` 不再把寫入失敗靜默當成本機完成紀錄；若遠端寫入失敗，會進入 `cyberHero.pendingRuns.v1` 待補記佇列，並顯示「成績已暫存，連線恢復會自動補記」類型訊息。
+- `syncPendingRuns()` 會在讀取排行榜前與瀏覽器恢復連線時自動重試待補記紀錄，成功後才從待補記佇列移除。
+- Firebase 可讀時，排行榜不再合併 localStorage 榜單，避免正式活動榜單被本機資料誤導；只有 Firebase 查詢失敗或未啟用 Firebase 的開發環境才使用本機 fallback。
+- 首頁新增左上角喇叭圖示按鈕，可直接切換全域音效開關；關閉後會停止 BGM。
+- `PhaserBattle` 改用可重用的 `preloadPhaserBattle()`，首頁 idle 時預載戰鬥 chunk；選角後會預熱目前與下一關的勇者 / Boss 圖片，降低首次進戰鬥與換關卡時的載入等待。
+
+驗證：
+
+- `npm run lint`：通過。
+- `npm run build`：通過。

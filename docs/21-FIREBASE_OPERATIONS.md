@@ -320,5 +320,15 @@ CSV 內容應包含：
 
 - 正式 `appConfig/eventStatus` 仍為 open，活動期間涵蓋目前日期。
 - 正式 Firestore 匿名寫入測試成功，可建立 `playerRuns/{runId}` 與 `leaderboard/{employeeKey}`；測試資料已刪除。
-- 前端已加強 `getTopLeaderboard()`：Firebase 查詢成功時仍會合併 localStorage 暫存榜單，避免玩家端短暫離線或寫入 fallback 後，榜單頁只看遠端資料而遺漏剛完成紀錄。
+- 2026-05-30 後，正式 Firebase 查詢成功時不再合併 localStorage 榜單，避免正式活動榜單被本機資料誤導。
 - 進入排行榜前會重新讀取資料，降低玩家剛完成結算後看到舊榜單的機率。
+
+### 9.8 待補記佇列
+
+2026-05-30 起，正式 Firebase 啟用時改用待補記策略：
+
+- `saveCompletedRun()` 遠端寫入成功時才顯示「成績紀錄完成」。
+- 若遠端寫入失敗，資料會寫入瀏覽器 `cyberHero.pendingRuns.v1` 待補記佇列，結算頁顯示待補記訊息，不把本機暫存偽裝成正式完成。
+- `syncPendingRuns()` 會在排行榜讀取前與瀏覽器恢復連線時自動重試，把待補記資料寫回 `playerRuns` 與 `leaderboard` transaction。
+- 成功補記後才會從待補記佇列移除；仍失敗則保留 attempts、lastError、lastAttemptAt 供後續重試。
+- 未啟用 Firebase 的本機 / Emulator 測試模式仍可使用 localStorage fallback。

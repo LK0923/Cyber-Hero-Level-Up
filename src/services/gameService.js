@@ -5,6 +5,7 @@ const EVENT_SALT = import.meta.env.VITE_EVENT_SALT || 'mvp-local-salt';
 const LOCAL_RUNS_KEY = 'cyberHero.playerRuns.v1';
 const LOCAL_LEADERBOARD_KEY = 'cyberHero.leaderboard.v1';
 const LOCAL_EVENT_KEY = 'cyberHero.eventStatus.v1';
+const PENDING_RUNS_KEY = 'cyberHero.pendingRuns.v1';
 
 const defaultEventStatus = {
   isOpen: true,
@@ -70,18 +71,56 @@ function readLocalLeaderboardEntries() {
   return Object.values(readLocalJson(LOCAL_LEADERBOARD_KEY, {}));
 }
 
-function mergeLeaderboardEntries(primaryEntries, fallbackEntries) {
-  const byEmployee = new Map();
+function serializePendingRun(pendingRun) {
+  return {
+    ...pendingRun,
+    runPayload: serializeLocalDates(pendingRun.runPayload),
+    leaderboardEntry: serializeLocalDates(pendingRun.leaderboardEntry),
+    queuedAt: new Date().toISOString(),
+    attempts: pendingRun.attempts || 0,
+  };
+}
 
-  [...primaryEntries, ...fallbackEntries].forEach((entry) => {
-    const key = entry.employeeKey || `${entry.nickname}-${entry.completedAt}`;
-    const current = byEmployee.get(key);
-    if (!current || isBetterScore(entry, current)) {
-      byEmployee.set(key, entry);
+function restorePendingRun(pendingRun) {
+  return {
+    ...pendingRun,
+    runPayload: {
+      ...pendingRun.runPayload,
+      consentAcceptedAt: new Date(pendingRun.runPayload.consentAcceptedAt),
+      startedAt: new Date(pendingRun.runPayload.startedAt),
+      completedAt: new Date(pendingRun.runPayload.completedAt),
+    },
+    leaderboardEntry: {
+      ...pendingRun.leaderboardEntry,
+      completedAt: new Date(pendingRun.leaderboardEntry.completedAt),
+    },
+  };
+}
+
+function enqueuePendingRun(runId, runPayload, leaderboardEntry) {
+  const pendingRuns = readLocalJson(PENDING_RUNS_KEY, []);
+  const nextRuns = pendingRuns.filter((pendingRun) => pendingRun.runId !== runId);
+  nextRuns.push(serializePendingRun({ runId, runPayload, leaderboardEntry }));
+  writeLocalJson(PENDING_RUNS_KEY, nextRuns);
+}
+
+async function writeCompletedRunToFirebase(runId, runPayload, leaderboardEntry) {
+  const {
+    doc,
+    runTransaction,
+    serverTimestamp,
+  } = await import('firebase/firestore');
+  const db = await getFirebaseDb();
+  const runRef = doc(db, 'playerRuns', runId);
+  const leaderboardRef = doc(db, 'leaderboard', runPayload.employeeKey);
+
+  await runTransaction(db, async (transaction) => {
+    const leaderboardSnapshot = await transaction.get(leaderboardRef);
+    transaction.set(runRef, { ...runPayload, createdAt: serverTimestamp() });
+    if (!leaderboardSnapshot.exists() || isBetterScore(leaderboardEntry, leaderboardSnapshot.data())) {
+      transaction.set(leaderboardRef, { ...leaderboardEntry, updatedAt: serverTimestamp() });
     }
   });
-
-  return Array.from(byEmployee.values());
 }
 
 function sha256Fallback(ascii) {
@@ -254,10 +293,7 @@ export async function getTopLeaderboard(limit = 10) {
       };
     });
 
-    return rankEntries(
-      mergeLeaderboardEntries(firebaseEntries, readLocalLeaderboardEntries()),
-      limit,
-    );
+    return rankEntries(firebaseEntries, limit);
   } catch (error) {
     console.warn('Firebase leaderboard fetch failed, falling back to local storage:', error);
     const entries = readLocalLeaderboardEntries();
@@ -342,39 +378,45 @@ export async function saveCompletedRun({ player, difficulty = 'normal', hero, an
   }
 
   try {
-    const {
-      doc,
-      runTransaction,
-      serverTimestamp,
-    } = await import('firebase/firestore');
-    const db = await getFirebaseDb();
-    const runRef = doc(db, 'playerRuns', runId);
-    const leaderboardRef = doc(db, 'leaderboard', employeeKey);
-
-    await runTransaction(db, async (transaction) => {
-      const leaderboardSnapshot = await transaction.get(leaderboardRef);
-      transaction.set(runRef, { ...runPayload, createdAt: serverTimestamp() });
-      if (!leaderboardSnapshot.exists() || isBetterScore(leaderboardEntry, leaderboardSnapshot.data())) {
-        transaction.set(leaderboardRef, { ...leaderboardEntry, updatedAt: serverTimestamp() });
-      }
-    });
-
+    await writeCompletedRunToFirebase(runId, runPayload, leaderboardEntry);
     return { runId, source: 'firebase' };
   } catch (err) {
-    console.error('Firebase save failed, falling back to local storage:', err);
-    const runs = readLocalJson(LOCAL_RUNS_KEY, []);
-    const leaderboard = readLocalJson(LOCAL_LEADERBOARD_KEY, {});
-    const localRun = { ...serializeLocalDates(runPayload), runId, createdAt: completedDate.toISOString() };
-    const localEntry = { ...serializeLocalDates(leaderboardEntry), duration: formatDurationSeconds(durationSeconds) };
-
-    runs.push(localRun);
-    if (isBetterScore(localEntry, leaderboard[employeeKey])) {
-      leaderboard[employeeKey] = localEntry;
-    }
-    writeLocalJson(LOCAL_RUNS_KEY, runs);
-    writeLocalJson(LOCAL_LEADERBOARD_KEY, leaderboard);
-    return { runId, source: 'local-fallback' };
+    console.error('Remote score save failed, queued for retry:', err);
+    enqueuePendingRun(runId, runPayload, leaderboardEntry);
+    return { runId, source: 'pending-sync', error: err.message };
   }
+}
+
+export async function syncPendingRuns() {
+  if (!firebaseEnabled) return { synced: 0, remaining: 0 };
+
+  const pendingRuns = readLocalJson(PENDING_RUNS_KEY, []);
+  if (pendingRuns.length === 0) return { synced: 0, remaining: 0 };
+
+  const remaining = [];
+  let synced = 0;
+
+  for (const pendingRun of pendingRuns) {
+    try {
+      const restoredRun = restorePendingRun(pendingRun);
+      await writeCompletedRunToFirebase(
+        restoredRun.runId,
+        restoredRun.runPayload,
+        restoredRun.leaderboardEntry,
+      );
+      synced += 1;
+    } catch (error) {
+      remaining.push({
+        ...pendingRun,
+        attempts: (pendingRun.attempts || 0) + 1,
+        lastError: error.message,
+        lastAttemptAt: new Date().toISOString(),
+      });
+    }
+  }
+
+  writeLocalJson(PENDING_RUNS_KEY, remaining);
+  return { synced, remaining: remaining.length };
 }
 
 export async function getAdminRuns() {

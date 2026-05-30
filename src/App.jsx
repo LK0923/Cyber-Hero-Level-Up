@@ -10,6 +10,7 @@ import {
   runsToCsv,
   leaderboardToCsv,
   saveCompletedRun,
+  syncPendingRuns,
   signInAdmin,
   registerAdmin,
   signOutAdmin,
@@ -17,7 +18,37 @@ import {
   clearLeaderboard,
 } from './services/gameService.js';
 
-const PhaserBattle = lazy(() => import('./components/PhaserBattle.jsx'));
+let phaserBattlePreloadPromise = null;
+function preloadPhaserBattle() {
+  if (!phaserBattlePreloadPromise) {
+    phaserBattlePreloadPromise = import('./components/PhaserBattle.jsx');
+  }
+  return phaserBattlePreloadPromise;
+}
+
+function preloadImage(source) {
+  if (!source || typeof window === 'undefined') return;
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = source;
+}
+
+function preloadBattleAssets(hero, levels, levelIndex = 0) {
+  if (!hero || !levels?.length) return;
+  [
+    hero.art,
+    hero.attackArt,
+    hero.failureArt,
+    ...(hero.damageArts || []),
+    ...levels.slice(levelIndex, levelIndex + 2).flatMap((level) => [
+      level.art,
+      level.attackArt,
+      level.defeatedArt,
+    ]),
+  ].forEach(preloadImage);
+}
+
+const PhaserBattle = lazy(preloadPhaserBattle);
 
 const views = {
   HOME: 'home',
@@ -172,6 +203,7 @@ function App() {
 
   const refreshLeaderboard = useCallback(async () => {
     try {
+      await syncPendingRuns();
       const entries = await getTopLeaderboard(10);
       setLeaderboardEntries(entries);
     } catch (error) {
@@ -183,6 +215,32 @@ function App() {
     refreshEventStatus();
     refreshLeaderboard();
   }, [refreshEventStatus, refreshLeaderboard]);
+
+  useEffect(() => {
+    const idleId = window.requestIdleCallback
+      ? window.requestIdleCallback(() => preloadPhaserBattle(), { timeout: 3000 })
+      : window.setTimeout(() => preloadPhaserBattle(), 1200);
+
+    return () => {
+      if (window.cancelIdleCallback && typeof idleId === 'number') {
+        window.cancelIdleCallback(idleId);
+        return;
+      }
+      window.clearTimeout(idleId);
+    };
+  }, []);
+
+  useEffect(() => {
+    const syncAndRefresh = () => refreshLeaderboard();
+    window.addEventListener('online', syncAndRefresh);
+    return () => window.removeEventListener('online', syncAndRefresh);
+  }, [refreshLeaderboard]);
+
+  useEffect(() => {
+    if (!hero || view === views.HOME || view === views.PROFILE) return;
+    preloadPhaserBattle();
+    preloadBattleAssets(hero, levels, levelIndex);
+  }, [hero, levelIndex, levels, view]);
 
   useEffect(() => {
     if (view !== views.RESULT || !hero || !startedAt || answers.length !== levels.length) return;
@@ -205,16 +263,25 @@ function App() {
       completedAt,
       levels,
     })
-      .then(() => {
-        const msg = player.locale === 'en'
-          ? 'Score record complete.'
-          : (player.locale === 'th'
-          ? 'บันทึกผลคะแนนเรียบร้อย'
-          : (player.locale === 'id'
-          ? 'Catatan skor selesai.'
-          : '成績紀錄完成。'));
+      .then((result) => {
+        const isPending = result.source === 'pending-sync';
+        const msg = isPending
+          ? (player.locale === 'en'
+            ? 'Score saved on this device and will sync automatically. Please keep this page open or reconnect before checking the Hero Board.'
+            : (player.locale === 'th'
+            ? 'บันทึกคะแนนไว้ในอุปกรณ์นี้แล้ว และจะซิงก์อัตโนมัติเมื่อเชื่อมต่อได้ โปรดเปิดหน้านี้ไว้หรือเชื่อมต่อใหม่ก่อนดูตารางฮีโร่'
+            : (player.locale === 'id'
+            ? 'Skor tersimpan di perangkat ini dan akan disinkronkan otomatis. Tetap buka halaman ini atau sambungkan kembali sebelum melihat Papan Hero.'
+            : '成績已暫存，連線恢復會自動補記；請保持頁面開啟或稍後再查看勇者榜。')))
+          : (player.locale === 'en'
+            ? 'Score record complete.'
+            : (player.locale === 'th'
+            ? 'บันทึกผลคะแนนเรียบร้อย'
+            : (player.locale === 'id'
+            ? 'Catatan skor selesai.'
+            : '成績紀錄完成。')));
         setSaveState({
-          status: 'saved',
+          status: isPending ? 'pending' : 'saved',
           message: msg,
         });
         refreshLeaderboard();
@@ -330,6 +397,7 @@ function App() {
             canPlay={canPlayEvent}
             difficulty={difficulty}
             setDifficulty={setDifficulty}
+            audio={audio}
             onStart={startGame}
             onAdmin={() => setView(views.ADMIN)}
             onLeaderboard={() => {
@@ -424,7 +492,7 @@ function App() {
   );
 }
 
-function Home({ player, setPlayer, eventLoading, canPlay, difficulty, setDifficulty, onStart, onAdmin, onLeaderboard, uiCopy }) {
+function Home({ player, setPlayer, eventLoading, canPlay, difficulty, setDifficulty, audio, onStart, onAdmin, onLeaderboard, uiCopy }) {
   const t = uiCopy?.home || {};
   const difficultyTitle = t.difficultyTitle || (player.locale === 'en'
     ? 'Difficulty'
@@ -494,6 +562,15 @@ function Home({ player, setPlayer, eventLoading, canPlay, difficulty, setDifficu
           <option value="id">ID</option>
         </select>
       </div>
+      <button
+        className={`home-audio-button ${audio.audioEnabled ? 'is-on' : 'is-off'}`}
+        type="button"
+        aria-label={audio.audioEnabled ? '關閉音效' : '開啟音效'}
+        aria-pressed={audio.audioEnabled}
+        onClick={() => audio.setAudioEnabled(!audio.audioEnabled)}
+      >
+        <SpeakerIcon muted={!audio.audioEnabled} />
+      </button>
       <div className="home-actions">
         <button className="home-start-button" type="button" disabled={!canPlay || eventLoading} onClick={onStart}>
           {canPlay ? (t.startButton || '開始任務') : (player.locale === 'en' ? 'Preparing...' : (player.locale === 'th' ? 'กำลังเตรียมการ' : (player.locale === 'id' ? 'Menyiapkan...' : '準備中')))}
@@ -519,6 +596,25 @@ function Home({ player, setPlayer, eventLoading, canPlay, difficulty, setDifficu
         </div>
       </div>
     </section>
+  );
+}
+
+function SpeakerIcon({ muted = false }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+      <path d="M4 9v6h4l5 4V5L8 9H4Z" />
+      {muted ? (
+        <>
+          <path d="M17 9l4 4" />
+          <path d="M21 9l-4 4" />
+        </>
+      ) : (
+        <>
+          <path d="M16 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
+        </>
+      )}
+    </svg>
   );
 }
 
