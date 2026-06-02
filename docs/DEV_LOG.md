@@ -222,6 +222,22 @@
 - 本機 Browser 檢查：首頁顯示「簡單 / 普通 / 困難 / 勇者榜」，且難度列與勇者榜位於同一排。
 - Firebase Hosting 部署成功，`curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
 
+## 2026-06-02 本機多工號最佳成績回歸測試
+
+已完成：
+
+- 新增 `npm test`，使用 Node 內建測試執行服務層回歸測試。
+- 新增 `src/services/gameService.localLeaderboard.test.js`，直接透過 `saveCompletedRun()` 寫入 mock localStorage，驗證同一台單機測試多個不同工號時，`leaderboard` 會以 `employeeKey` 區隔不同工號。
+- 測試情境包含 2 個不同工號、4 次遊玩紀錄：同一工號較佳成績會覆蓋排行榜投影，較差或較慢紀錄不會覆蓋；排行榜角色會保留最佳成績那一筆的 `characterType`。
+- `firebaseClient` 與 `gameService` 改用共用 `env` 讀取 Vite 環境變數，使服務層可在 Node 測試環境載入；瀏覽器執行行為不變。
+
+驗證：
+
+- `npm test`：通過。
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firebase Hosting 部署成功，`https://cyber-hero-level-up.web.app` 維持可用。
+
 ## 2026-05-30 Firebase 存檔、首頁音效與動畫載入檢查
 
 已完成：

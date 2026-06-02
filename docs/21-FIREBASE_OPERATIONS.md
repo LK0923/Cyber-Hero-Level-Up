@@ -342,3 +342,13 @@ CSV 內容應包含：
 - `leaderboard` 是每位員工最佳成績投影；若同工號先以男勇者取得較佳成績，後續女勇者較差成績只會新增 `playerRuns`，不會覆蓋 `leaderboard`。
 - Firestore rules 已由 `request.time` 活動期間判斷改為 `request.resource.data.completedAt` 活動期間判斷，支援活動期間完成、稍後由待補記佇列同步的成績。
 - 這個調整會讓補記依「完成時間」判斷，不因同步時間較晚而被拒絕；排行榜仍保留「更高分、同分更短時間、同分同時間更早完成」的最佳成績規則。
+
+### 9.10 本機多工號最佳成績測試
+
+2026-06-02 新增服務層回歸測試，確保未啟用 Firebase 的單機 localStorage fallback 符合正式規則：
+
+- 測試命令：`npm test`。
+- 測試檔案：`src/services/gameService.localLeaderboard.test.js`。
+- 測試直接呼叫 `saveCompletedRun()`，並以 mock localStorage 驗證 `cyberHero.playerRuns.v1` 與 `cyberHero.leaderboard.v1`。
+- 單機同時測試多個不同工號時，排行榜以 `employeeKey` 分開保存，每個工號只保留最佳成績投影。
+- 同一工號較佳成績會更新 `score`、`durationSeconds`、`nickname`、`characterType`；較差或同分較慢成績不會覆蓋原本最佳角色。

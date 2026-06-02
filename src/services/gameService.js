@@ -1,7 +1,8 @@
 import { firebaseEnabled, getFirebaseDb, getFirebaseAuth } from './firebaseClient.js';
 
-const EVENT_ID = import.meta.env.VITE_EVENT_ID || '2026-security-week';
-const EVENT_SALT = import.meta.env.VITE_EVENT_SALT || 'mvp-local-salt';
+const env = import.meta.env || {};
+const EVENT_ID = env.VITE_EVENT_ID || '2026-security-week';
+const EVENT_SALT = env.VITE_EVENT_SALT || 'mvp-local-salt';
 const LOCAL_RUNS_KEY = 'cyberHero.playerRuns.v1';
 const LOCAL_LEADERBOARD_KEY = 'cyberHero.leaderboard.v1';
 const LOCAL_EVENT_KEY = 'cyberHero.eventStatus.v1';
@@ -305,7 +306,7 @@ export async function saveCompletedRun({ player, difficulty = 'normal', hero, an
   const completedDate = new Date(completedAt);
   const employeeNo = `M${player.employeeId}`;
   const employeeKey = await sha256Hex(`${employeeNo}:${EVENT_SALT}`);
-  const runId = crypto.randomUUID();
+  const runId = globalThis.crypto.randomUUID();
   const correctCount = answers.filter((answer) => answer.correct).length;
   const wrongCount = answers.length - correctCount;
   const durationSeconds = secondsBetween(startedAt, completedAt);
@@ -346,7 +347,7 @@ export async function saveCompletedRun({ player, difficulty = 'normal', hero, an
     answers: answerRows,
     startedAt: new Date(startedAt),
     completedAt: completedDate,
-    clientVersion: import.meta.env.VITE_APP_VERSION || '0.1.0',
+    clientVersion: env.VITE_APP_VERSION || '0.1.0',
   };
 
   const leaderboardEntry = {
@@ -528,10 +529,10 @@ export async function registerAdmin(email, password) {
   const user = userCredential.user;
 
   // In emulator mode, bypass rules using REST API to seed the admin user document
-  if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true') {
-    const host = (typeof window !== 'undefined' && window.location.hostname) || import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1';
-    const port = import.meta.env.VITE_FIRESTORE_EMULATOR_PORT || 8080;
-    const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'cyber-hero-level-up';
+  if (env.VITE_USE_FIREBASE_EMULATOR === 'true') {
+    const host = (typeof window !== 'undefined' && window.location.hostname) || env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1';
+    const port = env.VITE_FIRESTORE_EMULATOR_PORT || 8080;
+    const projectId = env.VITE_FIREBASE_PROJECT_ID || 'cyber-hero-level-up';
     const url = `http://${host}:${port}/v1/projects/${projectId}/databases/(default)/documents/adminUsers/${user.uid}`;
     
     await fetch(url, {

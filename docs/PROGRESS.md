@@ -546,3 +546,24 @@ Phase 2 建議順序：
 - Firestore rules 編譯與部署成功。
 - Firebase Hosting 部署成功。
 - `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+
+---
+
+## 18. 2026-06-02 本機多工號最佳成績回歸測試
+
+狀態：**已完成**
+
+### 18.1 完成內容
+
+- 新增 `npm test`，以 Node 內建測試工具執行服務層回歸測試。
+- 新增 `src/services/gameService.localLeaderboard.test.js`，用 mock localStorage 呼叫實際 `saveCompletedRun()`，不是只測單一排序函式。
+- 測試覆蓋單機多工號情境：2 個不同工號、4 次遊玩紀錄，確認 `leaderboard` 依 `employeeKey` 保留 2 筆不同玩家最佳成績。
+- 確認同工號較佳成績會覆蓋排行榜投影，較差或較慢紀錄不會覆蓋；角色欄位會保留最佳成績那一筆的 `characterType`。
+- `firebaseClient` 與 `gameService` 改用 `env` 常數讀取 Vite 環境變數，讓服務層可在 Node 測試環境載入；瀏覽器行為不變。
+
+### 18.2 驗證結果
+
+- `npm test`：通過。
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firebase Hosting 部署成功，`https://cyber-hero-level-up.web.app` 維持可用。
