@@ -267,19 +267,19 @@ function App() {
         const isPending = result.source === 'pending-sync';
         const msg = isPending
           ? (player.locale === 'en'
-            ? 'Score saved on this device and will sync automatically. Please keep this page open or reconnect before checking the Hero Board.'
+            ? 'Score saved. Syncing soon.'
             : (player.locale === 'th'
-            ? 'บันทึกคะแนนไว้ในอุปกรณ์นี้แล้ว และจะซิงก์อัตโนมัติเมื่อเชื่อมต่อได้ โปรดเปิดหน้านี้ไว้หรือเชื่อมต่อใหม่ก่อนดูตารางฮีโร่'
+            ? 'บันทึกคะแนนแล้ว กำลังรอซิงก์'
             : (player.locale === 'id'
-            ? 'Skor tersimpan di perangkat ini dan akan disinkronkan otomatis. Tetap buka halaman ini atau sambungkan kembali sebelum melihat Papan Hero.'
-            : '成績已暫存，連線恢復會自動補記；請保持頁面開啟或稍後再查看勇者榜。')))
+            ? 'Skor tersimpan. Menunggu sinkronisasi.'
+            : '成績已暫存，將自動補記。')))
           : (player.locale === 'en'
-            ? 'Score record complete.'
+            ? 'Score saved.'
             : (player.locale === 'th'
-            ? 'บันทึกผลคะแนนเรียบร้อย'
+            ? 'บันทึกคะแนนแล้ว'
             : (player.locale === 'id'
-            ? 'Catatan skor selesai.'
-            : '成績紀錄完成。')));
+            ? 'Skor tersimpan.'
+            : '成績已儲存。')));
         setSaveState({
           status: isPending ? 'pending' : 'saved',
           message: msg,

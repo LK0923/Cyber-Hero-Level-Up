@@ -158,6 +158,14 @@
 - `npm run build`：通過。
 - 正式 Firestore 匿名寫入測試成功，可建立 `playerRuns` 與 `leaderboard`；測試資料已刪除。
 - Firebase Hosting 部署成功，`curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+
+## 2026-06-02 結算存檔訊息精簡
+
+已完成：
+
+- 結算頁遠端寫入成功訊息改為「成績已儲存。」。
+- 待補記訊息改為「成績已暫存，將自動補記。」。
+- 移除玩家可見的長段同步說明，讓使用者只需知道成績已保存或正在自動補記。
 - Firebase Hosting 部署成功，Hosting URL：https://cyber-hero-level-up.web.app。
 - 線上 HTTP 檢查回 `HTTP/2 200`。
 
