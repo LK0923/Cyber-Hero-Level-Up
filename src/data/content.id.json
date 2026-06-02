@@ -630,7 +630,7 @@
       "nickname": "Nama Panggilan",
       "score": "Skor",
       "time": "Durasi",
-      "hero": "Karakter",
+      "hero": "Hero Terbaik",
       "backButton": "Kembali ke Beranda"
     },
     "validation": {

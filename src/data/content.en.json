@@ -630,7 +630,7 @@
       "nickname": "Nickname",
       "score": "Score",
       "time": "Time",
-      "hero": "Hero",
+      "hero": "Best Hero",
       "backButton": "Back Home"
     },
     "validation": {

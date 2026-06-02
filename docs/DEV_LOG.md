@@ -187,13 +187,30 @@
 - 首頁難度選擇改為精簡三段式按鈕，移到與排行榜入口同一排，並移除難度說明文字。
 - 首頁與結算頁排行榜入口中文改名為「勇者榜」，其他語系同步改為對應的 Hero Board 文案。
 - 進入排行榜前會重新讀取榜單資料。
-- `getTopLeaderboard()` 在 Firebase 可讀但玩家端曾因連線或寫入錯誤退回本機暫存時，會合併本機排行榜紀錄，避免出現「成績紀錄完成」但榜單看不到自己紀錄的情況。
+- `getTopLeaderboard()` 曾短暫支援 Firebase 可讀時合併本機排行榜紀錄；2026-05-30 已改為正式 Firebase 可讀時不合併 localStorage 榜單，避免正式榜單被本機資料誤導。
 - 實測正式 Firestore 匿名寫入 `playerRuns` 與 `leaderboard` 成功；測試資料已刪除。正式榜單目前保留既有 `LK` 一筆舊資料，該筆舊資料沒有 `difficulty` 欄位，前端讀取時會以 `normal` 相容處理。
 
 驗證：
 
 - `npm run lint`：通過。
 - `npm run build`：通過。
+
+## 2026-06-02 角色記錄與延遲寫入診斷
+
+已完成：
+
+- 正式 Firebase 診斷確認：新工號以女勇者寫入時，`leaderboard.characterType` 正確為 `female`，Firebase 不會自動把女勇者改成男勇者。
+- 重現「看起來女勇者被記成男勇者」的原因：同一工號排行榜只保留最佳成績。若先用男勇者取得較佳成績，再用女勇者取得較差成績，`leaderboard` 仍保留男勇者最佳成績；女勇者該次仍會寫入 `playerRuns`。
+- 排行榜欄位文案由「角色」改為「最佳角色」，結果頁仍維持「角色」，降低誤會。
+- 修正 Firestore rules 延遲補記問題：`playerRuns` / `leaderboard` 寫入允許條件改用該筆成績的 `completedAt` 是否落在活動期間，而不是用 `request.time`。活動期間完成但稍後補記的紀錄不會因補記時間較晚而被 rules 擋掉。
+
+驗證：
+
+- 正式 Firebase 角色診斷寫入測試完成，測試資料已刪除。
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firestore rules 編譯與部署成功。
+- Firebase Hosting 部署成功，`curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
 - 本機 Browser 檢查：首頁顯示「簡單 / 普通 / 困難 / 勇者榜」，且難度列與勇者榜位於同一排。
 - Firebase Hosting 部署成功，`curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
 

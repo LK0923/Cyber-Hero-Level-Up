@@ -332,3 +332,13 @@ CSV 內容應包含：
 - `syncPendingRuns()` 會在排行榜讀取前與瀏覽器恢復連線時自動重試，把待補記資料寫回 `playerRuns` 與 `leaderboard` transaction。
 - 成功補記後才會從待補記佇列移除；仍失敗則保留 attempts、lastError、lastAttemptAt 供後續重試。
 - 未啟用 Firebase 的本機 / Emulator 測試模式仍可使用 localStorage fallback。
+
+### 9.9 角色欄位與延遲寫入規則
+
+2026-06-02 針對「女勇者看起來記成男勇者」與延遲補記進行檢查：
+
+- 正式 Firebase 診斷寫入確認：女勇者新工號寫入後，`leaderboard.characterType` 為 `female`。
+- Firebase rules 只驗證 `characterType in ["male", "female"]`，不會轉換角色值。
+- `leaderboard` 是每位員工最佳成績投影；若同工號先以男勇者取得較佳成績，後續女勇者較差成績只會新增 `playerRuns`，不會覆蓋 `leaderboard`。
+- Firestore rules 已由 `request.time` 活動期間判斷改為 `request.resource.data.completedAt` 活動期間判斷，支援活動期間完成、稍後由待補記佇列同步的成績。
+- 這個調整會讓補記依「完成時間」判斷，不因同步時間較晚而被拒絕；排行榜仍保留「更高分、同分更短時間、同分同時間更早完成」的最佳成績規則。

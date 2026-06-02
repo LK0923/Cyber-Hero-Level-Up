@@ -509,3 +509,30 @@ Phase 2 建議順序：
 - 正式 Firestore 匿名寫入測試成功，可建立 `playerRuns` 與 `leaderboard`；測試資料已清除。
 - Firebase Hosting 部署成功。
 - `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+
+---
+
+## 17. 2026-06-02 角色記錄與延遲寫入診斷
+
+狀態：**已完成並部署至正式 Firebase**
+
+### 17.1 診斷結論
+
+- 女勇者新工號寫入正式 Firebase 時，`leaderboard.characterType` 正確為 `female`。
+- Firebase 不會自行把 `female` 改成 `male`；若排行榜顯示男勇者，原因通常是同一工號目前最佳成績那筆是男勇者。
+- 同一工號後續用女勇者但成績較差時，`playerRuns` 仍會保存女勇者該局，但 `leaderboard` 會保留較佳的男勇者紀錄。
+
+### 17.2 修正
+
+- 排行榜欄位由「角色」改為「最佳角色」，避免誤會為最近一次角色。
+- 結算頁仍顯示「角色」，表示本次遊玩的角色。
+- Firestore rules 改為用 `request.resource.data.completedAt` 是否落在活動期間判斷可否寫入，支援活動期間完成、稍後補記的成績。
+
+### 17.3 驗證結果
+
+- 正式 Firebase 角色診斷寫入測試完成，測試資料已刪除。
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firestore rules 編譯與部署成功。
+- Firebase Hosting 部署成功。
+- `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。

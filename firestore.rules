@@ -18,12 +18,12 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/appConfig/eventStatus);
     }
 
-    function eventAcceptsRuns() {
+    function eventAcceptsRun(data) {
       let status = eventStatus().data;
       return status.isOpen == true
         && status.mode == "open"
-        && request.time >= status.startAt
-        && request.time <= status.endAt;
+        && data.completedAt >= status.startAt
+        && data.completedAt <= status.endAt;
     }
 
     function isLocale(locale) {
@@ -205,7 +205,7 @@ service cloud.firestore {
     }
 
     match /playerRuns/{runId} {
-      allow create: if eventAcceptsRuns() && validPlayerRun(request.resource.data);
+      allow create: if eventAcceptsRun(request.resource.data) && validPlayerRun(request.resource.data);
       allow read: if isAdmin();
       allow update: if false;
       allow delete: if isAdmin();
@@ -213,10 +213,10 @@ service cloud.firestore {
 
     match /leaderboard/{employeeKey} {
       allow read: if true;
-      allow create: if eventAcceptsRuns()
+      allow create: if eventAcceptsRun(request.resource.data)
         && employeeKey == request.resource.data.employeeKey
         && validLeaderboardEntry(request.resource.data);
-      allow update: if eventAcceptsRuns()
+      allow update: if eventAcceptsRun(request.resource.data)
         && employeeKey == request.resource.data.employeeKey
         && validLeaderboardEntry(request.resource.data)
         && improvesLeaderboard(request.resource.data, resource.data);

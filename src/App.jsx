@@ -1028,6 +1028,13 @@ function Result({ player, hero, score, answers, cards, duration, saveState, onLe
 
   const tResult = uiCopy?.result || {};
   const tLeaderboard = uiCopy?.leaderboard || {};
+  const heroLabel = player.locale === 'en'
+    ? 'Hero'
+    : (player.locale === 'th'
+    ? 'ฮีโร่'
+    : (player.locale === 'id'
+    ? 'Hero'
+    : '角色'));
 
   const resultTitle = passed 
     ? (tResult.perfect && correctCount === 10 ? tResult.perfect.replace('{nickname}', player.nickname) : (tResult.pass ? tResult.pass.replace('{nickname}', player.nickname) : `${player.nickname} 挑戰成功`))
@@ -1051,7 +1058,7 @@ function Result({ player, hero, score, answers, cards, duration, saveState, onLe
       />
       {passed && <div className="victory-sparkles" aria-hidden="true" />}
       <div className="result-grid">
-        <span>{tLeaderboard.hero || '角色'}</span><strong>{hero.name}</strong>
+        <span>{heroLabel}</span><strong>{hero.name}</strong>
         <span>{tLeaderboard.score || '分數'}</span><strong>{score}</strong>
         <span>{player.locale === 'en' ? 'Correct' : (player.locale === 'th' ? 'ตอบถูก' : (player.locale === 'id' ? 'Benar' : '答對'))}</span><strong>{correctCount} / 10</strong>
         <span>{tLeaderboard.time || '通關時間'}</span><strong>{duration}</strong>
