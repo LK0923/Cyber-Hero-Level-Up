@@ -1,8 +1,29 @@
 {
   "name": "cyber-hero-level-up",
-  "private": true,
   "version": "0.1.0",
+  "description": "Open-source cybersecurity awareness RPG quiz game for teams, classrooms, and training events.",
+  "license": "MIT",
+  "author": "LK0923",
   "type": "module",
+  "homepage": "https://cyber-hero-level-up.web.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LK0923/Cyber-Hero-Level-Up.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LK0923/Cyber-Hero-Level-Up/issues"
+  },
+  "keywords": [
+    "cybersecurity",
+    "security-awareness",
+    "education",
+    "training",
+    "game",
+    "react",
+    "phaser",
+    "firebase",
+    "pwa"
+  ],
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
