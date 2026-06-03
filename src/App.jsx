@@ -67,7 +67,7 @@ const initialPlayer = {
   employeeId: '',
   name: '',
   nickname: '',
-  locale: 'zh-Hant',
+  locale: 'zh-TW',
   consentAccepted: false,
 };
 

@@ -25,12 +25,12 @@ function createLocalStorageMock() {
   };
 }
 
-function makePlayer(employeeId, nickname) {
+function makePlayer(employeeId, nickname, locale = 'zh-TW') {
   return {
     employeeId,
     name: `Tester ${employeeId}`,
     nickname,
-    locale: 'zh-TW',
+    locale,
     consentAcceptedAt: '2026-06-02T08:00:00.000Z',
   };
 }
@@ -61,12 +61,12 @@ function makeAnswers(correctCount, total = 10) {
   }));
 }
 
-async function saveRun({ employeeId, nickname, heroId, correctCount, durationSeconds, startedAtOffsetSeconds = 0 }) {
+async function saveRun({ employeeId, nickname, heroId, correctCount, durationSeconds, startedAtOffsetSeconds = 0, locale = 'zh-TW' }) {
   const startedAt = Date.UTC(2026, 5, 2, 8, 0, startedAtOffsetSeconds);
   const completedAt = startedAt + durationSeconds * 1000;
 
   return saveCompletedRun({
-    player: makePlayer(employeeId, nickname),
+    player: makePlayer(employeeId, nickname, locale),
     difficulty: 'normal',
     hero: makeHero(heroId),
     answers: makeAnswers(correctCount),
@@ -151,6 +151,22 @@ test('leaderboard snapshot reports local source and diagnostics in offline mode'
   assert.equal(diagnostics.localRunsCount, 1);
   assert.equal(diagnostics.localLeaderboardCount, 1);
   assert.equal(diagnostics.pendingCount, 0);
+});
+
+test('saveCompletedRun normalizes legacy zh-Hant locale to zh-TW', async () => {
+  await saveRun({
+    employeeId: '0004',
+    nickname: 'D locale',
+    heroId: 'male',
+    correctCount: 10,
+    durationSeconds: 45,
+    locale: 'zh-Hant',
+  });
+
+  const runs = JSON.parse(window.localStorage.getItem(LOCAL_RUNS_KEY));
+
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0].language, 'zh-TW');
 });
 
 test('PWA install name is 我持續升級', async () => {

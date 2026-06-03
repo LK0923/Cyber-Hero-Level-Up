@@ -263,6 +263,25 @@ iPhone PWA 更新注意事項：
 - 若 Safari 還看到舊名稱，先關閉已加入主畫面的 PWA，回 Safari 重新載入正式網址，再重新加入。
 - Service Worker 可能保留上一版資源；若畫面沒有更新，先在 Safari 開正式網址重新整理一次，再重開 PWA。
 
+## 2026-06-03 成績寫入 rules 拒絕修正
+
+已完成：
+
+- 診斷 iPhone 滿分通關後仍進待補記的原因：玩家語系預設值為 `zh-Hant`，但 Firestore rules 當時只允許 `zh-TW`、`en`、`th`、`id`，因此 `playerRuns.language` 不合規被 rules 拒絕。
+- 活動狀態已確認仍開放：正式 `appConfig/eventStatus` 為 `isOpen=true`、`mode=open`，活動結束時間為 `2026-06-07T23:59:59Z`。
+- 前端初始語系改為 `zh-TW`。
+- `saveCompletedRun()` 寫入前會把舊值 `zh-Hant` 正規化成 `zh-TW`。
+- `syncPendingRuns()` 補登既有 localStorage 待補記資料時，也會把舊待補記 payload 的 `language: zh-Hant` 轉為 `zh-TW` 再送出。
+- Firestore rules 暫時放行 `zh-Hant`，降低舊 PWA 快取版本尚未更新時的寫入風險。
+
+驗證：
+
+- `npm test`：通過，4 個測試。
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firebase Hosting / Firestore rules 已部署至正式專案 `cyber-hero-level-up`。
+- `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`，線上首頁已更新至新版 bundle。
+
 ## 2026-05-30 Firebase 存檔、首頁音效與動畫載入檢查
 
 已完成：

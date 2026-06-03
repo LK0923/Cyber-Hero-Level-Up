@@ -596,3 +596,30 @@ Phase 2 建議順序：
 - iPhone 主畫面上的 PWA 是安裝時快取的 Web App；部署後若名稱沒有變，先刪除舊主畫面圖示，再從 Safari 重新加入。
 - 若 Safari 仍讀到舊資源，先用 Safari 開啟 `https://cyber-hero-level-up.web.app` 並重新整理，再重新加入主畫面。
 - 重裝後首次開啟請確認首頁、勇者榜、管理員頁診斷欄都有出現新版內容。
+
+---
+
+## 20. 2026-06-03 成績寫入 rules 拒絕修正
+
+狀態：**已完成並部署至正式 Firebase**
+
+### 20.1 診斷結論
+
+- iPhone 滿分通關後仍顯示待補記，不是管理員帳號問題；管理頁可登入且資料來源為 `firebase`。
+- 正式活動狀態仍開放，`endAt` 為 `2026-06-07T23:59:59Z`。
+- 真正原因是程式送出的 `playerRuns.language` 可能為 `zh-Hant`，但 Firestore rules 原本只允許 `zh-TW`、`en`、`th`、`id`，導致匿名成績寫入被 rules 拒絕。
+
+### 20.2 修正
+
+- 前端預設語系改為 `zh-TW`。
+- `saveCompletedRun()` 新成績寫入前會把 `zh-Hant` 正規化為 `zh-TW`。
+- `syncPendingRuns()` 補登既有待補記資料時，也會修正舊 payload 的 `language`。
+- Firestore rules 暫時允許 `zh-Hant`，避免舊 PWA 快取版本仍送出舊語系值時失敗。
+
+### 20.3 驗證結果
+
+- `npm test`：通過，4 個測試。
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firebase Hosting / Firestore rules 已用 `--project cyber-hero-level-up` 部署成功。
+- `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`，線上首頁已更新至新版 bundle。

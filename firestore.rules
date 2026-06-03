@@ -27,7 +27,7 @@ service cloud.firestore {
     }
 
     function isLocale(locale) {
-      return locale in ["zh-TW", "en", "th", "id"];
+      return locale in ["zh-TW", "zh-Hant", "en", "th", "id"];
     }
 
     function isCharacterType(characterType) {

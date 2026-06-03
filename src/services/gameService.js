@@ -77,6 +77,11 @@ function readLocalLeaderboardEntries() {
   return Object.values(readLocalJson(LOCAL_LEADERBOARD_KEY, {}));
 }
 
+function normalizeLocale(locale) {
+  if (locale === 'zh-Hant') return 'zh-TW';
+  return locale || 'zh-TW';
+}
+
 function classifyRemoteSaveError(error) {
   const code = String(error?.code || '').toLowerCase();
   const message = String(error?.message || '');
@@ -123,6 +128,7 @@ function restorePendingRun(pendingRun) {
     ...pendingRun,
     runPayload: {
       ...pendingRun.runPayload,
+      language: normalizeLocale(pendingRun.runPayload.language),
       consentAcceptedAt: new Date(pendingRun.runPayload.consentAcceptedAt),
       startedAt: new Date(pendingRun.runPayload.startedAt),
       completedAt: new Date(pendingRun.runPayload.completedAt),
@@ -398,7 +404,7 @@ export async function saveCompletedRun({ player, difficulty = 'normal', hero, an
     employeeKey,
     realName: player.name.trim(),
     nickname: player.nickname.trim(),
-    language: player.locale || 'zh-TW',
+    language: normalizeLocale(player.locale),
     difficulty,
     characterType: hero.id,
     consentAccepted: true,
