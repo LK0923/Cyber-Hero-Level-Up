@@ -6,7 +6,8 @@ import {
   eventAllowsPlay,
   getAdminRuns,
   getEventStatus,
-  getTopLeaderboard,
+  getLeaderboardSnapshot,
+  getLocalSyncDiagnostics,
   runsToCsv,
   leaderboardToCsv,
   saveCompletedRun,
@@ -150,8 +151,9 @@ function App() {
   const [lastBattleResult, setLastBattleResult] = useState(null);
   const [eventStatus, setEventStatus] = useState(null);
   const [eventLoading, setEventLoading] = useState(true);
-  const [, setServiceNotice] = useState('');
+  const [serviceNotice, setServiceNotice] = useState('');
   const [leaderboardEntries, setLeaderboardEntries] = useState([]);
+  const [leaderboardSource, setLeaderboardSource] = useState('');
   const [saveState, setSaveState] = useState({ status: 'idle', message: '' });
   const [finishedAt, setFinishedAt] = useState(null);
   const savedRunKeyRef = useRef(null);
@@ -203,9 +205,19 @@ function App() {
 
   const refreshLeaderboard = useCallback(async () => {
     try {
-      await syncPendingRuns();
-      const entries = await getTopLeaderboard(10);
-      setLeaderboardEntries(entries);
+      const syncResult = await syncPendingRuns();
+      const snapshot = await getLeaderboardSnapshot(10);
+      setLeaderboardEntries(snapshot.entries);
+      setLeaderboardSource(snapshot.source);
+      if (snapshot.isFallback) {
+        setServiceNotice(`Firebase 排行榜讀取失敗，暫用本機資料：${snapshot.error}`);
+        return;
+      }
+      if (syncResult.synced > 0 || syncResult.remaining > 0) {
+        setServiceNotice(`補記同步：成功 ${syncResult.synced} 筆，待補 ${syncResult.remaining} 筆`);
+        return;
+      }
+      setServiceNotice('');
     } catch (error) {
       setServiceNotice(`排行榜讀取失敗，暫用本機資料：${error.message}`);
     }
@@ -267,12 +279,12 @@ function App() {
         const isPending = result.source === 'pending-sync';
         const msg = isPending
           ? (player.locale === 'en'
-            ? 'Score saved. Syncing soon.'
+            ? `Score saved locally. Auto-sync pending: ${result.reasonLabel || 'remote write unavailable'}.`
             : (player.locale === 'th'
-            ? 'บันทึกคะแนนแล้ว กำลังรอซิงก์'
+            ? `บันทึกในเครื่องแล้ว รอซิงก์: ${result.reasonLabel || 'Firebase เขียนไม่ได้ชั่วคราว'}`
             : (player.locale === 'id'
-            ? 'Skor tersimpan. Menunggu sinkronisasi.'
-            : '成績已暫存，將自動補記。')))
+            ? `Skor tersimpan lokal. Menunggu sinkronisasi: ${result.reasonLabel || 'Firebase belum dapat ditulis'}.`
+            : `成績已暫存，將自動補記。原因：${result.reasonLabel || 'Firebase 暫時無法寫入'}`)))
           : (player.locale === 'en'
             ? 'Score saved.'
             : (player.locale === 'th'
@@ -474,6 +486,8 @@ function App() {
         {view === views.LEADERBOARD && (
           <Leaderboard
             entries={leaderboard}
+            source={leaderboardSource}
+            serviceNotice={serviceNotice}
             canPlay={canPlayEvent}
             onReplay={startGame}
             onBack={() => {
@@ -1080,7 +1094,7 @@ function Result({ player, hero, score, answers, cards, duration, saveState, onLe
   );
 }
 
-function Leaderboard({ entries, canPlay, onReplay, onBack, player, uiCopy }) {
+function Leaderboard({ entries, source, serviceNotice, canPlay, onReplay, onBack, player, uiCopy }) {
   const tLeaderboard = uiCopy?.leaderboard || {};
   const tResult = uiCopy?.result || {};
   const backLabel = tLeaderboard.backButton || (player.locale === 'en'
@@ -1097,6 +1111,13 @@ function Leaderboard({ entries, canPlay, onReplay, onBack, player, uiCopy }) {
         <span>Top 10</span>
         <h2>{tLeaderboard.title || '企業勇者排行榜'}</h2>
       </div>
+      {(source === 'local-fallback' || serviceNotice) && (
+        <p className="tiny-copy">
+          {source === 'local-fallback'
+            ? '目前顯示本機暫存榜，Firebase 正式榜讀取恢復後會自動更新。'
+            : serviceNotice}
+        </p>
+      )}
       <div className="leaderboard-list">
         {entries.map((entry) => {
           const isFemale = entry.hero === '女勇者' || entry.hero === '資安結界魔法師' || entry.hero === 'Cybersecurity Barrier Mage' || entry.hero === 'จอมเวทบาเรียไซเบอร์' || entry.hero === 'Penyihir Pelindung Siber' || entry.hero === 'Cyber Mage' || entry.characterType === 'female';
@@ -1137,6 +1158,16 @@ function AdminPanel({ onBack }) {
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [runs, setRuns] = useState([]);
+  const [diagnostics, setDiagnostics] = useState({
+    leaderboardSource: '',
+    leaderboardCount: 0,
+    localRunsCount: 0,
+    localLeaderboardCount: 0,
+    pendingCount: 0,
+    latestPendingReason: '',
+    latestPendingError: '',
+    latestPendingAttempts: 0,
+  });
   const [status, setStatus] = useState('尚未讀取');
 
   const isEmulator = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
@@ -1160,7 +1191,27 @@ function AdminPanel({ onBack }) {
     setStatus('讀取中...');
     try {
       const loadedRuns = await getAdminRuns();
+      const localDiagnostics = getLocalSyncDiagnostics();
+      let leaderboardSnapshot = {
+        entries: [],
+        source: firebaseEnabled ? 'firebase-unreadable' : 'local',
+      };
+      try {
+        leaderboardSnapshot = await getLeaderboardSnapshot(500, { allowLocalFallback: false });
+      } catch (leaderboardError) {
+        leaderboardSnapshot = {
+          entries: [],
+          source: 'firebase-error',
+          error: leaderboardError.message,
+        };
+      }
       setRuns(loadedRuns);
+      setDiagnostics({
+        ...localDiagnostics,
+        leaderboardSource: leaderboardSnapshot.source,
+        leaderboardCount: leaderboardSnapshot.entries.length,
+        leaderboardError: leaderboardSnapshot.error || '',
+      });
       setStatus(`已讀取 ${loadedRuns.length} 筆紀錄`);
     } catch (error) {
       setStatus(`讀取失敗：${error.message}`);
@@ -1223,7 +1274,8 @@ function AdminPanel({ onBack }) {
   async function downloadLeaderboardCsv() {
     setStatus('正在產生排行榜 CSV...');
     try {
-      const entries = await getTopLeaderboard(500);
+      const snapshot = await getLeaderboardSnapshot(500);
+      const entries = snapshot.entries;
       if (entries.length === 0) {
         setStatus('排行榜無資料');
         return;
@@ -1236,7 +1288,7 @@ function AdminPanel({ onBack }) {
       anchor.download = `cyber-hero-leaderboard-${new Date().toISOString().slice(0, 10)}.csv`;
       anchor.click();
       URL.revokeObjectURL(url);
-      setStatus('排行榜 CSV 匯出成功');
+      setStatus(snapshot.isFallback ? '排行榜 CSV 匯出成功（本機暫存榜）' : '排行榜 CSV 匯出成功');
     } catch (error) {
       setStatus(`匯出失敗：${error.message}`);
     }
@@ -1360,7 +1412,21 @@ function AdminPanel({ onBack }) {
         <div><span>遊玩次數</span><strong>{runs.length}</strong></div>
         <div><span>參與人數</span><strong>{totalPlayers}</strong></div>
         <div><span>平均分數</span><strong>{averageScore}</strong></div>
+        <div><span>排行榜筆數</span><strong>{diagnostics.leaderboardCount}</strong></div>
+        <div><span>待補記</span><strong>{diagnostics.pendingCount}</strong></div>
+        <div><span>資料來源</span><strong>{diagnostics.leaderboardSource || '未讀取'}</strong></div>
       </div>
+      {(diagnostics.pendingCount > 0 || diagnostics.leaderboardError || (diagnostics.leaderboardCount > 0 && runs.length === 0)) && (
+        <p className="tiny-copy">
+          {diagnostics.leaderboardCount > 0 && runs.length === 0
+            ? '注意：排行榜有資料但後台遊玩紀錄為 0，請確認是否正在看本機暫存榜、不同 Firebase 專案，或歷史資料只搬了 leaderboard。'
+            : ''}
+          {diagnostics.pendingCount > 0
+            ? ` 待補記 ${diagnostics.pendingCount} 筆；最近原因：${diagnostics.latestPendingReason || 'Firebase 暫時無法寫入'}；嘗試 ${diagnostics.latestPendingAttempts} 次。`
+            : ''}
+          {diagnostics.leaderboardError ? ` 排行榜診斷錯誤：${diagnostics.leaderboardError}` : ''}
+        </p>
+      )}
       <p className="tiny-copy">{status}</p>
       <div className="button-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
         <button className="primary-button" type="button" onClick={downloadCsv} disabled={runs.length === 0}>

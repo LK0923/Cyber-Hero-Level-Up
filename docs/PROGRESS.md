@@ -567,3 +567,32 @@ Phase 2 建議順序：
 - `npm run lint`：通過。
 - `npm run build`：通過。
 - Firebase Hosting 部署成功，`https://cyber-hero-level-up.web.app` 維持可用。
+
+---
+
+## 19. 2026-06-03 後台紀錄與 PWA 名稱驗收
+
+狀態：**已完成並部署至正式 Firebase**
+
+### 19.1 完成內容
+
+- 排行榜讀取改用 `getLeaderboardSnapshot()`，可回傳資料來源，避免 Firebase 讀取失敗時本機暫存榜被誤認為正式榜。
+- 管理員頁新增診斷欄位：排行榜筆數、待補記筆數、資料來源。
+- 管理員頁會提示「排行榜有資料但遊玩紀錄為 0」的常見原因：本機暫存 fallback、不同 Firebase 專案、或舊資料只存在 `leaderboard`。
+- 待補記佇列新增原因分類與中文說明，結果頁會顯示為何無法即時寫入。
+- 補測 PWA 安裝名稱，確認 manifest、iOS title meta 與 HTML title 都是「我持續升級」。
+
+### 19.2 驗證結果
+
+- `npm test`：通過，3 個測試。
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firebase Hosting / Firestore rules / Firestore indexes 已用 `--project cyber-hero-level-up` 部署成功。
+- `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+- 線上 `manifest.webmanifest` 與 HTML meta/title 均確認為「我持續升級」。
+
+### 19.3 iPhone PWA 測試注意事項
+
+- iPhone 主畫面上的 PWA 是安裝時快取的 Web App；部署後若名稱沒有變，先刪除舊主畫面圖示，再從 Safari 重新加入。
+- 若 Safari 仍讀到舊資源，先用 Safari 開啟 `https://cyber-hero-level-up.web.app` 並重新整理，再重新加入主畫面。
+- 重裝後首次開啟請確認首頁、勇者榜、管理員頁診斷欄都有出現新版內容。

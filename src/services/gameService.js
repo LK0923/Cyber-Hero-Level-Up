@@ -7,6 +7,11 @@ const LOCAL_RUNS_KEY = 'cyberHero.playerRuns.v1';
 const LOCAL_LEADERBOARD_KEY = 'cyberHero.leaderboard.v1';
 const LOCAL_EVENT_KEY = 'cyberHero.eventStatus.v1';
 const PENDING_RUNS_KEY = 'cyberHero.pendingRuns.v1';
+const LEADERBOARD_SOURCE = {
+  FIREBASE: 'firebase',
+  LOCAL: 'local',
+  LOCAL_FALLBACK: 'local-fallback',
+};
 
 const defaultEventStatus = {
   isOpen: true,
@@ -72,6 +77,37 @@ function readLocalLeaderboardEntries() {
   return Object.values(readLocalJson(LOCAL_LEADERBOARD_KEY, {}));
 }
 
+function classifyRemoteSaveError(error) {
+  const code = String(error?.code || '').toLowerCase();
+  const message = String(error?.message || '');
+  const lowerMessage = message.toLowerCase();
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return 'offline';
+  }
+  if (code.includes('permission-denied') || lowerMessage.includes('permission')) {
+    return 'permission-denied';
+  }
+  if (code.includes('unavailable') || lowerMessage.includes('network') || lowerMessage.includes('offline')) {
+    return 'network-unavailable';
+  }
+  if (code.includes('failed-precondition') || lowerMessage.includes('index')) {
+    return 'firestore-precondition';
+  }
+  return 'remote-write-failed';
+}
+
+function describeSaveFailureReason(reason) {
+  const labels = {
+    offline: '裝置目前離線',
+    'permission-denied': 'Firestore 規則或活動時間限制拒絕寫入',
+    'network-unavailable': 'Firebase 連線暫時不可用',
+    'firestore-precondition': 'Firestore 查詢索引或前置條件尚未完成',
+    'remote-write-failed': 'Firebase 遠端寫入失敗',
+  };
+  return labels[reason] || labels['remote-write-failed'];
+}
+
 function serializePendingRun(pendingRun) {
   return {
     ...pendingRun,
@@ -98,11 +134,20 @@ function restorePendingRun(pendingRun) {
   };
 }
 
-function enqueuePendingRun(runId, runPayload, leaderboardEntry) {
+function enqueuePendingRun(runId, runPayload, leaderboardEntry, error) {
+  const reason = classifyRemoteSaveError(error);
   const pendingRuns = readLocalJson(PENDING_RUNS_KEY, []);
   const nextRuns = pendingRuns.filter((pendingRun) => pendingRun.runId !== runId);
-  nextRuns.push(serializePendingRun({ runId, runPayload, leaderboardEntry }));
+  nextRuns.push(serializePendingRun({
+    runId,
+    runPayload,
+    leaderboardEntry,
+    reason,
+    reasonLabel: describeSaveFailureReason(reason),
+    lastError: error?.message || '',
+  }));
   writeLocalJson(PENDING_RUNS_KEY, nextRuns);
+  return reason;
 }
 
 async function writeCompletedRunToFirebase(runId, runPayload, leaderboardEntry) {
@@ -254,10 +299,30 @@ export function eventAllowsPlay(status) {
   return true;
 }
 
-export async function getTopLeaderboard(limit = 10) {
+function mapFirebaseLeaderboardDoc(entry) {
+  const data = entry.data();
+  const completedAt = data.completedAt?.toDate?.()?.toISOString?.() || data.completedAt;
+  return {
+    employeeKey: data.employeeKey,
+    nickname: data.nickname,
+    difficulty: data.difficulty || 'normal',
+    score: data.score,
+    durationSeconds: data.durationSeconds,
+    duration: formatDurationSeconds(data.durationSeconds),
+    hero: data.characterType === 'female' ? '女勇者' : '男勇者',
+    characterType: data.characterType,
+    completedAt,
+  };
+}
+
+export async function getLeaderboardSnapshot(limit = 10, { allowLocalFallback = true } = {}) {
   if (!firebaseEnabled) {
     const entries = readLocalLeaderboardEntries();
-    return rankEntries(entries, limit);
+    return {
+      entries: rankEntries(entries, limit),
+      source: LEADERBOARD_SOURCE.LOCAL,
+      isFallback: false,
+    };
   }
 
   try {
@@ -277,29 +342,29 @@ export async function getTopLeaderboard(limit = 10) {
       limitQuery(limit),
     );
     const snapshot = await getDocs(leaderboardQuery);
+    const firebaseEntries = snapshot.docs.map(mapFirebaseLeaderboardDoc);
 
-    const firebaseEntries = snapshot.docs.map((entry) => {
-      const data = entry.data();
-      const completedAt = data.completedAt?.toDate?.()?.toISOString?.() || data.completedAt;
-      return {
-        employeeKey: data.employeeKey,
-        nickname: data.nickname,
-        difficulty: data.difficulty || 'normal',
-        score: data.score,
-        durationSeconds: data.durationSeconds,
-        duration: formatDurationSeconds(data.durationSeconds),
-        hero: data.characterType === 'female' ? '女勇者' : '男勇者',
-        characterType: data.characterType,
-        completedAt,
-      };
-    });
-
-    return rankEntries(firebaseEntries, limit);
+    return {
+      entries: rankEntries(firebaseEntries, limit),
+      source: LEADERBOARD_SOURCE.FIREBASE,
+      isFallback: false,
+    };
   } catch (error) {
+    if (!allowLocalFallback) throw error;
     console.warn('Firebase leaderboard fetch failed, falling back to local storage:', error);
     const entries = readLocalLeaderboardEntries();
-    return rankEntries(entries, limit);
+    return {
+      entries: rankEntries(entries, limit),
+      source: LEADERBOARD_SOURCE.LOCAL_FALLBACK,
+      isFallback: true,
+      error: error.message,
+    };
   }
+}
+
+export async function getTopLeaderboard(limit = 10) {
+  const snapshot = await getLeaderboardSnapshot(limit);
+  return snapshot.entries;
 }
 
 export async function saveCompletedRun({ player, difficulty = 'normal', hero, answers, cards, startedAt, completedAt, levels }) {
@@ -383,8 +448,14 @@ export async function saveCompletedRun({ player, difficulty = 'normal', hero, an
     return { runId, source: 'firebase' };
   } catch (err) {
     console.error('Remote score save failed, queued for retry:', err);
-    enqueuePendingRun(runId, runPayload, leaderboardEntry);
-    return { runId, source: 'pending-sync', error: err.message };
+    const reason = enqueuePendingRun(runId, runPayload, leaderboardEntry, err);
+    return {
+      runId,
+      source: 'pending-sync',
+      reason,
+      reasonLabel: describeSaveFailureReason(reason),
+      error: err.message,
+    };
   }
 }
 
@@ -438,6 +509,22 @@ export async function getAdminRuns() {
   );
   const snapshot = await getDocs(runsQuery);
   return snapshot.docs.map((entry) => serializeLocalDates({ runId: entry.id, ...entry.data() }));
+}
+
+export function getLocalSyncDiagnostics() {
+  const runs = readLocalJson(LOCAL_RUNS_KEY, []);
+  const leaderboard = readLocalJson(LOCAL_LEADERBOARD_KEY, {});
+  const pendingRuns = readLocalJson(PENDING_RUNS_KEY, []);
+  const latestPending = pendingRuns.at(-1);
+
+  return {
+    localRunsCount: runs.length,
+    localLeaderboardCount: Object.keys(leaderboard).length,
+    pendingCount: pendingRuns.length,
+    latestPendingReason: latestPending?.reasonLabel || '',
+    latestPendingError: latestPending?.lastError || latestPending?.lastErrorMessage || '',
+    latestPendingAttempts: latestPending?.attempts || 0,
+  };
 }
 
 export async function seedLocalEventStatus(status) {

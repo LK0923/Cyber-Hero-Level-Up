@@ -238,6 +238,31 @@
 - `npm run build`：通過。
 - Firebase Hosting 部署成功，`https://cyber-hero-level-up.web.app` 維持可用。
 
+## 2026-06-03 後台紀錄、暫存原因與 PWA 名稱驗收
+
+已完成：
+
+- `getLeaderboardSnapshot()` 新增排行榜資料來源標記，可分辨 `firebase`、`local`、`local-fallback`。
+- 結算頁待補記提示會顯示原因，例如裝置離線、Firebase 連線不可用、Firestore rules / 活動時間限制拒絕寫入。
+- 管理員頁新增診斷資訊：排行榜筆數、待補記筆數、排行榜資料來源；若排行榜有資料但 `playerRuns` 為 0，會提示可能是本機暫存榜、不同 Firebase 專案或歷史資料只搬了 `leaderboard`。
+- 保留同工號最高分邏輯：排行榜仍以 `employeeKey` 區隔工號，每個工號只保留最佳成績；同設備不同工號會分成不同榜單紀錄。
+- PWA 名稱驗收納入測試：`manifest.webmanifest`、`application-name`、`apple-mobile-web-app-title`、`title` 均為「我持續升級」。
+
+驗證：
+
+- `npm test`：通過，3 個測試。
+- `npm run lint`：通過。
+- `npm run build`：通過。
+- Firebase Hosting / Firestore rules / Firestore indexes 已部署至正式專案 `cyber-hero-level-up`。
+- `curl -I https://cyber-hero-level-up.web.app` 回 `HTTP/2 200`。
+- 線上 `manifest.webmanifest` 與 HTML meta/title 均確認為「我持續升級」。
+
+iPhone PWA 更新注意事項：
+
+- iOS 加入主畫面後，名稱與圖示可能沿用舊的 Web App 快取；部署後建議先刪除舊主畫面圖示，再用 Safari 重新加入主畫面。
+- 若 Safari 還看到舊名稱，先關閉已加入主畫面的 PWA，回 Safari 重新載入正式網址，再重新加入。
+- Service Worker 可能保留上一版資源；若畫面沒有更新，先在 Safari 開正式網址重新整理一次，再重開 PWA。
+
 ## 2026-05-30 Firebase 存檔、首頁音效與動畫載入檢查
 
 已完成：

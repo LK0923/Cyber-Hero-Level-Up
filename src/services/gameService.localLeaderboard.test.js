@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { beforeEach, test } from 'node:test';
 
-import { getTopLeaderboard, saveCompletedRun } from './gameService.js';
+import { getLeaderboardSnapshot, getLocalSyncDiagnostics, getTopLeaderboard, saveCompletedRun } from './gameService.js';
 
 const LOCAL_RUNS_KEY = 'cyberHero.playerRuns.v1';
 const LOCAL_LEADERBOARD_KEY = 'cyberHero.leaderboard.v1';
@@ -130,4 +131,34 @@ test('local leaderboard keeps each employee best score and matching hero', async
   assert.equal(employeeTwoBest.score, 90);
   assert.equal(employeeTwoBest.durationSeconds, 140);
   assert.equal(employeeTwoBest.characterType, 'female');
+});
+
+test('leaderboard snapshot reports local source and diagnostics in offline mode', async () => {
+  await saveRun({
+    employeeId: '0003',
+    nickname: 'C local',
+    heroId: 'male',
+    correctCount: 6,
+    durationSeconds: 180,
+  });
+
+  const snapshot = await getLeaderboardSnapshot(10);
+  const diagnostics = getLocalSyncDiagnostics();
+
+  assert.equal(snapshot.source, 'local');
+  assert.equal(snapshot.isFallback, false);
+  assert.equal(snapshot.entries.length, 1);
+  assert.equal(diagnostics.localRunsCount, 1);
+  assert.equal(diagnostics.localLeaderboardCount, 1);
+  assert.equal(diagnostics.pendingCount, 0);
+});
+
+test('PWA install name is 我持續升級', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../../public/manifest.webmanifest', import.meta.url), 'utf8'));
+  const indexHtml = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+
+  assert.equal(manifest.name, '我持續升級');
+  assert.match(indexHtml, /<meta name="application-name" content="我持續升級" \/>/);
+  assert.match(indexHtml, /<meta name="apple-mobile-web-app-title" content="我持續升級" \/>/);
+  assert.match(indexHtml, /<title>我持續升級<\/title>/);
 });
