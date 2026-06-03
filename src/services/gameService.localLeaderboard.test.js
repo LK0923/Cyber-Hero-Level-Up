@@ -158,6 +158,7 @@ test('PWA install name is 我持續升級', async () => {
   const indexHtml = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
 
   assert.equal(manifest.name, '我持續升級');
+  assert.equal(manifest.short_name, '我持續升級');
   assert.match(indexHtml, /<meta name="application-name" content="我持續升級" \/>/);
   assert.match(indexHtml, /<meta name="apple-mobile-web-app-title" content="我持續升級" \/>/);
   assert.match(indexHtml, /<title>我持續升級<\/title>/);
