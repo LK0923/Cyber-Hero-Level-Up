@@ -179,3 +179,14 @@ test('PWA install name is 我持續升級', async () => {
   assert.match(indexHtml, /<meta name="apple-mobile-web-app-title" content="我持續升級" \/>/);
   assert.match(indexHtml, /<title>我持續升級<\/title>/);
 });
+
+test('saved damage matches worn gear independently of the pass threshold', async () => {
+  const expected = [0,1,1,2,2,3,3,4,4,4,4];
+  for (let wrong=0; wrong<=10; wrong++) {
+    await saveRun({employeeId:'0001',nickname:'Gear test',heroId:'female',correctCount:10-wrong,durationSeconds:32});
+    const runs = JSON.parse(window.localStorage.getItem(LOCAL_RUNS_KEY));
+    const row = runs.find(r => r.wrongCount === wrong);
+    assert.equal(row.damageLevel,expected[wrong]);
+    assert.equal(row.score,100-10*wrong);
+  }
+});

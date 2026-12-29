@@ -1,5 +1,9 @@
 # Frontend 遊戲開發紀錄
 
+## 2026.12.30-forge
+
+[十關試玩版](RELEASE-2026-12-30.md)以 `App.jsx` 為公開入口，`EventApp.jsx` 只在活動模式使用。`useQuest` 共用答題、連勝、補練及資源預載。`equipment.js` 將等級和破損分開計算。戰鬥、裝備面板和結算使用相同姿勢映射。每關以 Phaser Canvas 2D 與 HTMLImageElement 載入圖集，降低長時間遊玩時的 WebGL 資源占用。歷史紀錄所述的舊角色與破損圖已由新圖集取代。
+
 更新日期：2026-05-23
 負責角色：AG / Frontend 遊戲
 

@@ -12,8 +12,36 @@ function readPreference(key, fallback) {
   }
 }
 
+// A short rising sweep and inharmonic metal resonances. The hammer lands
+// 310 ms after the charge begins, on the frame showing the new armor.
+function playForge(context, output, rank) {
+  const now = context.currentTime;
+  function strike(start, end, offset, duration, peak, attack = .008) {
+    const oscillator = context.createOscillator();
+    const envelope = context.createGain();
+    const at = now + offset;
+    oscillator.frequency.setValueAtTime(start, at);
+    oscillator.frequency.exponentialRampToValueAtTime(end, at+duration);
+    envelope.gain.setValueAtTime(.0001, at);
+    envelope.gain.exponentialRampToValueAtTime(peak, at+attack);
+    envelope.gain.exponentialRampToValueAtTime(.0001, at+duration);
+    oscillator.connect(envelope);
+    envelope.connect(output);
+    oscillator.start(at);
+    oscillator.stop(at+duration+.01);
+  }
+  strike(165, 1220, 0, .34, .07, .24);
+  strike(230, 58, .31, .26, .13);
+  const metal = 440 + rank*85;
+  for (const [ratio, volume, decay] of [[1,.075,1.1],[2.61,.041,.79],[4.13,.023,.45]]) {
+    strike(metal*ratio*1.025, metal*ratio, .31, decay, volume);
+  }
+  strike(1960, 2480, .5, .62, .021);
+}
+
 export function useGameAudio(damageStage = 0) {
   const [audioEnabled, setAudioEnabled] = useState(() => readPreference(AUDIO_KEY, true));
+  const [sfxEnabled, setSfxEnabled] = useState(() => readPreference('cyberHero.sfx.v1', true));
   const [musicEnabled, setMusicEnabled] = useState(() => readPreference(MUSIC_KEY, true));
   const contextRef = useRef(null);
   const graphRef = useRef(null);
@@ -31,7 +59,7 @@ export function useGameAudio(damageStage = 0) {
       if (!AudioContextClass) return null;
       contextRef.current = new AudioContextClass();
     }
-    if (contextRef.current.state === 'suspended') {
+    if (!document.hidden && ['interrupted','suspended'].includes(contextRef.current.state)) {
       contextRef.current.resume().catch(() => {
         // Safe catch for suspended context resume rejections before user interaction
       });
@@ -75,9 +103,15 @@ export function useGameAudio(damageStage = 0) {
         }
       }
     };
+    const visibility = () => {
+      if (document.hidden) contextRef.current?.suspend().catch(() => {});
+      else unlock();
+    };
+    document.addEventListener('visibilitychange', visibility);
     window.addEventListener('click', unlock);
     window.addEventListener('touchstart', unlock);
     return () => {
+      document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('click', unlock);
       window.removeEventListener('touchstart', unlock);
     };
@@ -101,11 +135,26 @@ export function useGameAudio(damageStage = 0) {
   }, []);
 
   const playSfx = useCallback((type, combo = 1) => {
+    if (!sfxEnabled) return;
     const context = getContext();
     if (!context) return;
     const { sfxGain } = getAudioGraph(context);
 
-    const now = context.currentTime;
+    if (type === 'forge') return playForge(context, sfxGain, combo);
+
+    const accents = {
+      disconnect:[820,540], cut:[180,1350], scan:[640,1640], update:[450,920],
+      revoke:[1080,360], cloud:[720,1080], purify:[520,1560],
+    };
+    const accent = accents[type];
+    const impact = accent || ['shield','crystal','crack','lock','seal','alarm','ghost'].includes(type);
+    const now = context.currentTime + (impact ? 0.17 : 0);
+    if (impact) {
+      const volume = graphRef.current.musicGain.gain;
+      volume.cancelScheduledValues(context.currentTime);
+      volume.setTargetAtTime(0.23, context.currentTime, 0.04);
+      volume.setTargetAtTime(0.72, now + 0.42, 0.22);
+    }
     const gain = context.createGain();
     const oscillator = context.createOscillator();
     const secondary = context.createOscillator();
@@ -114,6 +163,13 @@ export function useGameAudio(damageStage = 0) {
     const delayGain = context.createGain();
 
     const presets = {
+      lock: { freq: 314, second: 1800, duration: 0.19, volume: 0.082, type: 'square', filter: 2300 },
+      seal: { freq: 810, second: 1215, duration: 0.5, volume: 0.078, type: 'sine', filter: 3300 },
+      alarm: { freq: 415, second: 424, duration: 0.35, volume: 0.065, type: 'triangle', filter: 1550 },
+      ghost: { freq: 570, second: 288, duration: 0.56, volume: 0.07, type: 'sine', filter: 1800 },
+      shield: { freq: 436, second: 1225, duration: 0.38, volume: 0.088, type: 'triangle', filter: 3700 },
+      crystal: { freq: 988, second: 2480, duration: 0.57, volume: 0.069, type: 'sine', filter: 4500 },
+      crack: { freq: 128, second: 69, duration: 0.24, volume: 0.082, type: 'sawtooth', filter: 1300 },
       click: { freq: 520, second: 780, duration: 0.08, volume: 0.045, type: 'triangle', filter: 2600 },
       correct: { freq: 620, second: 940, duration: 0.2, volume: 0.078, type: 'triangle', filter: 3600 },
       wrong: { freq: 170, second: 90, duration: 0.24, volume: 0.082, type: 'sawtooth', filter: 980 },
@@ -121,7 +177,9 @@ export function useGameAudio(damageStage = 0) {
       boss: { freq: 82, second: 124, duration: 0.58, volume: 0.105, type: 'sawtooth', filter: 700 },
       victory: { freq: 660, second: 990, duration: 0.52, volume: 0.084, type: 'triangle', filter: 4600 },
     };
-    const preset = presets[type] || presets.click;
+    const preset = accent ? {
+      ...presets.crystal, freq:accent[0], second:accent[1], duration:type === 'purify' ? 0.72 : 0.35,
+    } : presets[type] || presets.click;
 
     const pitchDrift = 1 + (Math.random() - 0.5) * 0.035;
     let baseFreq = preset.freq * pitchDrift;
@@ -137,6 +195,13 @@ export function useGameAudio(damageStage = 0) {
     secondary.type = type === 'wrong' || type === 'boss' ? 'square' : 'sine';
     oscillator.frequency.setValueAtTime(baseFreq, now);
     secondary.frequency.setValueAtTime(secFreq, now);
+    if (accent) oscillator.frequency.exponentialRampToValueAtTime(accent[1], now + preset.duration);
+    if (type === 'lock') {
+      secondary.frequency.setValueAtTime(540, now + 0.065);
+    }
+    if (type === 'ghost' || type === 'seal') {
+      secondary.frequency.exponentialRampToValueAtTime(type === 'ghost' ? 82 : 2350, now + preset.duration);
+    }
     if (type === 'correct' || type === 'victory') {
       oscillator.frequency.exponentialRampToValueAtTime(baseFreq * 1.7, now + preset.duration);
     }
@@ -164,7 +229,7 @@ export function useGameAudio(damageStage = 0) {
       delayGain.connect(sfxGain);
     }
 
-    if (type === 'wrong' || type === 'boss' || type === 'card') {
+    if (type === 'crack' || type === 'wrong' || type === 'boss' || type === 'card') {
       const noiseBuffer = context.createBuffer(1, Math.floor(context.sampleRate * 0.16), context.sampleRate);
       const noiseData = noiseBuffer.getChannelData(0);
       for (let index = 0; index < noiseData.length; index += 1) {
@@ -190,7 +255,13 @@ export function useGameAudio(damageStage = 0) {
     secondary.start(now);
     oscillator.stop(now + preset.duration + 0.02);
     secondary.stop(now + preset.duration + 0.02);
-  }, [getAudioGraph, getContext]);
+  }, [getAudioGraph, getContext, sfxEnabled]);
+
+  useEffect(() => {
+    window.localStorage.setItem('cyberHero.sfx.v1', String(sfxEnabled));
+    const graph = graphRef.current;
+    if (graph) graph.sfxGain.gain.setTargetAtTime(audioEnabled && sfxEnabled ? 0.9 : 0, graph.context.currentTime, 0.01);
+  }, [audioEnabled, sfxEnabled]);
 
   useEffect(() => {
     window.localStorage.setItem(AUDIO_KEY, String(audioEnabled));
@@ -245,6 +316,7 @@ export function useGameAudio(damageStage = 0) {
     ];
 
     const scheduler = () => {
+      if (document.hidden) return;
       if (musicRef.current) {
         musicRef.current.activeNodes = musicRef.current.activeNodes.filter(
           (node) => node.stopTime > context.currentTime
@@ -349,7 +421,7 @@ export function useGameAudio(damageStage = 0) {
   return {
     audioEnabled,
     musicEnabled,
-    playSfx,
+    playSfx, sfxEnabled, setSfxEnabled,
     setAudioEnabled,
     setMusicEnabled,
   };

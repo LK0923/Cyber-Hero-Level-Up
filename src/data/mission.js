@@ -1,0 +1,37 @@
+const labels = {
+  intro: ['深夜，整層辦公室同時收到一封 IT 急件。螢幕後傳來笑聲。你要派誰守住信箱？', 'Midnight. Every inbox lights up with the same urgent IT email. Someone behind the screen laughs. Who will guard the inbox?', 'เที่ยงคืน ทุกคนได้รับอีเมลด่วนจากฝ่ายไอทีพร้อมกัน เสียงหัวเราะดังจากหลังจอ ใครจะปกป้องกล่องจดหมาย?', 'Tengah malam. Semua orang menerima surel mendesak dari TI. Ada tawa dari balik layar. Siapa yang akan menjaga kotak masuk?'],
+  offline: ['離線中 · 請選十關試玩','Offline · Try stages 1–10','ออฟไลน์ · ลองด่าน 1–10','Offline · Coba tahap 1–10'],
+  demo: ['十關試玩 · 免填資料','Play 10 stages · No login','ลองด่าน 1–10 ฟรี','Coba tahap 1–10 · Tanpa daftar'],
+  install: ['安裝','Install','ติดตั้ง','Instal'],
+  ready: ['十關可離線玩','Stages 1–10 offline ready','เล่นด่าน 1–10 ออฟไลน์ได้','Tahap 1–10 siap offline'],
+  gate: ['門禁異常｜午夜登入','Gate alert · Midnight login','คำเตือน · เข้าสู่ระบบเที่ยงคืน','Peringatan · Login tengah malam'],
+  gateLine: ['寄信的人正在猜你的密碼。門鎖還撐得住嗎？','The sender is guessing your password. Will the lock hold?', 'ผู้ส่งกำลังเดารหัสผ่านของคุณ ประตูจะปลอดภัยไหม','Pengirim menebak kata sandimu. Apakah pintunya aman?'],
+  bridge: ['走廊警報｜不明 USB','Hallway alert · Unknown USB','ทางเดิน · พบ USB ปริศนา','Lorong · USB misterius'],
+  bridgeLine: ['地上的 USB 旁，躺著印有假 IT 信箱的名片。','Beside the USB lies a business card with the fake IT address.','ข้าง USB มีนามบัตรที่พิมพ์อีเมลไอทีปลอม','Di samping USB ada kartu nama dengan alamat TI palsu.'],
+  locked: ['已上鎖','Locked','ล็อกแล้ว','Terkunci'],
+  sealed: ['已移交','Reported','ส่งต่อแล้ว','Dilaporkan'],
+  report: ['夜班戰報','Night shift report','สรุปกะกลางคืน','Laporan malam'],
+  review: ['補練錯題','Practice missed questions','ฝึกข้อที่ผิด','Latih soal yang salah'],
+  ending: ['天亮了。十道防線全部恢復。魔王的最後一封急件，這次直接進了垃圾郵件夾。','Sunrise. All ten defenses are back. The last urgent email lands in spam.', 'ฟ้าสางแล้ว แนวป้องกันทั้งสิบกลับมา อีเมลด่วนฉบับสุดท้ายตกลงในสแปม', 'Fajar tiba. Sepuluh pertahanan pulih. Surel mendesak terakhir masuk spam.'],
+  call: ['名片上的號碼來電了。對方竟然知道你的名字。','The number on the card calls. The caller knows your name.', 'เบอร์บนนามบัตรโทรมา ผู้โทรรู้ชื่อคุณด้วย', 'Nomor di kartu menelepon. Ia tahu namamu.'],
+  ransom: ['話筒傳來倒數聲。隔壁的檔案一個個上了鎖。','A countdown on the line. Files next door start locking.', 'เสียงนับถอยหลังดังขึ้น ไฟล์ข้างห้องเริ่มถูกล็อก', 'Hitung mundur terdengar. Berkas di sebelah mulai terkunci.'],
+  qr: ['警報聲中，茶水間多了一張「慰勞禮券」。','During the alarm a gift voucher appears in the break room.', 'ขณะสัญญาณเตือนดัง มีบัตรของขวัญโผล่ในห้องพัก', 'Saat alarm berbunyi, voucher muncul di ruang istirahat.'],
+  patch: ['追查貼紙時，值班電腦又跳出那個熟悉的提醒。','While tracing the sticker, a familiar reminder pops up.', 'ขณะตามรอยสติกเกอร์ การแจ้งเตือนเดิมก็เด้งขึ้น', 'Saat melacak stiker, pengingat lama muncul lagi.'],
+  access: ['舊專案早就結束了，機房卻還認得那張通行證。','The project ended long ago. The old pass still works.', 'โครงการจบไปนานแล้ว แต่บัตรเก่ายังใช้ได้', 'Proyek sudah selesai. Kartu akses lama masih berlaku.'],
+  cloud: ['門後只剩一份雲端檔案。誰能讀到它？','Behind the door is one cloud file. Who can read it?', 'หลังประตูมีไฟล์บนคลาวด์ ใครอ่านได้บ้าง', 'Di balik pintu ada satu berkas awan. Siapa bisa membacanya?'],
+  core: ['核心又寄來第一封急件。勇者：「連主旨都沒換？」','The core resends the first email. “Same subject? Really?”', 'แกนกลางส่งเมลแรกมาอีก “ไม่เปลี่ยนหัวข้อเลยเหรอ?”', 'Inti mengirim surel pertama lagi. “Subjeknya masih sama?”'],
+  hint: ['補齊技能卡，守住夜班防線。','Recover the missing cards to secure the office.','เก็บการ์ดที่ขาดเพื่อปกป้องสำนักงาน','Lengkapi kartu untuk melindungi kantor.'],
+  subject: ['急件｜帳號即將停用','Urgent: Account suspension','ด่วน บัญชีจะถูกระงับ','Segera! Akun akan dinonaktifkan'],
+  retry: ['再練一次','Retry','ลองอีกครั้ง','Coba lagi'],
+  home: ['回首頁','Home','หน้าหลัก','Beranda'],
+  why: ['查看完整解析','Full explanation','ดูคำอธิบาย','Penjelasan lengkap'],
+  choice: ['你的選擇','Your choice','คุณเลือก','Pilihanmu'],
+  verified: ['已查證','Verified','ตรวจสอบแล้ว','Terverifikasi'],
+  practice: ['練習模式 · 不計排名','Practice · Unranked','ฝึกซ้อม ไม่จัดอันดับ','Latihan · Tanpa peringkat'],
+  ios: ['分享 → 加入主畫面 → 以網頁 App 打開','Share → Add to Home Screen → Open as Web App','แชร์ → เพิ่มไปยังหน้าจอโฮม → เปิดเป็นเว็บแอป','Bagikan → Tambah ke Layar Utama → Buka sebagai App Web'],
+  android: ['選單 ⋮ → 加入主畫面 → 安裝','Menu ⋮ → Add to Home screen → Install','เมนู ⋮ → เพิ่มลงในหน้าจอหลัก → ติดตั้ง','Menu ⋮ → Tambahkan ke layar utama → Instal'],
+};
+export function missionCopy(locale) {
+  const i = ['zh-TW','en','th','id'].indexOf(locale);
+  return Object.fromEntries(Object.entries(labels).map(([key, values])=>[key,values[i] || values[0]]));
+}

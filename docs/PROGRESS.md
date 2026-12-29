@@ -1,8 +1,8 @@
 # 《我持續升級》開發進度紀錄
 
-更新日期：2026-05-21
+更新日期：2026-12-30
 主控：AG
-狀態：Phase 3 完成；線上正式版已部署，可進行線上測試
+狀態：[2026.12.30-forge 十關免填資料試玩版](RELEASE-2026-12-30.md)。雙勇者、十關關主、連勝換裝、破損修正、離線與關主圖鑑通過本機驗證。下一步為實機驗收。下方保留歷史紀錄。
 
 ---
 
@@ -318,7 +318,7 @@ Phase 2 建議順序：
 
 ### 已完成項目：
 1. **多語系 (EN, TH, ID) 翻譯檔與動態整合**：
-   - 於 `public/locales/` 新增完整的 [content.en.json](file:///Users/lk/Documents/Code/Cyber%20Hero-Level%20Up/public/locales/content.en.json)、[content.th.json](file:///Users/lk/Documents/Code/Cyber%20Hero-Level%20Up/public/locales/content.th.json)、[content.id.json](file:///Users/lk/Documents/Code/Cyber%20Hero-Level%20Up/public/locales/content.id.json)。
+   - 於 `src/data/` 提供完整的 [content.en.json](../src/data/content.en.json)、[content.th.json](../src/data/content.th.json)、[content.id.json](../src/data/content.id.json)。
    - 重構 `src/data/gameContent.js`，透過 `getGameContent(locale)` 動態載入語系內容與 uiCopy，在 `src/App.jsx` 透過 `useMemo` 進行快取。
    - 於**首頁**與**玩家資料設定頁**新增語系下拉選單，支援隨時切換。
 
@@ -335,7 +335,7 @@ Phase 2 建議順序：
 
 ## 12. 2026-05-21 技能卡修正、視聽效果優化與正式部署（Phase 3 完成）
 
-更新日期：2026-05-21
+更新日期：2026-12-29
 狀態：**線上正式版已部署，可進行線上測試**
 
 ### 12.1 技能卡裁切與顯示優化
@@ -361,14 +361,14 @@ Phase 2 建議順序：
 | Firebase Console | https://console.firebase.google.com/project/cyber-hero-level-up/overview |
 | Firestore | 預設資料庫建立，rules 與 indexes 已部署 |
 | Authentication | Email/Password 已啟用 |
-| 管理員帳號 | kunsong.lee@gmail.com（Auth UID `AbPlII9mOGVh2FmPbN0YIaizY4g2`，custom claim `admin:true` + `adminUsers/{uid}` 文件均已搬遷） |
+| 管理者權限 | 已搬遷 Auth 管理者聲明及對應的 Firestore 授權文件。帳號識別資料僅供授權人員於主控台查閱。 |
 | 活動狀態 | `appConfig/eventStatus` 已搬遷（`isOpen: true`, `mode: "open"`, 2026-05-21 ~ 2026-06-07） |
 
 ### 12.4 GitHub 儲存庫
 
 | 項目 | 內容 |
 |---|---|
-| Repository | https://github.com/LK0923/Cyber-Hero-Level-Up（Private） |
+| Repository | https://github.com/LK0923/Cyber-Hero-Level-Up（現為公開儲存庫） |
 | 分支 | `master` |
 | 最新 Commit | `39176b1 docs: update DEV_LOG, PROGRESS, and FIREBASE_OPERATIONS with 2026-05-21 production deployment info` |
 

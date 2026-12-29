@@ -1,5 +1,9 @@
 # 《我持續升級》Firebase 操作說明
 
+## 2026.12.30-forge 公開試玩
+
+[發布紀錄](RELEASE-2026-12-30.md)適用於現行試玩站。執行 `npm run build` 後只部署 `dist` 至 Hosting。建置和部署前均執行 `scripts/check-public.mjs`。預設不連線至 Firestore 或 Auth，保留既有雲端資料。舊活動流程僅供本機開發，可用 `npm run dev:event`。下列活動營運內容屬歷史參考。
+
 更新日期：2026-05-23
 負責範圍：AG / Firebase 資料
 狀態：**新正式專案已部署** — Firebase 專案 `cyber-hero-level-up` 已上線
@@ -195,7 +199,7 @@ request.auth.token.admin == true
 adminUsers/{uid} 文件存在
 ```
 
-正式專案目前已完成管理者授權：`kunsong.lee@gmail.com` 具備 Auth custom claim `admin:true`，且 Firestore 已有對應 `adminUsers/{uid}` 文件。若日後新增管理員，需同步完成 Auth 帳號與管理者授權設定。
+管理者須有 Auth 的 `admin:true` 聲明和對應的 `adminUsers/{uid}` 文件。請由授權人員在主控台確認。
 
 ## 6. 後台與 CSV 匯出建議
 
@@ -260,14 +264,9 @@ CSV 內容應包含：
 | Firestore Database | `(default)` — rules 與 indexes 已部署 |
 | Authentication | Email/Password 已啟用 |
 
-### 9.2 管理員帳號
+### 9.2 管理者權限
 
-| 項目 | 內容 |
-|---|---|
-| Email | `kunsong.lee@gmail.com` |
-| Auth UID | `AbPlII9mOGVh2FmPbN0YIaizY4g2` |
-| Custom Claim | `admin: true` |
-| Firestore 文件 | `adminUsers/AbPlII9mOGVh2FmPbN0YIaizY4g2` (`isAdmin: true`) |
+請在 Firebase Console 核對管理者聲明與 `adminUsers/{uid}` 文件。用戶識別資料不存入公開文件。
 
 ### 9.3 活動狀態初始設定
 

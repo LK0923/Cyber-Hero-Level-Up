@@ -1,3 +1,4 @@
+import { damageLevelFromWrongCount } from '../data/equipment.js';
 import { firebaseEnabled, getFirebaseDb, getFirebaseAuth } from './firebaseClient.js';
 
 const env = import.meta.env || {};
@@ -36,14 +37,6 @@ function writeLocalJson(key, value) {
 
 function secondsBetween(startedAt, completedAt) {
   return Math.max(1, Math.floor((completedAt - startedAt) / 1000));
-}
-
-function damageLevelFromWrongCount(wrongCount) {
-  if (wrongCount <= 0) return 0;
-  if (wrongCount <= 2) return 1;
-  if (wrongCount <= 4) return 2;
-  if (wrongCount <= 6) return 3;
-  return 4;
 }
 
 function isBetterScore(nextEntry, currentEntry) {

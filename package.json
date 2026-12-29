@@ -26,7 +26,8 @@
   ],
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-public.mjs",
+    "dev:event": "vite --mode event --host 127.0.0.1",
     "preview": "vite preview --host 0.0.0.0",
     "lint": "eslint .",
     "test": "node --test"

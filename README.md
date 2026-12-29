@@ -5,9 +5,11 @@ classrooms, and training events. It turns everyday security topics into a
 mobile-first RPG quiz experience with heroes, bosses, skill cards, scoring, and
 a leaderboard.
 
-The project is currently deployed as **我持續升級**:
+[Play 我持續升級 on your phone](https://cyber-hero-level-up.web.app/?v=20261230-forge) · [Scan a QR code](docs/play-forge.png) · [Release notes](docs/RELEASE-2026-12-30.md)
 
-https://cyber-hero-level-up.web.app
+The public PWA offers ten stages without sign-up. Select a hero or open the boss guide to preview both sides of a fight. Every three consecutive wins upgrade your gear. Misses break the streak and leave visible damage. Retry missed stages to keep earned gear and repair it.
+
+<img src="docs/forge-home.png" alt="Start the ten-stage game" width="210"> <img src="docs/forge-upgrade.png" alt="Level two after three wins" width="210"> <img src="docs/forge-final.png" alt="Battle the final boss" width="210">
 
 ## Why This Exists
 
@@ -33,13 +35,12 @@ The current game covers:
 - 10-level cybersecurity quiz game loop
 - Mobile-first React interface
 - Phaser-powered battle animations
-- Male and female hero flows with matching art
+- Two heroes, four equipment tiers, ten opponents and 112 pre-rendered poses
 - Boss, attack, defeated, damage-stage, and skill-card assets
 - Easy, normal, and hard difficulty modes
 - Traditional Chinese, English, Thai, and Indonesian content files
-- Firebase Firestore leaderboard and player-run storage
-- LocalStorage fallback for offline development
-- Admin export flow for completed runs
+- Offline play, a boss guide and practice for missed questions
+- Separate optional event code for Firestore scoring, ranking and admin export
 - PWA manifest, service worker, and Firebase Hosting configuration
 - Documentation for roadmap, Firebase schema, operations, content, and art
 
@@ -86,7 +87,13 @@ Run tests:
 npm test
 ```
 
-## Firebase Setup
+The default build and Hosting predeploy both verify the public file list, offline cache and excluded event data. The public entry bundles no Firebase SDK, reads no event credentials and keeps answers in memory. Only sound preferences persist.
+
+## Optional event development
+
+Run `npm run dev:event` for the separate local event interface. The event bundle uses a different output directory, `dist-event`, outside Firebase Hosting's `dist`. Never put secrets in `VITE_*` variables. Before any future public event, move private identity handling to a trusted server and plan compatibility with existing leaderboard keys.
+
+### Firebase setup
 
 The app can run without Firebase credentials by using the built-in localStorage
 fallback. To connect Firebase, copy the example environment file and fill in
@@ -128,7 +135,10 @@ full operations guide.
 
 ```text
 src/
-  App.jsx                         Main game flow and UI state
+  App.jsx                         Anonymous ten-stage PWA and shared screens
+  EventApp.jsx                    Optional event workflow
+  hooks/useQuest.js               Shared run, practice and battle logic
+  data/equipment.js               Streaks, tiers and damage
   components/PhaserBattle.jsx     Battle animation scene
   data/                           Localized game content and adapters
   hooks/useGameAudio.js           Web Audio sound system
@@ -136,6 +146,7 @@ src/
 docs/
   00-PM_SPEC.md                   Product specification
   01-ROADMAP.md                   Development roadmap
+  RELEASE-2026-12-30.md           Current mobile playtest and screenshots
   20-FIREBASE_SCHEMA.md           Firestore schema and security notes
   21-FIREBASE_OPERATIONS.md       Firebase setup and operations
   30-CONTENT_ART_GUIDE.md         Content and art direction
@@ -144,7 +155,7 @@ assets/
   generated/                      Generated hero, boss, and card assets
 public/
   manifest.webmanifest            PWA manifest
-  sw.js                           Service worker
+src/worker.js                     Vite generates dist/sw.js with the ten-stage offline asset list
 ```
 
 ## Content Model

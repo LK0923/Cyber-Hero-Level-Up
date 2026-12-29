@@ -112,14 +112,14 @@
 | Firebase Console | https://console.firebase.google.com/project/cyber-hero-level-up/overview |
 | Firestore | 預設資料庫建立，rules（`firestore.rules`）與 indexes（`firestore.indexes.json`）已部署 |
 | Auth | Email/Password 已啟用 |
-| 管理員帳號 | kunsong.lee@gmail.com（Auth UID `AbPlII9mOGVh2FmPbN0YIaizY4g2`，custom claim `admin:true` + Firestore `adminUsers/{uid}` 均已搬遷） |
+| 管理者權限 | 已搬遷 Auth 管理者聲明及對應的 Firestore 授權文件。帳號識別資料僅供授權人員於主控台查閱。 |
 | 活動狀態 | `appConfig/eventStatus` 已搬遷（`isOpen: true`，`mode: "open"`，2026-05-21 至 2026-06-07） |
 
 ### GitHub 儲存庫
 
 | 項目 | 內容 |
 |---|---|
-| Repository URL | https://github.com/LK0923/Cyber-Hero-Level-Up（Private） |
+| Repository URL | https://github.com/LK0923/Cyber-Hero-Level-Up（現為公開儲存庫） |
 | 分支 | `master` |
 | 部署功能 Commit | `742c031 feat: configure production Firebase deployment, process skill cards, and fix audio/visual issues` |
 | 最新文件 Commit | `39176b1 docs: update DEV_LOG, PROGRESS, and FIREBASE_OPERATIONS with 2026-05-21 production deployment info` |
@@ -145,7 +145,7 @@
 
 - 正式 Firebase 目標由 `cyber-hero-level-up-lk0923` 切換為 `cyber-hero-level-up`。
 - 建立新 Firebase project、Web App SDK config、Firestore `(default)` database，並部署 Hosting、Firestore rules / indexes、Email/Password Auth provider。
-- 使用舊專案 Auth hash 設定匯入管理員帳號，保留 UID `AbPlII9mOGVh2FmPbN0YIaizY4g2`、email `kunsong.lee@gmail.com` 與 custom claim `admin:true`。
+- 已完成管理員帳號遷移，保留原有權限。
 - 搬遷 Firestore 主要資料：`appConfig` 1 筆、`adminUsers` 1 筆、`leaderboard` 1 筆、`playerRuns` 1 筆。
 - 首頁新增「查看排行榜」入口，排行榜頁新增「返回首頁」按鈕。
 - 結算儲存成功提示統一為「成績紀錄完成」，不再對玩家顯示 Firebase / localStorage 等技術字樣。
@@ -296,3 +296,11 @@ iPhone PWA 更新注意事項：
 
 - `npm run lint`：通過。
 - `npm run build`：通過。
+
+## 2026-12-29 · 2026.12.29-night-10
+
+[十關版已發布至 Firebase Hosting](https://cyber-hero-level-up.web.app/)。四語離線試玩、同頁收卡、錯題補練與六景十關已完成。45 項測試通過。正式站 Chromium 與 WebKit 斷網後完成十關。真機安裝、音訊中斷與效能待驗。[發布紀錄](RELEASE-2026-12-29.md)
+
+## 2026-12-30 · 2026.12.30-forge
+
+[公開十關試玩版](RELEASE-2026-12-30.md)使用雙勇者四階換裝與十位關主專屬招式，修正戰鬥與結算破損狀態。試玩程式與活動入口分開建置。預設不載入 Firebase SDK、玩家資料表單或排行榜。53 項測試及兩種瀏覽器引擎的四語離線流程通過。真機安裝與音訊中斷待驗。

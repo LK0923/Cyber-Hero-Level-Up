@@ -1,0 +1,63 @@
+// Per-language names are kept together so rank previews, battle, and reports agree.
+const translations = {
+  'zh-TW': {
+    guide: '關主圖鑑', hero: '勇者', demo: '選擇關主，點招式試播。演練不影響分數、連勝或裝備。', held: '本輪裝備',
+    title: '勇者裝備', preview: '裝備預覽', worn: '穿戴中', locked: '未解鎖', owned: '已取得',
+    combo: '連勝', upgrade: '裝備升級', damage: '破損', misses: '答錯', close: '關閉',
+    rule: '每連續答對 3 關升一階。答錯中斷連勝，已升級的裝備會保留。',
+    review: '補練保留已升階裝備，修復破損並重新計算連勝。',
+    condition: '累計答錯題數決定破損，升階不會修復裝備。',
+    next: '再連答對 {n} 關升級', max: '最高階', again: '重播升級', technique: '招式',
+    male: ['斥候輕甲', '蒼藍鋼甲', '烈日金甲', '天翼聖鎧'],
+    female: ['見習法袍', '紫晶法甲', '日冕金袍', '星翼聖衣'],
+    maleSkills: ['鋼盾斬', '蒼雷劍', '炎陽裂空斬', '天翼聖裁'],
+    femaleSkills: ['星火彈', '紫晶結界', '日冕星爆', '星翼流光'],
+    counters: ['急件飛鉤','弱密碼衝撞','幽靈附身','冒牌熱線','勒索鎖鏈','假券連發','延遲時鐘','萬能鑰匙','外洩漩渦','暗黑核心'],
+  },
+  en: {
+    guide: 'Boss guide', hero: 'Hero', demo: 'Pick a boss and try either skill. Previews do not change scores, streaks or gear.', held: 'Gear this round',
+    title: 'Hero gear', preview: 'Preview gear', worn: 'Equipped', locked: 'Locked', owned: 'Unlocked',
+    combo: 'Streak', upgrade: 'Gear up', damage: 'Damage', misses: 'Misses', close: 'Close',
+    rule: 'Every 3 correct answers in a row upgrade your gear. A miss breaks the streak, but keeps your tier.',
+    review: 'Practice keeps your tier, repairs gear and starts a fresh streak.',
+    condition: 'Misses add up. Upgrading gear does not repair it.',
+    next: '{n} more in a row to upgrade', max: 'Max tier', again: 'Replay upgrade', technique: 'Skill',
+    male: ['Scout', 'Cobalt Guard', 'Sunforged', 'Sky Seraph'],
+    female: ['Apprentice', 'Amethyst', 'Solar Oracle', 'Star Seraph'],
+    maleSkills: ['Shield Slash','Thunder Blade','Solar Cleave','Sky Verdict'],
+    femaleSkills: ['Star Spark','Prism Ward','Solar Burst','Starlight'],
+    counters: ['Urgent Hook','Reused Rush','Ghost Drive','Fake Hotline','Ransom Chains','Coupon Storm','Time Slip','Master Key','Cloud Vortex','Dark Core'],
+  },
+  th: {
+    guide: 'คู่มือบอส', hero: 'ฮีโร่', demo: 'เลือกบอสแล้วลองทักษะ การฝึกไม่มีผลต่อคะแนน การชนะติดกัน หรืออุปกรณ์', held: 'อุปกรณ์รอบนี้',
+    title: 'อุปกรณ์ฮีโร่', preview: 'ดูอุปกรณ์', worn: 'สวมอยู่', locked: 'ยังล็อก', owned: 'ปลดล็อกแล้ว',
+    combo: 'ชนะติดกัน', upgrade: 'อัปเกรดอุปกรณ์', damage: 'ชำรุด', misses: 'ตอบผิด', close: 'ปิด',
+    rule: 'ตอบถูกติดกันทุก 3 ด่านเพื่ออัปเกรด ตอบผิดเริ่มนับใหม่แต่ยังคงระดับเดิม',
+    review: 'ฝึกซ้ำเพื่อซ่อมอุปกรณ์ คงระดับเดิมและเริ่มนับใหม่',
+    condition: 'ความเสียหายขึ้นกับจำนวนข้อผิดสะสม อัปเกรดแล้วไม่ซ่อมอัตโนมัติ',
+    next: 'ตอบถูกติดกันอีก {n} ด่าน', max: 'ระดับสูงสุด', again: 'ดูการอัปเกรดอีกครั้ง', technique: 'ทักษะ',
+    male: ['เกราะเบา','เกราะคราม','เกราะสุริยะ','เกราะปีกฟ้า'],
+    female: ['ชุดฝึกเวท','เกราะอเมทิสต์','ชุดสุริยะ','ชุดปีกดาว'],
+    maleSkills: ['ฟันด้วยโล่','ดาบสายฟ้า','ฟันสุริยะ','พิพากษาสวรรค์'],
+    femaleSkills: ['ไฟดาว','ม่านคริสตัล','ระเบิดสุริยะ','แสงดาว'],
+    counters: ['ตะขอด่วน','พุ่งชน','ผี USB','สายปลอม','โซ่เรียกค่าไถ่','พายุคูปอง','หน่วงเวลา','กุญแจวิเศษ','วังวนเมฆ','แกนมืด'],
+  },
+  id: {
+    guide: 'Galeri bos', hero: 'Hero', demo: 'Pilih bos dan coba jurus. Latihan ini tidak memengaruhi skor, rentetan, atau zirah.', held: 'Zirah ronde ini',
+    title: 'Perlengkapan', preview: 'Lihat zirah', worn: 'Dipakai', locked: 'Terkunci', owned: 'Terbuka',
+    combo: 'Beruntun', upgrade: 'Zirah naik', damage: 'Rusak', misses: 'Salah', close: 'Tutup',
+    rule: 'Setiap 3 jawaban benar beruntun menaikkan zirah. Jawaban salah memutus rentetan tanpa menurunkan tingkat.',
+    review: 'Latihan memperbaiki zirah dan mengulang rentetan tanpa menurunkan tingkat.',
+    condition: 'Kerusakan dihitung dari total jawaban salah. Naik tingkat tidak memperbaiki zirah.',
+    next: '{n} benar beruntun lagi', max: 'Maksimum', again: 'Putar ulang', technique: 'Jurus',
+    male: ['Pengintai','Baja Kobalt','Zirah Surya','Sayap Langit'],
+    female: ['Jubah Pemula','Batu Ungu','Jubah Surya','Sayap Bintang'],
+    maleSkills: ['Tebasan Perisai','Pedang Petir','Belah Surya','Vonis Langit'],
+    femaleSkills: ['Api Bintang','Perisai Kristal','Ledakan Surya','Cahaya Bintang'],
+    counters: ['Kail Kilat','Seruduk','Hantu USB','Panggilan Palsu','Rantai Tebusan','Badai Kupon','Tunda Waktu','Kunci Utama','Pusaran Awan','Inti Gelap'],
+  },
+};
+
+export function gearCopy(locale) {
+  return translations[locale] || translations['zh-TW'];
+}

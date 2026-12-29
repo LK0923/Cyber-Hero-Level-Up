@@ -1,5 +1,14 @@
 # Generated Art Assets v1
 
+## 2026.12.30-forge 角色圖集
+
+`forge/` 的透明 WebP 由原創角色圖整理成 896 × 896，每張有四格 448 × 448 姿勢，依左上、右上、左下、右下讀取。
+
+- `forge-{male,female}-idle.webp` 依序為 Lv.1 至 Lv.4。
+- 每階的 `moves` 為蓄力、出招、受擊、勝利。`wear` 為髒污、武器裂痕、裝甲破損、冒煙。
+- `forge-boss1.webp` 至 `forge-boss10.webp` 為待機、蓄力、出招、落敗。
+- 技能卡沿用原有圖檔。新封面為 `public/forge-cover.webp`。其餘舊角色圖保留作為歷史素材。
+
 日期：2026-05-18
 
 本資料夾收錄第一批由 imagegen skill 產出的遊戲美術素材。整體方向依據 `美術風格指南.md` 與 `assets/prompts/image-prompt-bible.md`：
