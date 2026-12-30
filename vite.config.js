@@ -1,6 +1,7 @@
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { audioFiles } from './src/data/combatSounds.js';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -34,7 +35,8 @@ export default defineConfig(({ mode }) => ({
       }
       const assets = Object.keys(bundle).filter(path =>
         /\.(js|css)$/.test(path) || /^assets\/(card_(0[1-9]|10)_|forge-)/.test(path)).sort();
-      const media = ['/manifest.webmanifest', '/forge-cover.webp', '/office.jpg', '/gate.jpg', '/bridge.jpg',
+      mkdirSync(join(dir, 'audio'), { recursive: true });
+      const media = ['/manifest.webmanifest', ...audioFiles.map(name => '/audio/' + name), '/forge-cover.webp', '/medals.webp', '/office.jpg', '/gate.jpg', '/bridge.jpg',
         '/incident.jpg', '/cloud.jpg', '/core.jpg', ...[180,192,512,'maskable'].map(size => '/icon-' + size + '.png')];
       for (const file of media) copyFileSync(join('public', file), join(dir, file));
       const files = ['/', ...media, ...assets.map(path => '/' + path)];

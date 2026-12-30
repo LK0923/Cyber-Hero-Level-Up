@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { getGameContent } from '../data/gameContent.js';
 import { equipmentForRun, reviewBaseline, MAX_RANK, STREAK_SIZE } from '../data/equipment.js';
 import { nextPracticeIndex, keepWins } from '../data/practice.js';
-import { combatSound } from '../data/combatSounds.js';
+import { scoreFor } from '../data/combatSounds.js';
+import { awardFor, medalFor } from '../data/rewards.js';
 import { applyOptionOrder } from '../data/order.js';
 import { useGameAudio } from './useGameAudio.js';
 
@@ -69,7 +70,18 @@ export function useQuest(locale) {
   const [optionOrders, setOptionOrders] = useState({});
 
   const gear = useMemo(() => equipmentForRun(answers, review), [answers, review]);
-  const audio = useGameAudio(view === views.BATTLE ? gear.damage : 0);
+  const complete = answers.length === 10 && gear.wrongCount === 0;
+  const audio = useGameAudio(scoreFor(view, levelIndex+1, complete), view + '/' + levelIndex);
+  const { playSfx } = audio;
+  const reportCue = view === views.REPORT
+    ? medalFor(awardFor(answers, Boolean(review)).id, selectedHero).sound : null;
+  useEffect(() => {
+    if (view === views.HERO) playSfx('card');
+    if (view === views.BATTLE && levelIndex !== 9) {
+      playSfx(levelIndex === 0 && !review ? 'choose-' + selectedHero : review ? 'repair' : 'card');
+    }
+    if (reportCue) playSfx(reportCue);
+  }, [view, levelIndex, selectedHero, playSfx, review, reportCue]);
 
   const gameContent = useMemo(() => getGameContent(locale), [locale]);
   const { heroes, levels, storyBeats, uiCopy, damageStates } = gameContent;
@@ -96,8 +108,8 @@ export function useQuest(locale) {
   }, []);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [view, levelIndex, feedback]);
+    if (window.scrollY) window.scrollTo(0, 0);
+  }, [view, levelIndex]);
 
   useEffect(() => {
     if (!hero || view === views.HOME || view === views.PROFILE) return;
@@ -136,12 +148,10 @@ export function useQuest(locale) {
     setAnswers((previous) => [...previous, result]);
     setFeedback({ correct, optionIndex, before: gear });
     audio.playSfx('click');
-    audio.playSfx(combatSound(currentLevel.id, hero.id, correct));
     if (correct) setCards((previous) => [...previous, currentLevel.card]);
   }
 
   function continueAfterFeedback(onNext) {
-    audio.playSfx(feedback?.correct ? 'card' : 'click');
     setFeedback(null);
     if (onNext) {
       onNext();
@@ -149,7 +159,6 @@ export function useQuest(locale) {
     }
     const next = nextPracticeIndex(answers);
     if (next < 0) {
-      if (!gear.wrongCount) audio.playSfx('victory');
       setView(views.REPORT);
     } else setLevelIndex(next);
   }
@@ -166,6 +175,6 @@ export function useQuest(locale) {
     view, setView, answers, cards, hero, heroes, levels, currentLevel, score,
     levelIndex, setLevelIndex, feedback, difficulty, setDifficulty, storyBeats,
     uiCopy, damageStates, gear, audio, chooseHero, answerQuestion,
-    continueAfterFeedback, resetRun, retryMissed,
+    continueAfterFeedback, resetRun, retryMissed, reviewed: Boolean(review),
   };
 }

@@ -49,6 +49,7 @@ function ArmorIcon() {
 export function GearPanel({ hero, locale, gear, states, onSfx, remaining = Infinity, promoted = false, preview = false, summary = false }) {
   const m = gearCopy(locale);
   const dialog = useRef(null);
+  const [condition, setCondition] = useState(false);
   const [page, setPage] = useState(gear.rank);
   const [demo, setDemo] = useState({ key: 0, mode: '' });
   const equipped = page === gear.rank;
@@ -59,13 +60,15 @@ export function GearPanel({ hero, locale, gear, states, onSfx, remaining = Infin
   function previewAction(mode, rank) {
     setPage(rank);
     setDemo(previous => ({ key: previous.key+1, mode }));
+    if (!mode) onSfx?.('click');
     if (mode) {
       dialog.current.scrollTop = 0;
-      onSfx?.(mode === 'reforge' ? 'forge' : hero.id === 'male' ? 'shield' : 'crystal', rank);
+      onSfx?.(mode === 'reforge' ? 'forge' : hero.id === 'male' ? 'blade' : 'wand', rank);
     }
   }
 
   function open() {
+    setCondition(false);
     previewAction('', gear.rank);
     dialog.current.showModal();
     dialog.current.scrollTop = 0;
@@ -90,46 +93,31 @@ export function GearPanel({ hero, locale, gear, states, onSfx, remaining = Infin
         <span className="gear-arrow" aria-hidden="true">›</span>
       </button>
     }
-    <dialog ref={dialog} className="armory" data-hero={hero.id} aria-label={m.title} data-rank={page}
+    <dialog ref={dialog} className="armory loadout" data-hero={hero.id} aria-label={m.title} data-rank={condition ? gear.rank : page}
       onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}>
       <div className="armory-body">
         <header>
           <h2>{hero.name} · {m.title}</h2>
           <button type="button" aria-label={m.close} onClick={() => dialog.current.close()}>×</button>
         </header>
-        <div className={`gear-stage ${demo.mode}`} key={demo.key}>
-          <span className="forge-ring" aria-hidden="true" />
-          {demo.mode === 'reforge' && <HeroFigure hero={hero} gear={{ ...gear, rank: page-1 }} className="previous-model" />}
-          {demo.mode === 'technique' && <>
-            <Figure src={hero.packs[page+'-moves']} frame={0} className="windup-model" />
-            <Figure src={hero.packs[page+'-moves']} frame={1} className="strike-model" />
-          </>}
-          <HeroFigure hero={hero} gear={equipped ? gear : { rank: page, damage: 0 }} className="gear-model" />
-          <span className="gear-tag">{equipped ? m.worn : page > gear.rank ? m.locked : m.owned}</span>
+        <div className="gear-tabs" role="group" aria-label={m.title}>
+          <button type="button" aria-pressed={!condition} onClick={() => {
+            setCondition(false);
+            previewAction('', page);
+          }}>{m.preview}</button>
+          <button type="button" aria-pressed={condition} onClick={() => {
+            setCondition(true);
+            onSfx?.('click');
+          }}>{m.damage} {gear.damage}/4</button>
         </div>
-        <div className="gear-profile">
-          <h3>Lv.{page} · {m[hero.id][page-1]}</h3>
-          <button type="button" className="try-skill" onClick={() => previewAction('technique', page)}>
-            <span aria-hidden="true">▶</span> {m.technique} · {m[hero.id+'Skills'][page-1]}
-          </button>
-        </div>
-        <div className="tier-picker">
-          {m[hero.id].map((name, index) => (
-            <button type="button" key={name} data-rank={index+1} aria-pressed={page === index+1}
-              aria-label={`Lv.${index+1} ${name}`} onClick={() => previewAction('', index+1)}>
-              <Figure src={hero.packs.idle} frame={index} flip={hero.id === 'female'}/>
-              <span>{gear.rank === index+1 ? '✓ ' : ''}Lv.{index+1}</span>
-            </button>
-          ))}
-        </div>
-        <div className="armory-progress">
-          <strong>{m.combo} ×{gear.streak} <Charge gear={gear} promoted={promoted}/></strong>
-          <span>{promoted ? m.upgrade + " · Lv." + gear.rank : progress}</span>
-        </div>
-        <p>{m.rule}</p>
-        <section className="integrity">
-          <h3>{m.damage} {gear.damage}/4 · {current.label}</h3>
-          <p>{m.misses} ×{gear.wrongCount} · {current.detail}</p>
+        {condition ? <section className="integrity">
+          <div className="wear-check">
+            <HeroFigure hero={hero} gear={gear}/>
+            <div>
+              <h3>{current.label}</h3>
+              <p>{m.misses} ×{gear.wrongCount} · {current.detail}</p>
+            </div>
+          </div>
           <div className="wear-steps">
             {states.map(state => <span key={state.stage} className={state.stage === gear.damage ? 'present' : ''}>
               <strong>{state.minWrong === state.maxWrong ? state.minWrong : state.minWrong+'–'+state.maxWrong}</strong>
@@ -137,8 +125,39 @@ export function GearPanel({ hero, locale, gear, states, onSfx, remaining = Infin
             </span>)}
           </div>
           <p>{m.condition}</p>
-        </section>
-        {!preview && gear.rank > 1 && <button type="button" className="replay-gear" onClick={() => previewAction('reforge', gear.rank)}>{m.again}</button>}
+          <p>{m.rule}</p>
+        </section> : <div className="outfit">
+          <div className={`gear-stage ${demo.mode}`} key={demo.key}>
+            <span className="forge-ring" aria-hidden="true" />
+            {demo.mode === 'reforge' && <HeroFigure hero={hero} gear={{ ...gear, rank: page-1 }} className="previous-model" />}
+            {demo.mode === 'technique' && <>
+              <Figure src={hero.packs[page+'-moves']} frame={0} className="windup-model" />
+              <Figure src={hero.packs[page+'-moves']} frame={1} className="strike-model" />
+            </>}
+            <HeroFigure hero={hero} gear={equipped ? gear : { rank: page, damage: 0 }} className="gear-model" />
+            <span className="gear-tag">{equipped ? m.worn : page > gear.rank ? m.locked : m.owned}</span>
+          </div>
+          <div className="gear-profile">
+            <h3>Lv.{page} · {m[hero.id][page-1]}</h3>
+            <button type="button" className="try-skill" onClick={() => previewAction('technique', page)}>
+              <span aria-hidden="true">▶</span> {m.technique} · {m[hero.id+'Skills'][page-1]}
+            </button>
+          </div>
+          <div className="tier-picker">
+            {m[hero.id].map((name, index) => (
+              <button type="button" key={name} data-rank={index+1} aria-pressed={page === index+1}
+                aria-label={`Lv.${index+1} ${name}`} onClick={() => previewAction('', index+1)}>
+                <Figure src={hero.packs.idle} frame={index} flip={hero.id === 'female'}/>
+                <span>{gear.rank === index+1 ? '✓ ' : ''}Lv.{index+1}</span>
+              </button>
+            ))}
+          </div>
+          <div className="armory-progress">
+            <strong>{m.combo} ×{gear.streak} <Charge gear={gear} promoted={promoted}/></strong>
+            <span>{promoted ? m.upgrade + " · Lv." + gear.rank : progress}</span>
+          </div>
+          {!preview && gear.rank > 1 && <button type="button" className="replay-gear" onClick={() => previewAction('reforge', gear.rank)}>{m.again}</button>}
+        </div>}
       </div>
     </dialog>
   </>;

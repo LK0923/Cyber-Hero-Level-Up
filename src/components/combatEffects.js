@@ -1,3 +1,5 @@
+import { armorPose } from '../data/equipment.js';
+
 // Phaser graphics share the scene clock and the 720 × 460 battle coordinates.
 // Each short-lived layer reuses a single path buffer, even for a shower of sparks.
 const TAU = Math.PI * 2;
@@ -221,37 +223,172 @@ export function bossStrike(scene, stage) {
   });
 }
 
-export function forge(scene, {x,y}, rank, mage, reveal) {
+// Armor is rebuilt bottom-to-top using two real sprites cropped at the same
+// scan line. Never show a clean suit to a player who is still carrying damage.
+export function forge(scene, gear, mage, equip) {
+  const rank = gear.rank;
   const color = (mage ? palettes.mage : palettes.knight)[rank-1];
-  layer(scene, 1170, (g,t) => {
-    g.setAlpha(Math.min(1,t*6,(1-t)*2.5));
-    glow(g,x,y-22,225,color);
-    orbit(g,x,y-24,102+65*Math.min(1,t*3),t*2.5,12,color);
-    for (let i=0; i<12; i++) {
-      const a = TAU*i/12-t*.5;
-      line(g,white,3,x+Math.cos(a)*90,y+Math.sin(a)*90,x+Math.cos(a)*228,y+Math.sin(a)*228,.32);
-    }
-  }, 6);
-  layer(scene, 630, (g,t) => {
-    const strength = Math.sin(Math.PI*t)**3;
-    for (let i=0; i<6; i++) {
-      const w = strength*(316-i*46);
-      g.fillStyle(i>2 ? white : color,.22*strength).fillRect(x-w/2,0,w,424);
-    }
-    g.lineStyle(5,color,1-t).strokeEllipse(x,420-t*337,310,51);
+  const pose = armorPose(gear);
+  const old = scene.player;
+  const front = scene.add.image(old.x,old.y,pose.pack,pose.frame).setFlipX(mage).setDepth(11);
+  const frame = front.frame.width;
+  const origin = {x:old.x, y:old.y};
+  const focus = {x:221, y:228};
+  const burst = scene.add.graphics().setDepth(24);
+  const back = scene.add.graphics().setDepth(7);
+  front.setAlpha(0);
+  const points = mage ? 6 : 8;
+  scene.tweens.addCounter({
+    from:0, to:1, duration:1440,
+    onUpdate: tween => {
+      const t = tween.getValue();
+      const a = Math.min(1, t*4.8, (1-t)*4);
+      const k = 1-(1-a)**3;
+      const x = origin.x+(focus.x-origin.x)*k, y = origin.y+(focus.y-origin.y)*k;
+      const size = 318+67*k;
+      const p = Math.max(0,Math.min(1,(t-.218)/.29));
+      const h = Math.round(frame * (1-p));
+      old.setPosition(x,y).setDisplaySize(size,size).setCrop(0,0,frame,h).setAlpha(h ? 1 : 0);
+      front.setPosition(x,y).setDisplaySize(size,size).setAlpha(p>0 ? 1 : 0).setCrop(0,h,frame,frame-h);
+      back.clear().setAlpha(a).fillStyle(0x070e28,.76).fillRect(0,0,720,460);
+      glow(back,x,y,235,color);
+      orbit(back,x,y,150+k*42, t*1.5,points*2,color);
+      for (let i=0;i<points*2;i++) {
+        const theta = TAU*i/(points*2)-t*1.2;
+        const dx = Math.cos(theta), dy = Math.sin(theta);
+        const r = 210+24*Math.sin(6*t+i*2);
+        line(back, i%2 ? white : color, 3, x+dx*175,y+dy*175,x+dx*r,y+dy*r,.66);
+        if (rank===4) line(back,white,6,x+dx*202,y+dy*202,x+dx*r*1.31,y+dy*r*1.31,.42);
+      }
+      // Split brass and crystal plates converge on the new armor.
+      burst.clear().setAlpha(a);
+      if (p<1) {
+        const edge = y + size*(.5-p);
+        for (let i=0;i<5;i++) {
+          burst.fillStyle(i===4 ? white : color,.12+i*.055)
+            .fillEllipse(x,edge,size*1.04,65-14*i);
+        }
+        for (let i=0;i<16;i++) {
+          const s = i%2 ? 1 : -1;
+          const step = (t*1.67+i*.124)%1;
+          const dx = s*(204-133*step);
+          const py = y+(i%8-3.5)*47*(1-step*.43);
+          const w = 21*(1-step*.65);
+          burst.fillStyle(i%3 ? color : 0xffcd66,.93-step*.5)
+            .fillTriangle(x+dx,py-14,x+dx-s*w,py,x+dx+s*w*.35,py+15);
+          line(burst,white,2,x+dx,py-14,x+dx-s*w,py,.76);
+          star(burst,x+((i*77)%335)-164,edge+(i%3-1)*9,5+i%8,white);
+        }
+      }
+    },
+    onComplete: () => {
+      front.destroy(); back.destroy(); burst.destroy();
+      old.setCrop();
+      equip();
+    },
   });
-  scene.time.delayedCall(310, () => {
-    reveal();
-    impact(scene,x,y-15,color);
-    scene.tweens.add({targets:scene.player,y:y-32,duration:315,yoyo:true,ease:'Sine.easeInOut'});
+  scene.time.delayedCall(680, () => {
+    impact(scene,focus.x,focus.y,color);
+    layer(scene,730,(g,t)=>{
+      g.setAlpha(1-t);
+      for(let i=0;i<25;i++){
+        const a=TAU*i/25;
+        const r=90+140*(1-(1-t)**2);
+        star(g,focus.x+Math.cos(a)*r,focus.y+Math.sin(a)*r-t*72,i%3?8:16,i%2?color:white);
+      }
+    },23);
   });
-  layer(scene, 1100, (g,t) => {
-    g.setAlpha(Math.min(1,(1-t)*2));
-    for (let i=0; i<24; i++) {
-      const a = TAU*i/24+t*.9;
-      const radius = 94+Math.sin(i*9)*38+t*67;
-      star(g,x+Math.cos(a)*radius,y+Math.sin(a)*radius+53-t*153,
-        3+Math.sin((t*4+i)*Math.PI)**2*10, i%3 ? white : color);
+}
+
+// First pin the demon's lock under a contracting seal. The fracture is made
+// of cropped pieces of the actual boss frame, each with a distinct trajectory.
+export function sealCore(scene, {x,y}, mage) {
+  const color = mage ? 0xffa4fc : 0x8ff6ff;
+  layer(scene,540,(g,t)=>{
+    const r=180-111*t;
+    glow(g,x,y,120*t,0xff4f74);
+    orbit(g,x,y,r,t*2.35,8,0xffb86a);
+    for(let i=0;i<7;i++){
+      const a=i*TAU/7;
+      let dx=x,dy=y;
+      for(let j=1;j<=5;j++){
+        const dist=35*j*t;
+        const tx=x+Math.cos(a+.13*Math.sin(i*6+j*9))*dist;
+        const ty=y+Math.sin(a+.13*Math.sin(i*6+j*9))*dist;
+        line(g,0xff4e37,7,dx,dy,tx,ty,.69);
+        line(g,white,2,dx,dy,tx,ty);
+        dx=tx;dy=ty;
+      }
     }
-  }, 22, 250);
+    for (const s of [-1,1]) {
+      const q=Math.min(1,Math.max(0,(t-(s>0?.24:.5))*3.5));
+      if (!q) continue;
+      line(g,color,15,x-174,y+s*149,x-174+348*q,y+s*(149-q*298),.69);
+      line(g,white,5,x-174,y+s*149,x-174+348*q,y+s*(149-q*298));
+    }
+  },22);
+}
+
+export function shatterCore(scene, {x,y}, mage) {
+  const enemy = scene.enemy;
+  const size = enemy.displayWidth;
+  const n = 7, width = enemy.frame.width/n;
+  const shards = [];
+  const color = mage ? 0xffbaff : 0x81ebff;
+  enemy.setAlpha(0);
+  for(let row=0;row<n;row++) for(let col=0;col<n;col++){
+    const u=(col+.5)/n,v=(row+.5)/n;
+    const i=row*n+col, angle=Math.atan2(v-.5,u-.5)+.28*Math.sin(i*3.83);
+    const shard=scene.add.image(x,y,'boss',3).setOrigin(u,v).setDisplaySize(size,size)
+      .setCrop(col*width,row*width,width,width).setDepth(9);
+    const speed=100+(i*67)%177;
+    shards.push({shard,x:x+(u-.5)*size,y:y+(v-.5)*size,
+      dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed-135,spin:Math.sin(i*2.43)*5});
+  }
+  scene.cameras.main.shake(190,.006);
+  scene.tweens.addCounter({from:0,to:1,duration:885,
+    onUpdate:tween=>{
+      const t=tween.getValue();
+      for(const f of shards) {
+        f.shard.setPosition(f.x+f.dx*t,f.y+f.dy*t+262*t*t)
+          .setRotation(f.spin*t).setAlpha(1-t*t).setDisplaySize(size*(1-t*.86),size*(1-t*.86));
+      }
+    },
+    onComplete:()=>shards.forEach(f=>f.shard.destroy()),
+  });
+  layer(scene,960,(g,t)=>{
+    const p=1-(1-t)**3;
+    g.setAlpha(1-t);
+    g.lineStyle(9*(1-t),color).strokeCircle(x,y,275*p);
+    g.lineStyle(3,white).strokeCircle(x,y,235*p);
+    glow(g,x,y,182*(1-t),0xffb651);
+    star(g,x,y,196*(1-t)**4,white);
+    for(let i=0;i<40;i++){
+      const angle=i*TAU/40,dist=(107+(i*37)%151)*p;
+      const px=x+Math.cos(angle)*dist,py=y+Math.sin(angle)*dist+134*t*t;
+      star(g,px,py,3+(i%5)*2,i%2?0xffad46:color);
+    }
+  },24);
+}
+
+export function claimCard(scene, gear, mage) {
+  const color = (mage ? palettes.mage : palettes.knight)[gear.rank-1];
+  // Sparks fly from the dropped card to the actual equipped hero.
+  const count = 5+gear.rank*2;
+  layer(scene,984,(g,t)=>{
+    const fade=Math.min(1,t*7,(1-t)*4);
+    g.setAlpha(fade);
+    orbit(g,535,181,80+55*Math.min(1,t*3),t*1.6,8,0xffcf64);
+    for(let i=0;i<count;i++){
+      const k=Math.max(0, Math.min(1,(t-i*.023)*1.33));
+      const x=535-350*k;
+      const y=181+88*k-Math.sin(Math.PI*k)*(64+i*7);
+      star(g,x,y,4+i%8,i%2?white:color);
+    }
+  },15);
+  layer(scene,760,(g,t)=>{
+    g.setAlpha(1-t);
+    g.lineStyle(5,color).strokeEllipse(178,410-260*t,250+45*t,44);
+    for(let i=0;i<11;i++)star(g,58+i*25,374-t*(90+i*17),7,(gear.damage && i%2)?0xffac60:color);
+  },18,530);
 }

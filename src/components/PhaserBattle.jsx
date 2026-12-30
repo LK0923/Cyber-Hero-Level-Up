@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import { armorPose, MAX_RANK, STREAK_SIZE } from '../data/equipment.js';
+import { combatSound } from '../data/combatSounds.js';
+import { missionCopy } from '../data/mission.js';
 import { gearCopy } from '../data/gearCopy.js';
 import { Figure, HeroFigure } from './Equipment.jsx';
 import { createBattleScene } from './combatScene.js';
 
-export default function PhaserBattle({ hero, level, before, gear, feedback, locale, onSfx, onPreviewEnd }) {
+export default function PhaserBattle({ hero, level, before, gear, feedback, locale, onSfx, onPreviewEnd, onReplay }) {
   const mount = useRef(null);
   const [scene, setScene] = useState(null);
+  const [phase, setPhase] = useState('idle');
+  const m = missionCopy(locale);
+  const final = level.isFinalBoss;
   const [failed, setFailed] = useState(false);
   const copy = gearCopy(locale);
   const promoted = gear.rank > before.rank;
@@ -41,7 +46,7 @@ export default function PhaserBattle({ hero, level, before, gear, feedback, loca
         loader: { imageLoadType: 'HTMLImageElement' },
         input: { keyboard: false, mouse: false, touch: false, gamepad: false },
         render: { antialias: true, roundPixels: true },
-        scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+        scale: { mode: Phaser.Scale.NONE },
       });
     });
     return () => {
@@ -54,29 +59,48 @@ export default function PhaserBattle({ hero, level, before, gear, feedback, loca
   useEffect(() => {
     if (!feedback) return;
     if (!failed && scene) {
-      scene.resolveTurn(feedback.correct, gear, () => onSfx('forge', gear.rank), onPreviewEnd);
-    } else if (failed && onPreviewEnd) {
+      scene.resolveTurn(feedback.correct, gear, onSfx, setPhase, onPreviewEnd);
+    } else if (failed) {
+      onSfx(promoted ? 'forge' : combatSound(level.id,hero.id,feedback.correct),gear.rank);
+      if (!onPreviewEnd) return;
       const id = setTimeout(onPreviewEnd, 1300);
       return () => clearTimeout(id);
     }
-  }, [scene, feedback, gear, failed, onSfx, onPreviewEnd]);
+  }, [scene, feedback, gear, failed, onSfx, onPreviewEnd, promoted, hero.id, level.id]);
 
   const label = !feedback ? level.boss : !feedback.correct
     ? copy.counters[level.id-1]
     : copy[hero.id+'Skills'][before.rank-1];
   const pose = armorPose(gear);
+  const collected = phase === 'loot' || phase === 'earned';
 
   return (
     <div className={`battle-canvas battle-${action} ${promoted ? 'promoting' : ''}`}
-      data-pose={pose.pack + ':' + pose.frame} data-enemy={level.id}>
+      data-phase={collected ? 'loot' : phase} data-pose={pose.pack + ':' + pose.frame} data-enemy={level.id}>
       <div className="battle-mount" ref={mount} hidden={failed} aria-hidden="true" />
       {(!scene || failed) && <>
         <HeroFigure hero={hero} gear={gear} className="standby-hero" />
         <Figure src={level.art} frame={feedback ? (feedback.correct ? 3 : 2) : 0} label={level.boss} className="standby-boss"/>
       </>}
-      <span className="battle-status-label" key={action}>{label}</span>
-      {promoted && <div className="ascension" aria-hidden="true">
+      <span className="battle-status-label" key={action+(collected ? 'loot' : phase)}>
+        {collected ? level.card.rarity + ' ✦ ' + (gear.damage ? m.recover : m.bonus) : label}
+      </span>
+      {final && phase !== 'shatter' && <span className="core-tag">{phase === 'forge' || collected ? m.clear : m.final}</span>}
+      {phase === 'earned' && onReplay &&
+        <button className="replay-turn circle-button" type="button" onClick={onReplay}
+          aria-label={m.replay} title={m.replay}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg>
+        </button>}
+      {phase==='shatter' && <div className="core-fallen" aria-hidden="true">
+        <span>✦</span><strong>{m.clear}</strong>
+      </div>}
+      {(phase==='forge' || (failed && promoted)) && <div className="ascension" aria-hidden="true">
         <span>{copy.upgrade}</span><strong>Lv.{gear.rank}</strong>
+        <b>{copy[hero.id][gear.rank-1]}</b>
+      </div>}
+      {collected && <div className="card-flight" aria-hidden="true">
+        <img data-skill={level.id} src={level.card.artByHero[hero.id]} alt=""/>
+        <i/>
       </div>}
     </div>
   );

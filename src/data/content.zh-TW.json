@@ -73,29 +73,29 @@
         "attackLine": "急件通知術！點下去就送你假登入頁豪華套餐！",
         "defeatedLine": "可惡，你居然先查寄件者和連結！"
       },
-      "question": "收到一封自稱公司 IT 的信，要求你立刻點連結重新登入帳號，否則帳號會被停用。你最安全的做法是？",
+      "question": "IT 來信催你登入，怎麼辦？",
       "options": [
         {
           "id": "A",
-          "text": "立刻點連結登入，因為信件寫得很緊急",
+          "text": "立刻點信中連結",
           "isCorrect": false,
           "feedback": "緊急感正是釣魚信常用招式，越急越要停一下。"
         },
         {
           "id": "B",
-          "text": "確認寄件者、滑鼠檢查連結，必要時從官方入口或 IT 管道查證",
+          "text": "從公司官網查證",
           "isCorrect": true,
           "feedback": "正確！先查證來源與連結，再從可信入口登入，能有效避開釣魚頁。"
         },
         {
           "id": "C",
-          "text": "把帳號密碼回覆給對方，請他幫忙處理",
+          "text": "回信附上帳號密碼",
           "isCorrect": false,
           "feedback": "帳號密碼不能透過信件回覆給任何人。"
         },
         {
           "id": "D",
-          "text": "轉寄給同事問問看，請大家一起點看看",
+          "text": "轉寄同事，請他試點",
           "isCorrect": false,
           "feedback": "可疑信件不要擴散，應回報或查證。"
         }
@@ -124,29 +124,29 @@
         "attackLine": "弱密碼裸奔衝撞！你的帳號防線快掉了！",
         "defeatedLine": "什麼？你用了長密碼還開 MFA？我先去穿件褲子！"
       },
-      "question": "以下哪一種密碼做法最安全？",
+      "question": "怎樣保護帳號最安全？",
       "options": [
         {
           "id": "A",
-          "text": "使用自己的生日加 1234，方便記憶",
+          "text": "生日後面加 1234",
           "isCorrect": false,
           "feedback": "生日、電話、連號都容易被猜中。"
         },
         {
           "id": "B",
-          "text": "所有系統都用同一組密碼，才不會忘記",
+          "text": "每個帳號用同一組密碼",
           "isCorrect": false,
           "feedback": "一組密碼外洩，其他系統就會一起失守。"
         },
         {
           "id": "C",
-          "text": "使用長且不重複的密碼，並啟用多因素認證",
+          "text": "各用長密碼，開多因素驗證",
           "isCorrect": true,
           "feedback": "正確！長密碼、不重複、搭配 MFA，是帳號防護基本功。"
         },
         {
           "id": "D",
-          "text": "把密碼貼在螢幕旁，避免忘記",
+          "text": "把密碼貼在螢幕旁",
           "isCorrect": false,
           "feedback": "便利貼是密碼的公開展覽，不建議。"
         }
@@ -175,29 +175,29 @@
         "attackLine": "未知裝置附身術！讓你的電腦自動開趴！",
         "defeatedLine": "你居然不亂插，還交給 IT 檢查！"
       },
-      "question": "在公司走廊撿到一個沒有標示的 USB 隨身碟，你應該怎麼做？",
+      "question": "撿到不明 USB，怎麼辦？",
       "options": [
         {
           "id": "A",
-          "text": "插到自己電腦看看裡面有什麼",
+          "text": "插上公司電腦查看",
           "isCorrect": false,
           "feedback": "不明 USB 可能含惡意程式，不要插入公司設備。"
         },
         {
           "id": "B",
-          "text": "拿回家插私人電腦，反正不是公司設備",
+          "text": "帶回家插私人電腦",
           "isCorrect": false,
           "feedback": "私人設備也可能被感染，並間接影響公司。"
         },
         {
           "id": "C",
-          "text": "交給 IT 或資安窗口處理，不自行插入",
+          "text": "不插入，交給 IT",
           "isCorrect": true,
           "feedback": "正確！不明裝置交由專責單位檢查。"
         },
         {
           "id": "D",
-          "text": "送給同事試用，看看誰需要",
+          "text": "送給同事試用",
           "isCorrect": false,
           "feedback": "可疑裝置不能轉送擴散。"
         }
@@ -226,29 +226,29 @@
         "attackLine": "冒充支援熱線！把信任感變成攻擊力！",
         "defeatedLine": "你竟然掛電話後改用官方管道回撥！太謹慎了吧！"
       },
-      "question": "有人來電自稱 IT，說要協助排除問題，要求你提供一次性驗證碼。你應該怎麼做？",
+      "question": "自稱 IT 的人要驗證碼，給嗎？",
       "options": [
         {
           "id": "A",
-          "text": "提供驗證碼，因為對方說自己是 IT",
+          "text": "對方說是 IT 就給",
           "isCorrect": false,
           "feedback": "驗證碼等同登入鑰匙，不可告訴他人。"
         },
         {
           "id": "B",
-          "text": "請對方稍等，改用公司公告的 IT 聯絡方式查證",
+          "text": "不給，另撥公司 IT 分機",
           "isCorrect": true,
           "feedback": "正確！使用官方管道查證身分，保護帳號安全。"
         },
         {
           "id": "C",
-          "text": "只要對方知道你的姓名，就代表是真的",
+          "text": "對方知道我的名字就給",
           "isCorrect": false,
           "feedback": "姓名、部門等資訊可能被蒐集，不足以證明身分。"
         },
         {
           "id": "D",
-          "text": "把手機簡訊截圖傳給對方比較快",
+          "text": "傳驗證碼截圖給他",
           "isCorrect": false,
           "feedback": "截圖也會洩漏驗證碼或敏感資訊。"
         }
@@ -277,29 +277,29 @@
         "attackLine": "倒數鎖鏈加密術！三、二、一，資料變人質！",
         "defeatedLine": "你居然先斷網、通報、保留現場，我的擴散被切斷了！"
       },
-      "question": "如果你懷疑電腦中了勒索病毒，看到檔案大量被加密，第一時間最適合怎麼做？",
+      "question": "檔案遭勒索加密，先做什麼？",
       "options": [
         {
           "id": "A",
-          "text": "繼續操作，把重要檔案趕快打開確認",
+          "text": "繼續開檔查看",
           "isCorrect": false,
           "feedback": "繼續操作可能讓加密或擴散更嚴重。"
         },
         {
           "id": "B",
-          "text": "立即斷開網路並通報 IT 或資安窗口",
+          "text": "斷開網路，立即通報 IT",
           "isCorrect": true,
           "feedback": "正確！先降低擴散風險，再交由專責單位處理。"
         },
         {
           "id": "C",
-          "text": "自行付贖金，讓事情趕快結束",
+          "text": "立刻支付贖金",
           "isCorrect": false,
           "feedback": "付贖金不保證恢復，也可能助長攻擊。"
         },
         {
           "id": "D",
-          "text": "把可疑檔案寄給同事請他幫忙測試",
+          "text": "寄檔案給同事測試",
           "isCorrect": false,
           "feedback": "不要把可能感染的檔案傳給他人。"
         }
@@ -328,29 +328,29 @@
         "attackLine": "假優惠掃碼術！看起來像好康，其實是陷阱！",
         "defeatedLine": "你居然檢查網址和來源，還不掃陌生貼紙！"
       },
-      "question": "在茶水間看到一張陌生 QR Code 貼紙，寫著「公司員工免費領禮券」。你應該怎麼做？",
+      "question": "掃碼送禮券，該先做什麼？",
       "options": [
         {
           "id": "A",
-          "text": "立刻掃描，免費的最香",
+          "text": "馬上掃碼領取",
           "isCorrect": false,
           "feedback": "陌生 QR Code 可能導向釣魚網站或惡意連結。"
         },
         {
           "id": "B",
-          "text": "掃描後如果要登入，再輸入帳密",
+          "text": "掃碼後輸入帳密",
           "isCorrect": false,
           "feedback": "不明來源要求登入更要提高警覺。"
         },
         {
           "id": "C",
-          "text": "確認是否為公司正式公告，掃碼前檢查連結網址",
+          "text": "先查官方公告和網址",
           "isCorrect": true,
           "feedback": "正確！先確認來源與網址，不被假優惠帶走。"
         },
         {
           "id": "D",
-          "text": "拍照傳到群組，請大家一起領",
+          "text": "拍照傳到群組揪人領",
           "isCorrect": false,
           "feedback": "未確認前不要幫可疑連結擴散。"
         }
@@ -379,29 +379,29 @@
         "attackLine": "等等再說光線！讓漏洞住進你的系統沙發！",
         "defeatedLine": "你居然安排時間完成更新，我的漏洞沙發被搬走了！"
       },
-      "question": "系統跳出安全更新通知，但你正在忙。比較好的做法是？",
+      "question": "忙到一半有安全更新，怎麼辦？",
       "options": [
         {
           "id": "A",
-          "text": "永遠按稍後，反正電腦還能用",
+          "text": "每次都按稍後",
           "isCorrect": false,
           "feedback": "長期延後安全更新會讓已知漏洞持續暴露。"
         },
         {
           "id": "B",
-          "text": "找合適時間完成更新，必要時依公司規範重開機",
+          "text": "儘快安排更新並依規重啟",
           "isCorrect": true,
           "feedback": "正確！安全更新是修補已知漏洞的重要方式。"
         },
         {
           "id": "C",
-          "text": "關掉更新功能，避免被打擾",
+          "text": "直接關閉自動更新",
           "isCorrect": false,
           "feedback": "關閉更新會讓風險累積。"
         },
         {
           "id": "D",
-          "text": "到網路上找不明更新檔自行安裝",
+          "text": "上網找來路不明的更新檔",
           "isCorrect": false,
           "feedback": "更新應使用官方或公司核准管道。"
         }
@@ -430,29 +430,29 @@
         "attackLine": "萬能鑰匙亂揮術！資料門通通打開！",
         "defeatedLine": "最小權限？定期檢查？我的皇冠縮水了！"
       },
-      "question": "同仁因短期專案需要某系統較高權限，專案結束後應怎麼處理？",
+      "question": "專案結束，臨時權限怎麼辦？",
       "options": [
         {
           "id": "A",
-          "text": "保留高權限，之後可能還會用到",
+          "text": "保留權限以備不時之需",
           "isCorrect": false,
           "feedback": "不必要的高權限會增加帳號被濫用的風險。"
         },
         {
           "id": "B",
-          "text": "依流程移除或調回必要權限",
+          "text": "依流程撤銷多餘權限",
           "isCorrect": true,
           "feedback": "正確！權限應符合最小權限原則。"
         },
         {
           "id": "C",
-          "text": "把帳號借給其他專案成員使用",
+          "text": "把帳號借給其他成員",
           "isCorrect": false,
           "feedback": "帳號不可共用，操作責任也會混亂。"
         },
         {
           "id": "D",
-          "text": "把權限截圖留在群組，方便大家知道",
+          "text": "截圖貼到群組",
           "isCorrect": false,
           "feedback": "權限資訊也可能是敏感資訊，不應任意公開。"
         }
@@ -481,29 +481,29 @@
         "attackLine": "公開連結水龍捲！資料咻一下流到天邊！",
         "defeatedLine": "你居然限制對象、設定期限，還檢查分享權限！"
       },
-      "question": "你要把含內部資訊的雲端文件分享給專案成員，最合適的做法是？",
+      "question": "雲端內部文件該怎麼分享？",
       "options": [
         {
           "id": "A",
-          "text": "設定成知道連結的任何人都能檢視",
+          "text": "有連結的人都能看",
           "isCorrect": false,
           "feedback": "公開連結容易被轉傳，造成資料外洩。"
         },
         {
           "id": "B",
-          "text": "只分享給必要成員，設定合適權限並定期檢查",
+          "text": "只授必要權限並定期檢查",
           "isCorrect": true,
           "feedback": "正確！限制對象、權限與期限，可降低外洩風險。"
         },
         {
           "id": "C",
-          "text": "把文件下載後丟到公開聊天室",
+          "text": "下載後貼到公開聊天室",
           "isCorrect": false,
           "feedback": "內部資料不應放到未核准或公開渠道。"
         },
         {
           "id": "D",
-          "text": "權限全部給編輯，大家比較方便",
+          "text": "開放所有人編輯",
           "isCorrect": false,
           "feedback": "編輯權限應限縮給真正需要的人。"
         }
@@ -532,29 +532,29 @@
         "attackLine": "暗黑資安混合連擊！每個小疏忽都會變大麻煩！",
         "defeatedLine": "你把查證、更新、權限、備份全都升級了？這不公平！"
       },
-      "question": "下列哪一組日常習慣最能整體降低資安風險？",
+      "question": "哪組習慣最能降低風險？",
       "options": [
         {
           "id": "A",
-          "text": "看到連結就點、密碼共用、更新先略過",
+          "text": "隨手點連結、共用密碼",
           "isCorrect": false,
           "feedback": "這是暗黑勒索魔王最愛的豪華套餐。"
         },
         {
           "id": "B",
-          "text": "只要裝防毒，其他都不用管",
+          "text": "裝好防毒就夠了",
           "isCorrect": false,
           "feedback": "防毒只是其中一層，仍需良好使用習慣。"
         },
         {
           "id": "C",
-          "text": "可疑先查證、密碼不重複、定期更新、權限最小化、異常立即通報",
+          "text": "先查證、勤更新、異常通報",
           "isCorrect": true,
           "feedback": "正確！多層防護加上即時通報，就是持續升級的核心。"
         },
         {
           "id": "D",
-          "text": "遇到問題先自己解決，不要打擾 IT",
+          "text": "遇到異常自己處理就好",
           "isCorrect": false,
           "feedback": "資安異常要及早通報，越晚處理影響可能越大。"
         }

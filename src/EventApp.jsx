@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Home, HeroSelect, Battle, PracticeReport } from './App.jsx';
+import { PracticeReport } from './components/Rewards.jsx';
+import { Home, HeroSelect, Battle } from './App.jsx';
 import { useQuest, views } from './hooks/useQuest.js';
 import { BossGuide } from './components/BossGuide.jsx';
 import { GearPanel, HeroFigure } from './components/Equipment.jsx';
@@ -57,7 +58,7 @@ function EventApp() {
   const {
     view, setView, heroes, hero, levels, answers, feedback, cards, score, levelIndex, currentLevel, setLevelIndex,
     difficulty, setDifficulty, gear, audio, uiCopy, storyBeats, damageStates, chooseHero: selectHero,
-    answerQuestion, continueAfterFeedback, resetRun, retryMissed,
+    answerQuestion, continueAfterFeedback, resetRun, retryMissed, reviewed,
   } = useQuest(player.locale);
 
   const effectiveFinishedAt = finishedAt || Date.now();
@@ -284,7 +285,7 @@ function EventApp() {
           />
         )}
         {view === views.REPORT && (
-          <PracticeReport onSfx={audio.playSfx} gear={gear} states={damageStates} levels={levels} hero={hero} answers={answers} locale={player.locale}
+          <PracticeReport audio={audio} reviewed={reviewed} onSfx={audio.playSfx} gear={gear} states={damageStates} levels={levels} hero={hero} answers={answers} locale={player.locale}
             onRetry={retryMissed} onReplay={() => startGame(true)} onExit={exitDemo} />
         )}
         {view === views.RESULT && (

@@ -1,5 +1,7 @@
 import { armorPose } from '../data/equipment.js';
-import { bossStrike, heroStrike, forge, impact, smoke } from './combatEffects.js';
+import { combatSound } from '../data/combatSounds.js';
+import { turnPlan } from '../data/rewards.js';
+import { bossStrike, heroStrike, forge, impact, smoke, sealCore, shatterCore, claimCard } from './combatEffects.js';
 
 // All animation events live on the scene clock, so backgrounding or leaving
 // the stage cannot dispatch the old hit or promotion into another encounter.
@@ -64,19 +66,25 @@ export function createBattleScene(Phaser, { heroId, stage, textures, entry, read
       this.player.setTexture('moves',frame).setFlipX(false).setDisplaySize(330,330);
     }
 
-    resolveTurn(correct, gear, onUpgrade, onPreviewEnd) {
+    resolveTurn(correct, gear, sound, phase, onPreviewEnd) {
       if (this.resolved) return;
       this.resolved = true;
+      phase('cast');
+      sound(combatSound(stage,heroId,correct),entry.rank);
+      const preview = Boolean(onPreviewEnd);
+      const promoted = gear.rank > entry.rank;
+      const plan = turnPlan(stage,correct,promoted,preview);
       this.tweens.killTweensOf([this.player,this.enemy]);
       this.enemy.setPosition(ENEMY.x,ENEMY.y);
       this.player.setPosition(HERO.x,HERO.y);
       if (onPreviewEnd) {
         // Slow the guide slightly so the wind-up and the impact are readable.
         this.time.timeScale = this.tweens.timeScale = .76;
-        this.time.delayedCall(1500, () => {
+        this.time.delayedCall(final && correct ? 2000 : 1500, () => {
           this.resolved = false;
           this.wear(entry);
           this.enemy.setFrame(0).setAlpha(1).setPosition(ENEMY.x, ENEMY.y);
+          phase('idle');
           onPreviewEnd();
         });
       }
@@ -86,16 +94,55 @@ export function createBattleScene(Phaser, { heroId, stage, textures, entry, read
           this.pose(1);
           return;
         }
-        if (gear.rank > entry.rank) onUpgrade();
+        if (promoted) sound('forge',gear.rank);
+        if (!correct) sound('armor',gear.damage);
+        if (final && correct) this.enemy.setAlpha(0);
+        if (!preview && correct) phase('loot');
         this.wear(gear);
         return;
       }
-      if (correct) this.attack(gear, onUpgrade);
-      else this.counter(gear);
+      if (!correct) {
+        this.counter(gear,sound);
+        return;
+      }
+      this.attack();
+      if (final) {
+        this.time.delayedCall(310, () => sealCore(this, ENEMY, mage));
+        this.time.delayedCall(plan.shatter ?? 850, () => {
+          sound('shatter');
+          phase('shatter');
+          shatterCore(this, ENEMY, mage);
+        });
+      }
+      this.time.delayedCall(590, () => {
+        if (entry.damage || (promoted && !final)) this.wear(entry);
+        else this.pose(3);
+      });
+      if (preview) return;
+
+      if (plan.forge) {
+        this.time.delayedCall(plan.forge, () => {
+          this.wear(entry);
+          this.enemy.setAlpha(final ? 0 : .3);
+          sound('forge',gear.rank);
+          phase('forge');
+          forge(this,gear,mage,() => this.wear(gear));
+        });
+      }
+      this.time.delayedCall(plan.loot, () => {
+        if (promoted || gear.damage) this.wear(gear);
+        phase('loot');
+        sound('loot-'+heroId,gear.rank);
+        claimCard(this,gear,mage);
+        if (!final) this.tweens.add({targets:this.enemy, alpha:.12, duration:320});
+        this.time.delayedCall(1150, () => {
+          this.wear(gear);
+          phase('earned');
+        });
+      });
     }
 
-    attack(gear, onUpgrade) {
-      const upgrade = gear.rank > entry.rank;
+    attack() {
       this.pose(0);
       this.tweens.add({targets:this.player, x:160, y:292, duration:135, ease:'Quad.easeOut'});
       this.time.delayedCall(140, () => {
@@ -113,19 +160,9 @@ export function createBattleScene(Phaser, { heroId, stage, textures, entry, read
       this.time.delayedCall(405, () => {
         this.tweens.add({targets:this.player,x:HERO.x,y:HERO.y,duration:180,ease:'Cubic.easeOut'});
       });
-      this.time.delayedCall(590, () => {
-        if (upgrade) {
-          this.wear(entry);
-          onUpgrade();
-          forge(this, HERO, gear.rank, mage, () => this.wear(gear));
-        } else if (!gear.damage) {
-          this.pose(3);
-          this.time.delayedCall(790, () => this.wear(gear));
-        } else this.wear(gear);
-      });
     }
 
-    counter(gear) {
+    counter(gear,sound) {
       this.enemy.setFrame(1);
       this.tweens.add({targets:this.enemy, x:ENEMY.x+10,y:ENEMY.y-11,duration:160,ease:'Quad.easeOut'});
       this.time.delayedCall(165, () => {
@@ -135,6 +172,7 @@ export function createBattleScene(Phaser, { heroId, stage, textures, entry, read
         bossStrike(this,stage);
       });
       this.time.delayedCall(375, () => {
+        sound('armor',gear.damage);
         this.pose(2);
         impact(this, HERO.x+48,HERO.y,0xff8e62);
         this.cameras.main.shake(120,0.005);

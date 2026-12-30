@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { getGameContent } from '../data/gameContent.js';
 import { gearCopy } from '../data/gearCopy.js';
-import { combatSound } from '../data/combatSounds.js';
 import { Figure } from './Equipment.jsx';
 
 const PreviewBattle = lazy(() => import('./PhaserBattle.jsx'));
@@ -14,6 +13,7 @@ export function BossGuide({ locale, onSfx, hero, gear }) {
   const m = gearCopy(locale);
   return <>
     <button className="open-guide" type="button" aria-haspopup="dialog" onClick={() => {
+      onSfx('card');
       setOpen(true);
       dialog.current.showModal();
       dialog.current.scrollTop = 0;
@@ -54,12 +54,12 @@ function Training({ locale, onSfx, worn, selected }) {
 
   function play(correct) {
     if (feedback) return;
-    onSfx(combatSound(level.id, heroId, correct));
     setFeedback({ correct });
     setLine(correct ? level.defeatedLine : level.attackLine);
   }
 
   function switchActor() {
+    onSfx('click');
     reset();
     setLine(null);
   }

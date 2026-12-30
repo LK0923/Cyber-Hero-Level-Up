@@ -27,19 +27,19 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  const home = request.mode === 'navigate' && ['/', '/index.html'].includes(url.pathname);
+  const home = request.mode === 'navigate' && ['/', '/index.html', '/play'].includes(url.pathname);
   if (!home && !urls.has(request.url)) return;
   event.respondWith(caches.open(version).then(async cache =>
     (await cache.match(home ? '/' : request, { ignoreVary: true })) || fetch(request)));
 });
 
 self.addEventListener('message', event => {
-  if (event.data !== 'check-forge' || !event.ports[0]) return;
+  if (event.data !== 'check-pulse' || !event.ports[0]) return;
   event.waitUntil((async () => {
     const cache = await caches.open(version);
     const stored = new Set((await cache.keys()).map(request => request.url));
     if ([...urls].every(url => stored.has(url))) {
-      event.ports[0].postMessage('forge-ready');
+      event.ports[0].postMessage('pulse-ready');
     }
   })());
 });

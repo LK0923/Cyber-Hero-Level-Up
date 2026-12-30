@@ -4,6 +4,8 @@ import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
+import { audioFiles } from '../src/data/combatSounds.js';
+
 const dist = 'dist';
 const read = path => readFileSync(join(dist, path));
 const worker = read('sw.js').toString();
@@ -13,6 +15,7 @@ const actual = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter(file => !file.isDirectory())
   .map(file => join(file.parentPath, file.name).slice(dist.length + 1).replaceAll('\\', '/'));
 assert.deepEqual(new Set(actual), expected, 'Extra or missing files in Hosting directory');
+assert.deepEqual(files.filter(p => p.startsWith('/audio/')).sort(), audioFiles.map(name => '/audio/' + name).sort());
 assert.equal(files.filter(p => p.startsWith('/assets/forge-')).length, 28);
 assert.equal(files.filter(p => p.startsWith('/assets/card_')).length, 20);
 const publicText = actual.filter(p => /\.(html|css|js|webmanifest)$/.test(p)).map(p => read(p).toString()).join('\n');

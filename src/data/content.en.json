@@ -73,29 +73,29 @@
         "attackLine": "Urgent Notification Spell! Click and receive a fake login page deluxe set!",
         "defeatedLine": "Damn it, you actually checked the sender and links first!"
       },
-      "question": "You receive an email claiming to be from Company IT, demanding you immediately click a link to re-login, otherwise your account will be suspended. What is the safest action?",
+      "question": "Urgent login link. Now what?",
       "options": [
         {
           "id": "A",
-          "text": "Login immediately via the link, because the email seems urgent",
+          "text": "Use the link at once",
           "isCorrect": false,
           "feedback": "Urgency is a common trick in phishing; pause when it's urgent."
         },
         {
           "id": "B",
-          "text": "Verify the sender, hover to check links, and verify via official IT channels if needed",
+          "text": "Verify via the IT portal",
           "isCorrect": true,
           "feedback": "Correct! Verifying source and links first blocks phishing pages."
         },
         {
           "id": "C",
-          "text": "Reply to the email with your username and password, asking them to handle it",
+          "text": "Reply with my password",
           "isCorrect": false,
           "feedback": "Credentials should never be sent via email to anyone."
         },
         {
           "id": "D",
-          "text": "Forward it to colleagues to see if they can click it",
+          "text": "Ask a coworker to click",
           "isCorrect": false,
           "feedback": "Do not spread suspicious emails. Report or verify instead."
         }
@@ -124,29 +124,29 @@
         "attackLine": "Weak Password Streaker Charge! Your account defense is dropping!",
         "defeatedLine": "What? You used a long password and enabled MFA? Let me put on some pants first!"
       },
-      "question": "Which of the following password practices is the safest?",
+      "question": "How do you secure logins?",
       "options": [
         {
           "id": "A",
-          "text": "Use your birthday plus 1234 for easy memory",
+          "text": "Birthday plus 1234",
           "isCorrect": false,
           "feedback": "Birthdays, phone numbers, and sequential keys are easily guessed."
         },
         {
           "id": "B",
-          "text": "Use the same password for all systems so you won't forget",
+          "text": "Reuse one password",
           "isCorrect": false,
           "feedback": "If one password leaks, all other systems fall together."
         },
         {
           "id": "C",
-          "text": "Use long, unique passwords and enable Multi-Factor Authentication (MFA)",
+          "text": "Long unique passwords + MFA",
           "isCorrect": true,
           "feedback": "Correct! Long, unique passwords with MFA are key to account safety."
         },
         {
           "id": "D",
-          "text": "Post your password on a sticky note next to your monitor",
+          "text": "Post it by my monitor",
           "isCorrect": false,
           "feedback": "Sticky notes are public exhibitions for passwords. Not recommended."
         }
@@ -175,29 +175,29 @@
         "attackLine": "Unknown Device Possession! Let your computer start partying!",
         "defeatedLine": "You actually didn't plug it in and handed it to IT!?"
       },
-      "question": "You find an unlabeled USB flash drive in the hallway. What should you do?",
+      "question": "Found a USB. Now what?",
       "options": [
         {
           "id": "A",
-          "text": "Plug it into your computer to see what's inside",
+          "text": "Plug it in at work",
           "isCorrect": false,
           "feedback": "Unknown USBs may contain malware. Do not insert into company devices."
         },
         {
           "id": "B",
-          "text": "Take it home and plug it into your personal PC",
+          "text": "Try it on my home PC",
           "isCorrect": false,
           "feedback": "Personal devices can also get infected and affect the company indirectly."
         },
         {
           "id": "C",
-          "text": "Hand it over to IT or security officers; do not insert it yourself",
+          "text": "Don’t plug it in. Tell IT",
           "isCorrect": true,
           "feedback": "Correct! Leave unknown devices to specialized units to check."
         },
         {
           "id": "D",
-          "text": "Give it to a colleague who might need it",
+          "text": "Let a colleague use it",
           "isCorrect": false,
           "feedback": "Suspicious devices must not be passed around."
         }
@@ -226,29 +226,29 @@
         "attackLine": "Impersonate Support Line! Turn trust into offensive power!",
         "defeatedLine": "You actually hung up and called back via official lines! Overly cautious!"
       },
-      "question": "Someone calls claiming to be IT, says they are troubleshooting, and asks for your one-time password (OTP). What should you do?",
+      "question": "“IT” asks for your code. OK?",
       "options": [
         {
           "id": "A",
-          "text": "Provide the code, since they claim to be IT",
+          "text": "Give it to the caller",
           "isCorrect": false,
           "feedback": "OTPs are login keys. Never tell anyone."
         },
         {
           "id": "B",
-          "text": "Ask them to wait, and verify via official IT contact channels",
+          "text": "Refuse and call IT directly",
           "isCorrect": true,
           "feedback": "Correct! Use official channels to verify identity, securing your account."
         },
         {
           "id": "C",
-          "text": "As long as they know your name, they must be real IT",
+          "text": "Trust them if they know me",
           "isCorrect": false,
           "feedback": "Names and departments can be easily collected; they don't verify identity."
         },
         {
           "id": "D",
-          "text": "Screenshot the SMS code and send it to them",
+          "text": "Send a screenshot",
           "isCorrect": false,
           "feedback": "Screenshots can also leak OTPs or sensitive info."
         }
@@ -277,29 +277,29 @@
         "attackLine": "Countdown Chain Encryption! 3, 2, 1, your data is hostage!",
         "defeatedLine": "You actually disconnected from the network, reported, and left it alone! Spreading cut off!"
       },
-      "question": "If you suspect your computer is infected with ransomware and files are encrypting rapidly, what is the best first step?",
+      "question": "Ransomware! First step?",
       "options": [
         {
           "id": "A",
-          "text": "Continue working and quickly open key files to confirm",
+          "text": "Open files to check",
           "isCorrect": false,
           "feedback": "Continuing operations might worsen encryption or spread."
         },
         {
           "id": "B",
-          "text": "Disconnect from the network immediately and report to IT or security officers",
+          "text": "Go offline and alert IT",
           "isCorrect": true,
           "feedback": "Correct! Contain the spread first, then let specialized teams handle it."
         },
         {
           "id": "C",
-          "text": "Pay the ransom yourself to get it over with",
+          "text": "Pay the ransom",
           "isCorrect": false,
           "feedback": "Paying doesn't guarantee recovery and funds future attacks."
         },
         {
           "id": "D",
-          "text": "Email the suspicious file to a colleague to help you test",
+          "text": "Email a sample to a peer",
           "isCorrect": false,
           "feedback": "Do not share files that might be infected."
         }
@@ -328,29 +328,29 @@
         "attackLine": "Fake Coupon QR Spell! Looks like a deal, actually a trap!",
         "defeatedLine": "You actually checked the link and source, and refused to scan random stickers!"
       },
-      "question": "You see a random QR code sticker in the breakroom saying 'Free vouchers for company employees'. What should you do?",
+      "question": "A QR code for a free gift?",
       "options": [
         {
           "id": "A",
-          "text": "Scan it immediately; free stuff is the best",
+          "text": "Scan it now",
           "isCorrect": false,
           "feedback": "Unknown QR codes may lead to phishing or malware links."
         },
         {
           "id": "B",
-          "text": "Scan it, and only enter credentials if asked to log in",
+          "text": "Scan and enter my login",
           "isCorrect": false,
           "feedback": "Be highly vigilant when asked to login from unknown sources."
         },
         {
           "id": "C",
-          "text": "Confirm if there's an official announcement, and inspect the URL before scanning",
+          "text": "Check the offer and URL",
           "isCorrect": true,
           "feedback": "Correct! Check source and URL first; don't fall for fake promotions."
         },
         {
           "id": "D",
-          "text": "Take a photo and send it to the group chat so everyone can get it",
+          "text": "Share it in group chat",
           "isCorrect": false,
           "feedback": "Do not help spread suspicious links before verification."
         }
@@ -379,29 +379,29 @@
         "attackLine": "Wait-for-later Ray! Let vulnerabilities sit on your system couch!",
         "defeatedLine": "You actually scheduled time for updates! My couch is gone!"
       },
-      "question": "A security update notification pops up, but you are busy. What is the best practice?",
+      "question": "Busy now. When to update?",
       "options": [
         {
           "id": "A",
-          "text": "Always click 'remind me later'; as long as it works, it's fine",
+          "text": "Keep postponing",
           "isCorrect": false,
           "feedback": "Delaying updates keeps known vulnerabilities exposed."
         },
         {
           "id": "B",
-          "text": "Find a suitable time to update, restarting if required by company rules",
+          "text": "Schedule it soon",
           "isCorrect": true,
           "feedback": "Correct! Security updates patch critical known vulnerabilities."
         },
         {
           "id": "C",
-          "text": "Disable updates entirely to avoid interruptions",
+          "text": "Disable updates",
           "isCorrect": false,
           "feedback": "Disabling updates allows risks to accumulate."
         },
         {
           "id": "D",
-          "text": "Find third-party updates on the internet and install them yourself",
+          "text": "Try an unofficial patch",
           "isCorrect": false,
           "feedback": "Updates must come from official or company-approved channels."
         }
@@ -430,29 +430,29 @@
         "attackLine": "Master Key Flail! Open all the data doors!",
         "defeatedLine": "Least privilege? Periodic review? My crown is shrinking!"
       },
-      "question": "A colleague needed higher access temporarily for a short-term project. What should be done when the project ends?",
+      "question": "Keep access after a project?",
       "options": [
         {
           "id": "A",
-          "text": "Keep the privilege, since they might need it again later",
+          "text": "Keep it for later",
           "isCorrect": false,
           "feedback": "Keeping unnecessary high access increases compromise risks."
         },
         {
           "id": "B",
-          "text": "Remove or adjust back to necessary access via standard processes",
+          "text": "Revoke excess access",
           "isCorrect": true,
           "feedback": "Correct! Access should follow the principle of least privilege."
         },
         {
           "id": "C",
-          "text": "Lend the account to other project members who need access",
+          "text": "Lend out my account",
           "isCorrect": false,
           "feedback": "Accounts should not be shared; accountability is compromised."
         },
         {
           "id": "D",
-          "text": "Screenshot the access details and leave it in the group chat",
+          "text": "Post access details in chat",
           "isCorrect": false,
           "feedback": "Access details can be sensitive; do not share them arbitrarily."
         }
@@ -481,29 +481,29 @@
         "attackLine": "Public Link Waterspout! Data streams to the horizon!",
         "defeatedLine": "You restricted sharing, set expiration, and reviewed permissions!?"
       },
-      "question": "You need to share a cloud document containing internal info with project members. What is the most appropriate method?",
+      "question": "How to share a work file?",
       "options": [
         {
           "id": "A",
-          "text": "Set sharing to 'anyone with the link can view'",
+          "text": "Let anyone with a link in",
           "isCorrect": false,
           "feedback": "Public links are easily forwarded, leading to data leaks."
         },
         {
           "id": "B",
-          "text": "Share only with necessary members, set appropriate permissions, and review regularly",
+          "text": "Limit access and review it",
           "isCorrect": true,
           "feedback": "Correct! Limiting audience, permissions, and duration reduces leak risk."
         },
         {
           "id": "C",
-          "text": "Download the file and dump it into a public chatroom",
+          "text": "Post it in a public chat",
           "isCorrect": false,
           "feedback": "Internal data should not be posted on unapproved or public channels."
         },
         {
           "id": "D",
-          "text": "Give editor permissions to everyone for convenience",
+          "text": "Let everyone edit",
           "isCorrect": false,
           "feedback": "Editor rights should be restricted to those who truly need it."
         }
@@ -532,29 +532,29 @@
         "attackLine": "Dark Cyber Hybrid Attack! Small slip-ups become major troubles!",
         "defeatedLine": "You upgraded verification, updates, privilege, and backup? Unfair!"
       },
-      "question": "Which of the following daily habits overall reduces cyber security risks the most?",
+      "question": "Which habits cut risk?",
       "options": [
         {
           "id": "A",
-          "text": "Clicking any link, reusing passwords, and skipping updates",
+          "text": "Click links, reuse logins",
           "isCorrect": false,
           "feedback": "This is the Overlord's favorite deluxe combo meal."
         },
         {
           "id": "B",
-          "text": "Just installing antivirus and ignoring everything else",
+          "text": "Rely on antivirus alone",
           "isCorrect": false,
           "feedback": "Antivirus is just one layer; good user habits are still vital."
         },
         {
           "id": "C",
-          "text": "Verifying suspicious items, unique passwords, regular updates, least privilege, and immediate reporting",
+          "text": "Verify, update and report",
           "isCorrect": true,
           "feedback": "Correct! Multi-layered defense plus quick reporting is the core of level up."
         },
         {
           "id": "D",
-          "text": "Trying to solve anomalies yourself first so you don't bother IT",
+          "text": "Handle issues alone",
           "isCorrect": false,
           "feedback": "Anomalies must be reported early; delaying worsens the impact."
         }

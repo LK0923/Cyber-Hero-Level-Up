@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles.css';
 import './forge.css';
+import './play.css';
 
 // The production bundle cannot reach event forms, admin or Firebase services.
 const Root = import.meta.env.MODE === 'event' ? lazy(() => import('./EventApp.jsx')) : App;

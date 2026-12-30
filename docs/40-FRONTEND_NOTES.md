@@ -1,5 +1,11 @@
 # Frontend 遊戲開發紀錄
 
+## 2026.12.30-pulse
+
+[十關試玩更新](RELEASE-2026-12-30-pulse.md)使用 `play.css` 管理動態視窗高度、瀏海與底部安全距離。小螢幕把解析、裝備破損及圖鑑收進對話框。四語題庫保留選項 ID 與詳解。戰鬥動畫用 Phaser 場景時鐘同步聲音與換裝。按重播只重建場景，沿用當題作答前後的裝備。獎章與音效都由 `rewards.js` 選出，補練全對和首輪全對分開判斷。
+
+`useGameAudio.js` 負責第一次操作解鎖、背景暫停、恢復和偏好。音樂與音效的音量分開儲存。`gameMixer.js` 只長期保留目前的配樂及取樣庫，關卡切換會停止未播完的舊音效。調整 `public/audio/effects.wav` 需同步更新 `combatSounds.js` 的秒數表，並檢查重疊、尾音與升階時序。
+
 ## 2026.12.30-forge
 
 [十關試玩版](RELEASE-2026-12-30.md)以 `App.jsx` 為公開入口，`EventApp.jsx` 只在活動模式使用。`useQuest` 共用答題、連勝、補練及資源預載。`equipment.js` 將等級和破損分開計算。戰鬥、裝備面板和結算使用相同姿勢映射。每關以 Phaser Canvas 2D 與 HTMLImageElement 載入圖集，降低長時間遊玩時的 WebGL 資源占用。歷史紀錄所述的舊角色與破損圖已由新圖集取代。

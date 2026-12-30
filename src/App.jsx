@@ -4,8 +4,11 @@ import { BossGuide } from './components/BossGuide.jsx';
 import { Figure, GearPanel, HeroFigure } from './components/Equipment.jsx';
 import { equipmentForRun } from './data/equipment.js';
 import { gearCopy } from './data/gearCopy.js';
-import { practiceIds, keepWins } from './data/practice.js';
+import { practiceIds } from './data/practice.js';
 import { missionCopy } from './data/mission.js';
+
+import { PracticeReport } from './components/Rewards.jsx';
+import { SoundControls, HomeButton, Explanation } from './components/GameControls.jsx';
 
 const PhaserBattle = lazy(preloadPhaserBattle);
 
@@ -43,7 +46,7 @@ export default function App() {
   const {
     view, setView, heroes, hero, levels, answers, feedback, score, levelIndex, currentLevel,
     difficulty, setDifficulty, gear, audio, uiCopy, damageStates, chooseHero,
-    answerQuestion, continueAfterFeedback, resetRun, retryMissed,
+    answerQuestion, continueAfterFeedback, resetRun, retryMissed, reviewed,
   } = useQuest(player.locale);
 
   function start() {
@@ -57,7 +60,7 @@ export default function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell trial-shell" lang={player.locale}>
       <div className={`phone-frame ${gear.damage >= 3 && view === views.BATTLE ? 'critical-pulse-active' : ''}`}>
         {view === views.HOME && <Home player={player} setPlayer={setPlayer} uiCopy={uiCopy}
           difficulty={difficulty} setDifficulty={setDifficulty} audio={audio} onDemo={start} />}
@@ -68,7 +71,7 @@ export default function App() {
           difficulty={difficulty} score={score} gear={gear} damageStates={damageStates} feedback={feedback}
           audio={audio} onExit={home} answers={answers} showReport={answers.length === levels.length}
           onAnswer={answerQuestion} onContinue={() => continueAfterFeedback()} player={player} uiCopy={uiCopy} />}
-        {view === views.REPORT && <PracticeReport onSfx={audio.playSfx} gear={gear} states={damageStates}
+        {view === views.REPORT && <PracticeReport audio={audio} reviewed={reviewed} onSfx={audio.playSfx} gear={gear} states={damageStates}
           levels={levels} hero={hero} answers={answers} locale={player.locale}
           onRetry={retryMissed} onReplay={start} onExit={home} />}
       </div>
@@ -97,7 +100,6 @@ export function Home({ online, player, setPlayer, eventLoading, canPlay, difficu
     };
   }, []);
 
-  const audible = audio.audioEnabled && (audio.musicEnabled || audio.sfxEnabled);
   function handleTitleTap() {
     adminTapCountRef.current += 1;
 
@@ -152,21 +154,7 @@ export function Home({ online, player, setPlayer, eventLoading, canPlay, difficu
           <option value="id">ID</option>
         </select>
       </div>
-      <button
-        className={`home-audio-button ${audible ? 'is-on' : 'is-off'}`}
-        type="button"
-        aria-label={audible ? '關閉音效' : '開啟音效'}
-        aria-pressed={audible}
-        onClick={() => {
-          if (!audio.sfxEnabled && !audio.musicEnabled) {
-            audio.setSfxEnabled(true);
-            audio.setMusicEnabled(true);
-            audio.setAudioEnabled(true);
-          } else audio.setAudioEnabled(!audio.audioEnabled);
-        }}
-      >
-        <SpeakerIcon muted={!audible} />
-      </button>
+      <SoundControls audio={audio} locale={player.locale} home />
       <div className="home-actions">
         <PracticeBar locale={player.locale} onDemo={onDemo} />
         {onStart && <button className="home-start-button" type="button" disabled={!canPlay || eventLoading} onClick={onStart}>
@@ -181,7 +169,7 @@ export function Home({ online, player, setPlayer, eventLoading, canPlay, difficu
                   key={item}
                   type="button"
                   aria-pressed={difficulty === item}
-                  onClick={() => setDifficulty(item)}
+                  onClick={() => { audio.playSfx('click'); setDifficulty(item); }}
                 >
                   {localizeDifficulty(item, player.locale)}
                 </button>
@@ -210,9 +198,9 @@ function PracticeBar({locale, onDemo}) {
       channel?.port1.close();
       channel = new MessageChannel();
       channel.port1.onmessage = event => {
-        if (active) setReady(event.data === 'forge-ready');
+        if (active) setReady(event.data === 'pulse-ready');
       };
-      navigator.serviceWorker.controller.postMessage('check-forge', [channel.port2]);
+      navigator.serviceWorker.controller.postMessage('check-pulse', [channel.port2]);
     };
     navigator.serviceWorker.addEventListener('controllerchange', check);
     navigator.serviceWorker.ready.then(check).catch(() => {});
@@ -234,188 +222,114 @@ function PracticeBar({locale, onDemo}) {
   </div>;
 }
 
-function SpeakerIcon({ muted = false }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-      <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-      {muted ? (
-        <>
-          <path d="M17 9l4 4" />
-          <path d="M21 9l-4 4" />
-        </>
-      ) : (
-        <>
-          <path d="M16 8.5a5 5 0 0 1 0 7" />
-          <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
-        </>
-      )}
-    </svg>
-  );
-}
 
 export function HeroSelect({ onSfx, onExit, heroes, states, onChoose, player }) {
   const gear = equipmentForRun([]);
-  const m = gearCopy(player.locale);
-  return (
-    <section className="screen scroll-screen hero-select">
-      <div className="screen-heading">
-        <div className="guide-row">
-          <span>{onExit ? 'MISSION 01' : 'Step 2'}</span>
-          <BossGuide locale={player.locale} onSfx={onSfx} />
-        </div>
-        <h2>{player.locale === 'en' ? 'Choose Cyber Hero' : (player.locale === 'th' ? 'เลือกฮีโร่ไซเบอร์' : (player.locale === 'id' ? 'Pilih Hero Siber' : '選擇企業勇者'))}</h2>
-      </div>
-      {onExit && <button className="demo-back" onClick={onExit}>← {missionCopy(player.locale).home} · {missionCopy(player.locale).practice}</button>}
-      {onExit && <p className="dispatch">{missionCopy(player.locale).intro}</p>}
-      <div className="hero-grid forge-roster">
-        {Object.values(heroes).map((hero) => (
-          <article className="hero-card" key={hero.id} data-hero={hero.id}>
-            <HeroFigure hero={hero} gear={gear} className="hero-card-art" />
-            <div className="hero-bio">
-              <h3>{hero.name}</h3>
-              <span>{hero.title}</span>
-              <p>{hero.weapon} · {m[hero.id+'Skills'][0]}</p>
-              <GearPanel onSfx={onSfx} hero={hero} gear={gear} locale={player.locale} states={states} preview />
-            </div>
-            <button className="hero-choose" type="button" onClick={() => onChoose(hero.id)}>
-              {player.locale === 'en' ? `Choose ${hero.name}` : (player.locale === 'th' ? `เลือก ${hero.name}` : (player.locale === 'id' ? `Pilih ${hero.name}` : `選擇${hero.name}`))}
-            </button>
-          </article>
-        ))}
-      </div>
-      <p className="selection-rule">{m.rule}</p>
-    </section>
-  );
-}
-
-export function PracticeReport({ onSfx, gear, states, levels, hero, answers, locale, onRetry, onReplay, onExit }) {
+  const { locale } = player;
   const m = missionCopy(locale);
-  const wins = keepWins(answers);
-  const complete = wins.length === practiceIds.length;
-  return (
-    <section className="screen night-report">
-      <div className="screen-heading">
-        <div className="guide-row">
-          <span>{m.practice}</span>
-          <BossGuide locale={locale} hero={hero} gear={gear} onSfx={onSfx} />
-        </div>
-        <h2>{m.report} · {wins.length}/{practiceIds.length}</h2>
-      </div>
-      <GearPanel onSfx={onSfx} gear={gear} hero={hero} states={states} locale={locale} remaining={0} summary />
-      <p className="dispatch">{complete ? m.ending : m.hint}</p>
-      {levels.slice(0, practiceIds.length).map(level => {
-        const won = wins.some(a => a.levelId === level.id);
-        return <article className={won ? 'loot won' : 'loot missed'} key={level.id}>
-          {won ? <img src={level.card.artByHero[hero.id]} alt="" /> : <span>?</span>}
-          <div><strong>{won ? '✓ ' + level.card.name : level.title}</strong>
-            <p>{level.card.concept}</p></div>
-        </article>;
-      })}
-      {!complete && <p className="selection-rule">{gearCopy(locale).review}</p>}
-      {!complete && <button className="primary-button review" onClick={onRetry}>{m.review} · {answers.length-wins.length}</button>}
-      <button className={complete ? 'primary-button' : 'ghost-button'} onClick={onReplay}>{m.retry}</button>
-      <button className="demo-back" onClick={onExit}>← {m.home}</button>
-    </section>
-  );
+  const g = gearCopy(locale);
+  return <section className="screen hero-select" lang={locale}>
+    <header className="play-head">
+      <HomeButton locale={locale} onExit={onExit} />
+      <h2>{m.select}</h2>
+      <BossGuide locale={locale} onSfx={onSfx} />
+    </header>
+    <p className="dispatch">{m.startLine}</p>
+    <div className="hero-grid forge-roster">
+      {Object.values(heroes).map(hero =>
+        <article className="hero-card" key={hero.id} data-hero={hero.id}>
+          <HeroFigure hero={hero} gear={gear} className="hero-card-art"/>
+          <div className="hero-bio">
+            <h3>{hero.name}</h3>
+            <span>{hero.title}</span>
+            <p>{hero.weapon} · {g[hero.id+'Skills'][0]}</p>
+            <GearPanel onSfx={onSfx} hero={hero} gear={gear} locale={locale} states={states} preview/>
+          </div>
+          <button className="hero-choose" type="button" aria-label={m.choose + ' ' + hero.name}
+            onClick={() => onChoose(hero.id)}>{m.choose} <span aria-hidden="true">→</span></button>
+        </article>)}
+    </div>
+    <p className="selection-rule"><span aria-hidden="true">✦ </span>{m.rule}</p>
+  </section>;
 }
 
 export function Battle({
-  hero,
-  level,
-  levelIndex,
-  score,
-  difficulty,
-  gear,
-  damageStates,
-  feedback,
-  audio,
-  onExit, showReport, onAnswer, answers,
-  onContinue,
-  player,
-  uiCopy,
+  hero, level, levelIndex, score, difficulty, gear, damageStates, feedback, audio,
+  onExit, showReport, onAnswer, answers, onContinue, player, uiCopy,
 }) {
-
-  const m = missionCopy(player.locale);
-  const g = gearCopy(player.locale);
+  const { locale } = player;
+  const m = missionCopy(locale);
+  const g = gearCopy(locale);
   const before = feedback?.before || gear;
+  const [take, setTake] = useState(0);
   const promoted = before.rank < gear.rank;
-  const isFinalBoss = level.isFinalBoss;
-  const tBattle = uiCopy?.battle || {};
-  const isEasyMode = difficulty === 'easy';
-
-  return (
-    <section className={`screen battle-screen mission mission-${level.id} ${isFinalBoss ? 'final-boss-screen' : ''}`}>
-      {onExit && <button className="demo-back" onClick={onExit}>← {m.home} · {m.practice}</button>}
-      <div className="hud">
-        <span>{onExit ? `${String(level.id).padStart(2, "0")} / 10` : tBattle.stageLabel ? tBattle.stageLabel.replace('{stage}', levelIndex + 1) : `${levelIndex + 1}/10`}</span>
-        <span>{player.locale === 'zh-TW' ? score + ' 分' : tBattle.scoreLabel + ' ' + score}</span>
-        <span className="wear-hud" data-damage={gear.damage}>{g.damage} {gear.damage}/4</span>
-      </div>
-      <div className="route-lights" aria-hidden="true">
-        {practiceIds.map(id => {
-          const answer = answers.find(item => item.levelId === id);
-          return <i key={id} className={answer ? (answer.correct ? 'secured' : 'breach') : id === level.id ? 'active' : ''} />;
-        })}
-      </div>
-      {isFinalBoss && (
-        <div className="final-boss-banner">
-          <strong>FINAL BOSS</strong>
-          <span>{player.locale === 'en' ? 'Dark Ransom Legion Core Revealed' : (player.locale === 'th' ? 'แกนกลางของกองทัพแรนซัมแวร์ทมิฬปรากฏตัว' : (player.locale === 'id' ? 'Inti Pasukan Tebusan Kegelapan Muncul' : '暗黑勒索軍團核心現身'))}</span>
+  const final = level.isFinalBoss;
+  const copy = uiCopy.battle;
+  const hint = ['IT Support <it@help-desk.example>',m.gateLine,m.bridgeLine,m.call,m.ransom,m.qr,m.patch,m.access,m.cloud,m.core][levelIndex];
+  const won = feedback?.correct;
+  const bonus = promoted ? m.boost : gear.damage ? m.recover : m.bonus;
+  return <section className={`screen battle-screen mission mission-${level.id} ${final ? 'final-boss-screen' : ''}`} lang={locale}>
+    <header className="play-head">
+      <HomeButton locale={locale} onExit={onExit}/>
+      <div className="track">
+        <div className="hud">
+          <span>{String(level.id).padStart(2,'0')} / 10</span>
+          <span aria-label={copy.scoreLabel + ' ' + score}><i aria-hidden="true">★</i> {score}</span>
+          <span className="wear-hud" data-damage={gear.damage}>{g.damage} {gear.damage}/4</span>
         </div>
-      )}
-      <div className="encounter" data-hero={hero.id} data-rank={gear.rank} data-damage={gear.damage}>
-        <Suspense fallback={<BattleLoading hero={hero} level={level} gear={gear} />}>
-          <PhaserBattle key={level.id} onSfx={audio.playSfx}
-            hero={hero} level={level} before={before} gear={gear} feedback={feedback}
-            locale={player.locale} />
-        </Suspense>
-        <GearPanel onSfx={audio.playSfx} gear={gear} hero={hero} states={damageStates} locale={player.locale} remaining={practiceIds.length - answers.length} promoted={promoted} />
+        <div className="route-lights" aria-hidden="true">
+          {practiceIds.map(id => {
+            const answer = answers.find(item => item.levelId === id);
+            return <i key={id} className={answer ? (answer.correct ? 'secured' : 'breach') : id === level.id ? 'active' : ''}/>;
+          })}
+        </div>
       </div>
-      <div className="urgent-mail">
-        <span aria-hidden="true">{['✉','⌘','⚠','☎','⚡','▦','↻','⊖','☁','✦'][levelIndex]}</span>
-        <div><strong>{[m.subject,m.gate,m.bridge][levelIndex] || level.title}</strong>
-          <small>{['IT Support <it@help-desk.example>',m.gateLine,m.bridgeLine,m.call,m.ransom,m.qr,m.patch,m.access,m.cloud,m.core][levelIndex]}</small></div>
-        {feedback?.correct && <b>{[m.verified,m.locked,m.sealed][levelIndex] || '✓'}</b>}
+      <SoundControls audio={audio} locale={locale}/>
+    </header>
+    <div className="encounter" data-hero={hero.id} data-rank={gear.rank} data-damage={gear.damage}>
+      <Suspense fallback={<BattleLoading hero={hero} level={level} gear={gear} />}>
+        <PhaserBattle key={level.id + '-' + take} onSfx={audio.playSfx} onReplay={() => setTake(n => n+1)}
+          hero={hero} level={level} before={before} gear={gear} feedback={feedback} locale={locale}/>
+      </Suspense>
+      <GearPanel onSfx={audio.playSfx} gear={gear} hero={hero} states={damageStates} locale={locale}
+        remaining={practiceIds.length - answers.length} promoted={promoted}/>
+    </div>
+    {!feedback ? <div className="question-panel">
+      <div className="urgent-mail"><span aria-hidden="true">{['✉','⌘','⚠','☎','⚡','▦','↻','⊖','☁','✦'][levelIndex]}</span>
+        <small>{hint}</small>
       </div>
-      {!feedback && (
-        <div className="question-panel">
-          <p>{level.question}</p>
-          <div className="answer-grid">
-            {level.options.map((option, index) => (
-              <button
-                className={isEasyMode && index === level.answerIndex ? 'is-hinted-answer' : ''}
-                key={option}
-                type="button"
-                disabled={Boolean(feedback)}
-                onClick={() => onAnswer(index)}
-              >
-                <span aria-hidden="true">{'ABCD'[index]}</span>{option}
-              </button>
-            ))}
+      <p>{level.question}</p>
+      <div className="answer-grid">
+        {level.options.map((option,index) =>
+          <button key={level.optionIds[index]} type="button"
+            className={difficulty === 'easy' && index === level.answerIndex ? 'is-hinted-answer' : ''}
+            onClick={() => onAnswer(index)}>
+            <span aria-hidden="true">{'ABCD'[index]}</span>{option}
+          </button>)}
+      </div>
+    </div> :
+      <div role="status" className={`feedback ${won ? 'is-correct' : 'is-wrong'}`}>
+        <div className="result-line">
+          <strong>{won ? m.correct : m.wrong}</strong>
+          {promoted && <b className="upgrade-caption" data-rank={gear.rank}>+10 ✦ Lv.{gear.rank}</b>}
+          {!won && <b className="condition-note">{g.misses} ×{gear.wrongCount} · {damageStates[gear.damage].label}</b>}
+          {won && !promoted && <b>+10</b>}
+        </div>
+        <div className="loot">
+          {won ? <img data-skill={level.id} src={level.card.artByHero[hero.id]} alt=""/> : <Figure src={level.art} frame={2} label={level.boss}/>}
+          <div>
+            <small>{won ? bonus : level.boss}</small>
+            <strong>{won ? level.card.name : g.counters[levelIndex]}</strong>
+            <p>{m.tips[levelIndex]}</p>
           </div>
         </div>
-      )}
-      {feedback && (
-        <div role="status" className={`feedback ${feedback.correct ? 'is-correct' : 'is-wrong'}`}>
-          <strong>{feedback.correct ? tBattle.correctResult : level.boss + ' · ' + g.counters[levelIndex]}</strong>
-          {promoted && <div className="upgrade-caption" data-rank={gear.rank}>
-            ✦ {g.upgrade} · Lv.{gear.rank} {g[hero.id][gear.rank-1]}
-          </div>}
-          {!feedback.correct && <p className="condition-note">{g.misses} ×{gear.wrongCount} · {damageStates[gear.damage].label}</p>}
-          <small>{m.choice} · {level.options[feedback.optionIndex]}</small>
-          <p>{level.optionFeedback[feedback.optionIndex]}</p>
-          <div className="loot">
-            {feedback.correct ? <img src={level.card.artByHero[hero.id]} alt="" /> : <span>?</span>}
-            <div><strong>{feedback.correct ? level.card.name : level.boss}</strong>
-            <p>{feedback.correct ? level.defeatedLine : level.card.concept}</p></div>
-          </div>
-          <details><summary>{m.why}</summary>{level.explanation}</details>
-          <button onClick={onContinue}>{showReport ? m.report : isFinalBoss ? tBattle.finishButton : tBattle.nextStageButton}</button>
-        </div>
-      )}
-      <AudioControls audio={audio} compact player={player} />
-    </section>
-  );
+        <p className="answer-recap">{won ? m.choice : m.solution} · {level.options[level.answerIndex]}</p>
+        <footer>
+          <Explanation level={level} feedback={feedback} locale={locale} onSfx={audio.playSfx}/>
+          <button className="advance" onClick={onContinue}>{showReport ? m.report : final ? copy.finishButton : copy.nextStageButton} <span aria-hidden="true">→</span></button>
+        </footer>
+      </div>}
+  </section>;
 }
 
 function BattleLoading({ hero, level, gear }) {
@@ -423,39 +337,4 @@ function BattleLoading({ hero, level, gear }) {
     <HeroFigure hero={hero} gear={gear} className="standby-hero" />
     <Figure src={level.art} label={level.boss} className="standby-boss" />
   </div>;
-}
-
-function AudioControls({ audio, compact = false, player }) {
-  return (
-    <div className={`audio-controls ${compact ? 'is-compact' : ''}`}>
-      <label>
-        <input
-          type="checkbox"
-          checked={audio.audioEnabled && audio.sfxEnabled}
-          onChange={(event) => {
-            if (!audio.audioEnabled) {
-              audio.setMusicEnabled(false);
-              audio.setAudioEnabled(true);
-            }
-            audio.setSfxEnabled(event.target.checked);
-          }}
-        />
-        {player.locale === 'en' ? 'SFX' : (player.locale === 'th' ? 'เอฟเฟกต์' : (player.locale === 'id' ? 'Efek Suara' : '音效'))}
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={audio.audioEnabled && audio.musicEnabled}
-          onChange={(event) => {
-            if (!audio.audioEnabled) {
-              audio.setSfxEnabled(false);
-              audio.setAudioEnabled(true);
-            }
-            audio.setMusicEnabled(event.target.checked);
-          }}
-        />
-        BGM
-      </label>
-    </div>
-  );
 }

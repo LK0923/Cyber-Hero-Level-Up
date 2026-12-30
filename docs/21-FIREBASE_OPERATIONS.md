@@ -1,8 +1,14 @@
 # 《我持續升級》Firebase 操作說明
 
+## 2026.12.30-pulse 公開試玩
+
+[發布與驗收紀錄](RELEASE-2026-12-30-pulse.md)使用原站的 [手機入口](https://cyber-hero-level-up.web.app/play?v=20261230-pulse)。首次載入請連線，等到「十關可離線玩」再切換離線。新入口避開前一版攔截首頁導覽的快取，根網址仍可使用。`/play`、首頁與 `sw.js` 需要重新驗證快取。
+
+只部署 `npm run build` 產生的 `dist` 到 Firebase Hosting。檢查 `scripts/check-public.mjs` 的清單、音訊和雜湊，再比對正式站檔案及離線重開。請保留裝置上既有的待同步成績。活動表單、後台與排行榜維持關閉，Firestore 和 Auth 不在本次發布範圍。
+
 ## 2026.12.30-forge 公開試玩
 
-[發布紀錄](RELEASE-2026-12-30.md)適用於現行試玩站。執行 `npm run build` 後只部署 `dist` 至 Hosting。建置和部署前均執行 `scripts/check-public.mjs`。預設不連線至 Firestore 或 Auth，保留既有雲端資料。舊活動流程僅供本機開發，可用 `npm run dev:event`。下列活動營運內容屬歷史參考。
+[前一版發布紀錄](RELEASE-2026-12-30.md)。執行 `npm run build` 後只部署 `dist` 至 Hosting。建置和部署前均執行 `scripts/check-public.mjs`。預設不連線至 Firestore 或 Auth，保留既有雲端資料。舊活動流程僅供本機開發，可用 `npm run dev:event`。下列活動營運內容屬歷史參考。
 
 更新日期：2026-05-23
 負責範圍：AG / Firebase 資料

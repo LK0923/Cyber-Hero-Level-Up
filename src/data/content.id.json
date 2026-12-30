@@ -73,29 +73,29 @@
         "attackLine": "Mantra Pemberitahuan Darurat! Klik dan dapatkan paket mewah halaman login palsu!",
         "defeatedLine": "Sialan, kamu benar-benar memeriksa pengirim dan tautan terlebih dahulu!"
       },
-      "question": "Anda menerima email yang mengaku dari IT Perusahaan, meminta Anda untuk segera mengklik tautan untuk masuk kembali, jika tidak, akun Anda akan ditangguhkan. Tindakan teraman adalah?",
+      "question": "Email minta login. Tindakanmu?",
       "options": [
         {
           "id": "A",
-          "text": "Segera masuk melalui tautan tersebut, karena email tampak sangat darurat",
+          "text": "Langsung klik tautan",
           "isCorrect": false,
           "feedback": "Rasa darurat adalah taktik umum dalam phishing; berhentilah sejenak saat terasa mendesak."
         },
         {
           "id": "B",
-          "text": "Verifikasi pengirim, arahkan kursor untuk memeriksa tautan, dan verifikasi melalui saluran IT resmi jika perlu",
+          "text": "Cek lewat portal resmi TI",
           "isCorrect": true,
           "feedback": "Benar! Memeriksa sumber dan tautan terlebih dahulu akan memblokir halaman phishing."
         },
         {
           "id": "C",
-          "text": "Balas email dengan nama pengguna dan kata sandi Anda, meminta mereka untuk menanganinya",
+          "text": "Balas dengan kata sandi",
           "isCorrect": false,
           "feedback": "Kredensial tidak boleh dikirim melalui email kepada siapa pun."
         },
         {
           "id": "D",
-          "text": "Kirimkan ke rekan kerja untuk melihat apakah mereka bisa mengkliknya",
+          "text": "Minta rekan klik tautan",
           "isCorrect": false,
           "feedback": "Jangan menyebarkan email mencurigakan. Laporkan atau verifikasi saja."
         }
@@ -124,29 +124,29 @@
         "attackLine": "Tabrakan Kata Sandi Lemah! Pertahanan akun Anda akan segera lepas!",
         "defeatedLine": "Apa? Kamu menggunakan kata sandi panjang dan mengaktifkan MFA? Biarkan aku memakai celana dulu!"
       },
-      "question": "Manakah dari praktik kata sandi berikut yang paling aman?",
+      "question": "Cara aman menjaga akun?",
       "options": [
         {
           "id": "A",
-          "text": "Gunakan tanggal lahir Anda ditambah 1234 agar mudah diingat",
+          "text": "Tanggal lahir dan 1234",
           "isCorrect": false,
           "feedback": "Tanggal lahir, nomor telepon, dan angka berurutan sangat mudah ditebak."
         },
         {
           "id": "B",
-          "text": "Gunakan kata sandi yang sama untuk semua sistem agar tidak lupa",
+          "text": "Satu sandi untuk semua",
           "isCorrect": false,
           "feedback": "Jika satu kata sandi bocor, semua sistem lain akan ikut jatuh."
         },
         {
           "id": "C",
-          "text": "Gunakan kata sandi yang panjang, unik, dan aktifkan Autentikasi Multi-Faktor (MFA)",
+          "text": "Sandi unik panjang + MFA",
           "isCorrect": true,
           "feedback": "Benar! Kata sandi panjang, unik, dengan MFA adalah kunci keamanan akun."
         },
         {
           "id": "D",
-          "text": "Tempel kata sandi Anda di catatan tempel di samping monitor",
+          "text": "Tempel sandi di monitor",
           "isCorrect": false,
           "feedback": "Catatan tempel adalah pameran publik untuk kata sandi. Sangat tidak disarankan."
         }
@@ -175,29 +175,29 @@
         "attackLine": "Kerasukan Perangkat Tidak Dikenal! Biarkan komputer Anda mulai berpesta secara otomatis!",
         "defeatedLine": "Kamu malah tidak mencolokkannya dan menyerahkannya kepada IT untuk diperiksa!?"
       },
-      "question": "Anda menemukan USB flash drive tanpa label di koridor perusahaan. Apa yang harus Anda lakukan?",
+      "question": "Menemukan USB asing?",
       "options": [
         {
           "id": "A",
-          "text": "Colokkan ke komputer Anda untuk melihat apa yang ada di dalamnya",
+          "text": "Coba di komputer kantor",
           "isCorrect": false,
           "feedback": "USB tidak dikenal mungkin mengandung malware. Jangan colokkan ke perangkat perusahaan."
         },
         {
           "id": "B",
-          "text": "Bawa pulang dan colokkan ke PC pribadi Anda saja",
+          "text": "Tes di komputer rumah",
           "isCorrect": false,
           "feedback": "Perangkat pribadi juga dapat terinfeksi dan memengaruhi perusahaan secara tidak langsung."
         },
         {
           "id": "C",
-          "text": "Serahkan ke IT atau petugas keamanan; jangan mencolokkannya sendiri",
+          "text": "Jangan colok. Beri ke TI",
           "isCorrect": true,
           "feedback": "Benar! Serahkan perangkat tidak dikenal ke bagian layanan IT untuk diperiksa."
         },
         {
           "id": "D",
-          "text": "Berikan kepada rekan kerja yang mungkin membutuhkannya",
+          "text": "Berikan ke teman",
           "isCorrect": false,
           "feedback": "Perangkat mencurigakan tidak boleh disebarluaskan."
         }
@@ -226,29 +226,29 @@
         "attackLine": "Menyamar sebagai Saluran Dukungan! Mengubah kepercayaan menjadi kekuatan serangan!",
         "defeatedLine": "Kamu malah menutup telepon dan menelepon kembali via nomor resmi! Terlalu berhati-hati!"
       },
-      "question": "Seseorang menelepon mengaku sebagai IT, mengatakan mereka sedang mengatasi masalah, dan meminta kode sandi satu kali (OTP) Anda. Apa yang harus Anda lakukan?",
+      "question": "“TI” minta kode OTP. Beri?",
       "options": [
         {
           "id": "A",
-          "text": "Berikan kode tersebut, karena mereka mengaku sebagai IT",
+          "text": "Ya, dia mengaku dari TI",
           "isCorrect": false,
           "feedback": "Kode OTP adalah kunci login Anda. Jangan pernah memberitahukannya kepada siapa pun."
         },
         {
           "id": "B",
-          "text": "Minta mereka menunggu, dan verifikasi melalui saluran kontak IT resmi perusahaan",
+          "text": "Tolak dan hubungi TI resmi",
           "isCorrect": true,
           "feedback": "Benar! Gunakan saluran resmi untuk memverifikasi identitas, mengamankan akun Anda."
         },
         {
           "id": "C",
-          "text": "Asalkan mereka tahu nama Anda, mereka pasti IT asli",
+          "text": "Ya, dia tahu namaku",
           "isCorrect": false,
           "feedback": "Nama dan departemen Anda dapat dengan mudah dikumpulkan; itu tidak membuktikan identitas."
         },
         {
           "id": "D",
-          "text": "Tangkapan layar kode SMS tersebut dan kirimkan kepada mereka",
+          "text": "Kirim tangkapan layar",
           "isCorrect": false,
           "feedback": "Tangkapan layar juga dapat membocorkan OTP atau informasi sensitif lainnya."
         }
@@ -277,29 +277,29 @@
         "attackLine": "Enkripsi Rantai Hitung Mundur! 3, 2, 1, datamu menjadi sandera!",
         "defeatedLine": "Kamu malah langsung mencabut jaringan, melaporkan, dan membiarkan perangkat! Penyebaran saya terputus!"
       },
-      "question": "Jika Anda mencurigai komputer Anda terinfeksi virus tebusan (Ransomware) dan file dienkripsi dengan cepat, apa langkah pertama yang terbaik?",
+      "question": "Kena ransomware. Apa dulu?",
       "options": [
         {
           "id": "A",
-          "text": "Lanjutkan bekerja dan buka file penting dengan cepat untuk memeriksa kerusakan",
+          "text": "Buka berkas untuk dicek",
           "isCorrect": false,
           "feedback": "Melanjutkan aktivitas dapat memperburuk enkripsi atau penyebaran."
         },
         {
           "id": "B",
-          "text": "Putuskan koneksi jaringan segera (cabut kabel LAN/matikan Wifi) dan laporkan ke IT atau keamanan siber",
+          "text": "Putus jaringan dan lapor TI",
           "isCorrect": true,
           "feedback": "Benar! Hentikan penyebaran terlebih dahulu, lalu biarkan tim ahli yang menanganinya."
         },
         {
           "id": "C",
-          "text": "Bayar uang tebusan sendiri agar masalah cepat selesai",
+          "text": "Bayar tebusan",
           "isCorrect": false,
           "feedback": "Membayar tebusan tidak menjamin pemulihan data dan mendanai serangan di masa depan."
         },
         {
           "id": "D",
-          "text": "Kirim file mencurigakan melalui email ke rekan kerja untuk membantu Anda menguji",
+          "text": "Kirim berkas ke rekan",
           "isCorrect": false,
           "feedback": "Jangan pernah mengirim file yang berpotensi terinfeksi kepada orang lain."
         }
@@ -328,29 +328,29 @@
         "attackLine": "Mantra Pindai Kupon Palsu! Terlihat menguntungkan, sebenarnya jebakan!",
         "defeatedLine": "Kamu malah memeriksa tautan dan sumbernya, serta menolak memindai stiker aneh!"
       },
-      "question": "Anda melihat stiker QR Code aneh di pantry bertuliskan 'Kupon gratis untuk karyawan perusahaan'. Apa yang harus Anda lakukan?",
+      "question": "QR hadiah. Apa dulu?",
       "options": [
         {
           "id": "A",
-          "text": "Segera pindai, barang gratis adalah yang terbaik",
+          "text": "Langsung pindai",
           "isCorrect": false,
           "feedback": "QR Code tidak dikenal dapat mengarah ke situs phishing atau tautan berbahaya."
         },
         {
           "id": "B",
-          "text": "Pindai saja, dan baru masukkan kredensial jika diminta untuk login",
+          "text": "Pindai dan masukkan sandi",
           "isCorrect": false,
           "feedback": "Harap sangat waspada jika diminta untuk login dari sumber tidak dikenal."
         },
         {
           "id": "C",
-          "text": "Pastikan apakah ada pengumuman resmi perusahaan, dan periksa URL sebelum memindai",
+          "text": "Cek info resmi dan URL",
           "isCorrect": true,
           "feedback": "Benar! Periksa sumber dan URL terlebih dahulu; jangan tertipu promosi palsu."
         },
         {
           "id": "D",
-          "text": "Ambil foto dan kirimkan ke obrolan grup agar semua orang bisa mendapatkannya",
+          "text": "Bagikan ke grup",
           "isCorrect": false,
           "feedback": "Jangan membantu menyebarkan tautan mencurigakan sebelum verifikasi selesai."
         }
@@ -379,29 +379,29 @@
         "attackLine": "Sinar Tunggu Nanti! Biarkan celah keamanan bersantai di sofa sistem Anda!",
         "defeatedLine": "Kamu malah menjadwalkan waktu untuk pembaruan! Sofa celah keamanan saya disingkirkan!"
       },
-      "question": "Notifikasi pembaruan keamanan sistem muncul, tetapi Anda sedang sibuk. Tindakan terbaik adalah?",
+      "question": "Sibuk. Kapan perbarui sistem?",
       "options": [
         {
           "id": "A",
-          "text": "Selalu klik 'ingatkan nanti'; selama komputer masih bisa digunakan, tidak apa-apa",
+          "text": "Tunda terus",
           "isCorrect": false,
           "feedback": "Menunda pembaruan terus-menerus membiarkan celah keamanan yang diketahui tetap terbuka."
         },
         {
           "id": "B",
-          "text": "Cari waktu yang tepat untuk memperbarui, dan mulai ulang perangkat sesuai aturan perusahaan jika perlu",
+          "text": "Jadwalkan segera",
           "isCorrect": true,
           "feedback": "Benar! Pembaruan keamanan memperbaiki celah keamanan kritis yang ditemukan."
         },
         {
           "id": "C",
-          "text": "Matikan fitur pembaruan sepenuhnya agar tidak mengganggu waktu kerja",
+          "text": "Matikan pembaruan",
           "isCorrect": false,
           "feedback": "Mematikan pembaruan akan membuat risiko menumpuk."
         },
         {
           "id": "D",
-          "text": "Cari file pembaruan dari internet dan instal sendiri",
+          "text": "Unduh dari situs acak",
           "isCorrect": false,
           "feedback": "Pembaruan harus menggunakan saluran resmi atau yang disetujui perusahaan."
         }
@@ -430,29 +430,29 @@
         "attackLine": "Ayunan Badai Master Key! Buka semua pintu data!",
         "defeatedLine": "Hak akses minimum? Pemeriksaan berkala? Mahkota saya mengecil!"
       },
-      "question": "Seorang rekan memerlukan hak akses tingkat tinggi sementara untuk proyek jangka pendek. Apa yang harus dilakukan setelah proyek berakhir?",
+      "question": "Proyek usai. Akses ekstra?",
       "options": [
         {
           "id": "A",
-          "text": "Pertahankan hak akses tersebut, siapa tahu nanti diperlukan lagi",
+          "text": "Simpan untuk nanti",
           "isCorrect": false,
           "feedback": "Mempertahankan akses tingkat tinggi yang tidak perlu meningkatkan risiko penyalahgunaan akun."
         },
         {
           "id": "B",
-          "text": "Lakukan penyesuaian atau pencabutan akses kembali ke tingkat yang diperlukan sesuai prosedur",
+          "text": "Cabut hak akses berlebih",
           "isCorrect": true,
           "feedback": "Benar! Akses harus mengikuti prinsip hak akses minimum yang diperlukan."
         },
         {
           "id": "C",
-          "text": "Bagikan akun dan akses tersebut kepada anggota proyek lain yang membutuhkannya",
+          "text": "Pinjamkan akun ke tim",
           "isCorrect": false,
           "feedback": "Akun tidak boleh digunakan bersama demi pertanggungjawaban yang jelas atas aktivitas pengguna."
         },
         {
           "id": "D",
-          "text": "Tangkapan layar rincian akses dan bagikan di obrolan grup agar semua orang tahu",
+          "text": "Kirim rincian akses ke grup",
           "isCorrect": false,
           "feedback": "Informasi hak akses adalah informasi sensitif, tidak boleh disebarkan secara sembarangan."
         }
@@ -481,29 +481,29 @@
         "attackLine": "Pusaran Air Tautan Publik! Data mengalir deras ke cakrawala!",
         "defeatedLine": "Kamu malah membatasi pengguna, menentukan batas waktu, dan memeriksa izin berbagi!?"
       },
-      "question": "Anda perlu membagikan dokumen cloud berisi informasi internal kepada anggota proyek. Metode mana yang paling tepat?",
+      "question": "Cara berbagi berkas internal?",
       "options": [
         {
           "id": "A",
-          "text": "Atur agar siapa saja yang memiliki tautan dapat melihat dokumen",
+          "text": "Buka untuk pemilik tautan",
           "isCorrect": false,
           "feedback": "Tautan publik dapat diteruskan dengan mudah, menyebabkan kebocoran data internal."
         },
         {
           "id": "B",
-          "text": "Bagikan hanya kepada anggota yang diperlukan, atur izin yang sesuai, dan tinjau secara berkala",
+          "text": "Batasi dan tinjau akses",
           "isCorrect": true,
           "feedback": "Benar! Membatasi audiens, izin, dan durasi mengurangi risiko kebocoran data."
         },
         {
           "id": "C",
-          "text": "Unduh file tersebut lalu kirimkan ke ruang obrolan grup publik",
+          "text": "Sebar di obrolan umum",
           "isCorrect": false,
           "feedback": "Data internal tidak boleh disebarkan di saluran publik atau saluran yang tidak disetujui."
         },
         {
           "id": "D",
-          "text": "Berikan izin pengeditan (Editor) kepada semua orang agar lebih mudah",
+          "text": "Semua orang boleh edit",
           "isCorrect": false,
           "feedback": "Hak pengeditan harus dibatasi hanya untuk mereka yang benar-benar membutuhkannya."
         }
@@ -532,29 +532,29 @@
         "attackLine": "Serangan Hibrida Siber Gelap! Kelalaian kecil akan menjadi masalah besar!",
         "defeatedLine": "Kamu mengaktifkan verifikasi, pembaruan, hak akses minimum, dan cadangan data lengkap? Curang!"
       },
-      "question": "Manakah dari kebiasaan sehari-hari berikut yang secara keseluruhan paling mengurangi risiko keamanan siber?",
+      "question": "Kebiasaan yang paling aman?",
       "options": [
         {
           "id": "A",
-          "text": "Mengklik tautan apa saja, menggunakan kata sandi yang sama, dan selalu menunda pembaruan",
+          "text": "Klik tautan, ulang sandi",
           "isCorrect": false,
           "feedback": "Ini adalah menu kombo mewah favorit Raja Iblis Tebusan Kegelapan."
         },
         {
           "id": "B",
-          "text": "Hanya memasang antivirus lalu mengabaikan aspek lainnya",
+          "text": "Andalkan antivirus saja",
           "isCorrect": false,
           "feedback": "Antivirus hanyalah satu lapisan pertahanan; perilaku pengguna yang baik tetaplah yang utama."
         },
         {
           "id": "C",
-          "text": "Verifikasi hal mencurigakan, kata sandi unik, pembaruan berkala, hak akses minimum, dan segera laporkan anomali",
+          "text": "Cek, perbarui, lapor",
           "isCorrect": true,
           "feedback": "Benar! Pertahanan berlapis ditambah pelaporan cepat adalah inti dari peningkatan level keamanan siber."
         },
         {
           "id": "D",
-          "text": "Saat menemukan masalah, coba selesaikan sendiri dulu agar tidak merepotkan IT",
+          "text": "Atasi sendiri tanpa lapor",
           "isCorrect": false,
           "feedback": "Anomali sistem harus segera dilaporkan; menundanya dapat memperluas tingkat kerusakan."
         }

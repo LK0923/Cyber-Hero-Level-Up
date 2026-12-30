@@ -1,4 +1,48 @@
+const tips = [
+  ["別點急件連結，改從官方入口查證。", "Check via the official site, not the email link.", "ตรวจสอบจากเว็บทางการ อย่าคลิกลิงก์ในเมล", "Cek di situs resmi, bukan lewat tautan email."],
+  ["每個帳號都用不同長密碼，再加一道驗證。", "Use a unique long password and MFA.", "ใช้รหัสยาวไม่ซ้ำกันและเปิด MFA", "Gunakan sandi panjang yang unik dan MFA."],
+  ["不明裝置別插上電腦，交給 IT 檢查。", "Keep unknown USB drives unplugged. Tell IT.", "อย่าเสียบ USB แปลกปลอม ส่งให้ไอที", "Jangan colok USB asing. Serahkan ke TI."],
+  ["驗證碼只給自己用，另撥官方電話查證。", "Keep codes private. Call IT directly.", "ห้ามบอกรหัส โทรหาไอทีตามเบอร์บริษัท", "Rahasiakan kode. Hubungi TI lewat nomor resmi."],
+  ["先斷開網路防止擴散，立刻通報 IT。", "Disconnect from the network and alert IT.", "ตัดเครือข่ายแล้วแจ้งไอทีทันที", "Putuskan jaringan dan segera hubungi TI."],
+  ["先查活動來源，再確認掃碼導向的網址。", "Check the offer and destination URL first.", "ตรวจสอบแหล่งที่มาและ URL ก่อนเปิด", "Periksa asal hadiah dan alamat tujuan."],
+  ["儘快安裝核准的更新，補上已知漏洞。", "Install approved updates promptly.", "ติดตั้งอัปเดตที่อนุมัติโดยเร็ว", "Segera pasang pembaruan resmi."],
+  ["專案結束，撤銷不再需要的權限。", "Remove access when the job ends.", "ยกเลิกสิทธิ์ที่หมดความจำเป็น", "Cabut hak akses yang tak lagi diperlukan."],
+  ["只授權給必要成員，定期檢查分享範圍。", "Limit sharing to those who need it. Review often.", "แชร์เฉพาะผู้เกี่ยวข้องและทบทวนสิทธิ์", "Batasi akses sesuai tugas dan periksa rutin."],
+  ["可疑先查證，定期更新，異常立即通報。", "Verify requests, patch and report issues.", "ตรวจสอบ อัปเดต และรีบแจ้งเหตุ", "Cek permintaan, perbarui sistem, lapor jika janggal."]
+];
+
 const labels = {
+  volume: ['聲音設定','Sound','ตั้งค่าเสียง','Suara'],
+  audio: ['遊戲聲音','Game audio','เสียงเกม','Audio game'],
+  music: ['配樂','Music','ดนตรี','Musik'],
+  effects: ['音效','Effects','เอฟเฟกต์','Efek'],
+  listen: ['試聽升級音效','Play upgrade sound','ลองเสียงอัปเกรด','Coba suara naik tingkat'],
+  learn: ['看解析','Details','เฉลย','Ulasan'],
+  correct: ['答對了','Correct','ถูกต้อง','Benar'],
+  wrong: ['答錯了','Missed','ตอบผิด','Kurang tepat'],
+  solution: ['正解','Answer','คำตอบ','Jawaban'],
+  clear: ['魔王擊破','Boss defeated','ปราบบอสแล้ว','Bos dikalahkan'],
+  select: ['選擇勇者','Choose a hero','เลือกฮีโร่','Pilih hero'],
+  choose: ['選擇','Choose','เลือก','Pilih'],
+  startLine: ['午夜，同事們收到同一封 IT 急件。誰來守住防線？','A midnight email hits every inbox. Who takes the first watch?','เที่ยงคืน อีเมลด่วนมาถึงทุกคน ใครจะป้องกัน?','Email darurat masuk tengah malam. Siapa yang berjaga?'],
+  rule: ['連對 3 關升裝，答錯會中斷連勝。','Win 3 in a row to upgrade. A miss breaks the streak.','ตอบถูกติดกัน 3 ด่านเพื่ออัปเกรด ตอบผิดเริ่มนับใหม่','Menang 3 kali beruntun untuk naik tingkat. Salah memutus rentetan.'],
+  collect: ['技能卡','Skill cards','การ์ดสกิล','Kartu jurus'],
+  replay: ['重播獎勵','Replay reward','ดูรางวัลอีกครั้ง','Putar ulang hadiah'],
+  perfect: ['無傷傳奇','Flawless legend','ตำนานไร้พ่าย','Legenda sempurna'],
+  restored: ['逆轉之星','Comeback star','ดาวพลิกเกม','Bintang kebangkitan'],
+  breaker: ['破魔勳章','Boss breaker','เหรียญปราบบอส','Penakluk bos'],
+  guard: ['堅守勳章','Steadfast guard','เหรียญผู้พิทักษ์','Penjaga tangguh'],
+  resolve: ['不屈火種','Spark of courage','ประกายกล้า','Bara semangat'],
+  triumph: ['十關全對，一次守住所有防線！','All ten secure on the first run!','ครบสิบด่านในรอบเดียว!','Sepuluh benar dalam sekali main!'],
+  comeback: ['補練成功，十張技能卡全收集！','You returned and collected all ten cards!','ฝึกซ้ำสำเร็จ เก็บครบสิบใบแล้ว!','Latihan tuntas. Sepuluh kartu lengkap!'],
+  fallen: ['魔王倒下了，補練能修復裝備。','Boss down. Practice to repair gear.','ปราบบอสแล้ว ฝึกซ้ำเพื่อซ่อมเกราะ','Bos tumbang. Berlatih untuk perbaikan.'],
+  rally: ['補練會修復裝備，保留卡片和等級。','Practice repairs gear and keeps cards and tiers.','ฝึกซ้ำจะซ่อมเกราะและเก็บการ์ดกับระดับไว้','Latihan memperbaiki zirah. Kartu dan level tetap.'],
+  boost: ['連勝獎勵','Streak reward','รางวัลชนะติดกัน','Hadiah beruntun'],
+  recover: ['帶傷反擊','Rally','สู้กลับ','Bangkit'],
+  bonus: ['獲得技能卡','Card earned','ได้การ์ด','Kartu didapat'],
+  final: ['最終決戰','Final battle','ศึกสุดท้าย','Duel terakhir'],
+  badge: ['本局獎勵','Reward','รางวัล','Hadiah'],
+  tapCards: ['點卡片複習','Tap to review','แตะเพื่อทบทวน','Ketuk untuk meninjau'],
   intro: ['深夜，整層辦公室同時收到一封 IT 急件。螢幕後傳來笑聲。你要派誰守住信箱？', 'Midnight. Every inbox lights up with the same urgent IT email. Someone behind the screen laughs. Who will guard the inbox?', 'เที่ยงคืน ทุกคนได้รับอีเมลด่วนจากฝ่ายไอทีพร้อมกัน เสียงหัวเราะดังจากหลังจอ ใครจะปกป้องกล่องจดหมาย?', 'Tengah malam. Semua orang menerima surel mendesak dari TI. Ada tawa dari balik layar. Siapa yang akan menjaga kotak masuk?'],
   offline: ['離線中 · 請選十關試玩','Offline · Try stages 1–10','ออฟไลน์ · ลองด่าน 1–10','Offline · Coba tahap 1–10'],
   demo: ['十關試玩 · 免填資料','Play 10 stages · No login','ลองด่าน 1–10 ฟรี','Coba tahap 1–10 · Tanpa daftar'],
@@ -33,5 +77,5 @@ const labels = {
 };
 export function missionCopy(locale) {
   const i = ['zh-TW','en','th','id'].indexOf(locale);
-  return Object.fromEntries(Object.entries(labels).map(([key, values])=>[key,values[i] || values[0]]));
+  return { ...Object.fromEntries(Object.entries(labels).map(([key, values])=>[key,values[i] || values[0]])), tips:tips.map(row => row[i] || row[0]) };
 }
