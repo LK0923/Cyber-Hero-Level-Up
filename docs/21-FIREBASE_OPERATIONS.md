@@ -1,5 +1,11 @@
 # 《我持續升級》Firebase 操作說明
 
+## 2026-12-31 · 0.2.0
+
+[版本紀錄](RELEASE-0.2.0.md)　先更新 battle，再發布 Hosting。無 bank 的活動視為 classic，事件題庫需要支援版本的客戶端。保留原有 Firebase 資料及清理排程。遇到舊快取請重開，勿更換瀏覽器以免遺失續玩憑證。
+
+---
+
 ## 2026-12-31 · battle-spaces-v1
 
 [正式發布與驗收](RELEASE-battle-spaces-v1.md) · [對戰時空操作](03-BATTLE-SPACES-PLAN.md)

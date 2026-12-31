@@ -1,3 +1,5 @@
+import {incidentLevel} from './incidents.js';
+import {incidentBank} from '../../functions/banks.mjs';
 import contentZh from './content.zh-TW.json';
 import contentEn from './content.en.json';
 import contentTh from './content.th.json';
@@ -37,7 +39,7 @@ const skillCardArt = (stage) => ({
   female: generatedArt(`cards/card_${String(stage).padStart(2, '0')}_female_v1.png`),
 });
 
-export function getGameContent(locale) {
+export function getGameContent(locale, bank) {
   const content = contents[locale] || contentZh;
 
   const heroes = {
@@ -60,30 +62,6 @@ export function getGameContent(locale) {
       accent: '#c05cff',
     },
   };
-
-  const storyBeats = locale === 'en'
-    ? [
-        'The Dark Ransom Legion has invaded the corporate world, scattering phishing mails, weak passwords, and fake QR Codes.',
-        'You have been chosen as the Cyber Hero and must level up your gear through cybersecurity knowledge.',
-        'Defeat 10 quirky security Bosses to guard company data and the trust of your colleagues.',
-      ]
-    : (locale === 'th'
-    ? [
-        'กองทัพแรนซัมแวร์ทมิฬบุกยึดโลกขององค์กร ปล่อยเมลฟิชชิ่ง รหัสผ่านที่อ่อนแอ และคิวอาร์โค้ดปลอมกระจายไปทั่ว',
-        'คุณคือผู้ถูกเลือกให้เป็นอัศวินไซเบอร์ ต้องใช้ความรู้ความปลอดภัยไซเบอร์ในการอัปเกรดอุปกรณ์',
-        'ปราบ 10 บอสสุดกวน เพื่อปกป้องข้อมูลของบริษัทและความไว้วางใจของเพื่อนร่วมงาน',
-      ]
-    : (locale === 'id'
-    ? [
-        'Pasukan Tebusan Kegelapan telah menyerang dunia perusahaan, menyebarkan email phishing, kata sandi lemah, dan kode QR palsu.',
-        'Anda terpilih sebagai Ksatria Siber dan harus meningkatkan level zirah Anda melalui pengetahuan keamanan siber.',
-        'Kalahkan 10 Boss keamanan siber yang aneh untuk melindungi data perusahaan dan kepercayaan rekan kerja.',
-      ]
-    : [
-        '暗黑勒索軍團入侵企業世界，釣魚信、弱密碼與假 QR Code 到處亂竄。',
-        '你被選為企業勇者，必須靠資安知識讓裝備持續升級。',
-        '擊敗 10 位搞怪資安 Boss，守住公司資料與同事的信任。',
-      ]));
 
   const levels = content.stages.map((stage) => {
     const order = stage.order;
@@ -126,13 +104,5 @@ export function getGameContent(locale) {
     maxWrong: state.maxWrong,
   }));
 
-  return { heroes, levels, storyBeats, uiCopy: content.uiCopy, damageStates };
+  return { heroes, levels: bank===incidentBank ? levels.map(level=>incidentLevel(locale,level)) : levels, uiCopy: content.uiCopy, damageStates };
 }
-
-export const mockLeaderboard = [
-  { rank: 1, nickname: '補丁王', score: 100, duration: '04:58', hero: '女勇者' },
-  { rank: 2, nickname: '不點連結', score: 90, duration: '05:12', hero: '男勇者' },
-  { rank: 3, nickname: 'MFA小隊長', score: 90, duration: '05:46', hero: '女勇者' },
-  { rank: 4, nickname: '鎖頭騎士', score: 80, duration: '06:03', hero: '男勇者' },
-];
-

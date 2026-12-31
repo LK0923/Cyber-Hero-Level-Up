@@ -46,3 +46,24 @@ await ref.update({ end: Date.now() - 7 * 86400000 });
 await assert.rejects(handle(player(0), { op: 'board', code }));
 await assert.rejects(handle(player(1), request));
 console.log('closed entry and seven-day board cutoff passed');
+
+const { incidentBank, incidentKey } = await import('./banks.mjs');
+const fresh = await handle(owner, { ...room, bank: incidentBank });
+const who = player(800);
+const join = { ...request, code: fresh.code };
+await assert.rejects(handle(who, join));
+const started = await handle(who, { ...join, supportedBank: incidentBank });
+assert.equal(started.bank, incidentBank);
+await assert.rejects(
+  handle(who, { op: 'answer', code: fresh.code, index: 0, choice: 1, bank: 'classic' }),
+);
+let result;
+for (const [index, choice] of incidentKey.entries()) {
+  result = await handle(who, { op: 'answer', code: fresh.code, index, choice, bank: incidentBank });
+}
+assert.equal(result.score, 100);
+assert.equal(
+  (await handle(who, { op: 'resume', code: fresh.code, supportedBank: incidentBank })).bank,
+  incidentBank,
+);
+console.log('incident bank admission, version mismatch, score and resume passed');

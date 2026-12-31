@@ -1,6 +1,6 @@
 {
   "name": "cyber-hero-level-up",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open-source cybersecurity awareness RPG quiz game for teams, classrooms, and training events.",
   "license": "MIT",
   "author": "LK0923",
@@ -27,7 +27,6 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && vite build --mode online && node scripts/check-public.mjs",
-    "dev:event": "vite --mode event --host 127.0.0.1",
     "preview": "vite preview --host 0.0.0.0",
     "lint": "eslint .",
     "test": "node --test"

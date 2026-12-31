@@ -1,5 +1,11 @@
 # 《我持續升級》開發進度紀錄
 
+## 2026-12-31 · 0.2.0
+
+[版本紀錄](RELEASE-0.2.0.md)　首頁動畫、技能卡放大、四語雙題庫、舊版資產清理與 Graphify 更新。64 項測試、500 人模擬、正式站 WebKit 雙題庫和 Chrome 離線十關通過。未做正式 500 人壓測或實機安裝。
+
+---
+
 ## 2026-12-31 · battle-spaces-v1
 
 [正式發布與驗收](RELEASE-battle-spaces-v1.md) · [對戰時空操作](03-BATTLE-SPACES-PLAN.md)

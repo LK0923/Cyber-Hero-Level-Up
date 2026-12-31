@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="我持續升級 icon">
-  <rect width="512" height="512" rx="96" fill="#10162f"/>
-  <path d="M256 72 384 128v92c0 92-52 168-128 220-76-52-128-128-128-220v-92l128-56Z" fill="#29d3c2"/>
-  <path d="M256 118 342 156v66c0 64-34 118-86 158-52-40-86-94-86-158v-66l86-38Z" fill="#f7f1dc"/>
-  <path d="M222 252h68v74h-68z" fill="#10162f"/>
-  <path d="M204 246c0-36 20-64 52-64s52 28 52 64h-34c0-17-6-30-18-30s-18 13-18 30h-34Z" fill="#10162f"/>
-  <path d="M256 82v356c76-52 128-128 128-220v-90L256 82Z" fill="#ff6b4a" opacity=".22"/>
-</svg>

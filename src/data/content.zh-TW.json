@@ -2,8 +2,8 @@
   "meta": {
     "projectName": "我持續升級",
     "locale": "zh-TW",
-    "version": "0.1.0",
-    "updatedAt": "2026-05-17",
+    "version": "0.2.0",
+    "updatedAt": "2026-12-31",
     "description": "MVP 固定 10 關繁體中文內容資料，供前端遊戲流程、題庫、Boss、技能卡與 UI 文案使用。"
   },
   "heroes": [
@@ -574,70 +574,12 @@
     "home": {
       "title": "我持續升級",
       "subtitle": "企業資安勇者挑戰",
-      "startButton": "開始升級",
-      "leaderboardButton": "勇者榜",
-      "difficultyTitle": "難度",
-      "soundToggle": "音效"
-    },
-    "consent": {
-      "title": "資料使用告知",
-      "body": "本遊戲為內部資安宣導活動。系統會記錄您的員工編號、姓名、暱稱、遊玩紀錄與分數，僅用於統計參與度與排行榜展示，不會公開您的真實姓名與工號。",
-      "checkboxLabel": "我已了解並同意上述資料使用方式",
-      "continueButton": "同意並繼續"
-    },
-    "playerForm": {
-      "employeeIdLabel": "員工編號",
-      "employeeIdPlaceholder": "例如 0001",
-      "realNameLabel": "姓名",
-      "nicknameLabel": "勇者暱稱",
-      "nicknamePlaceholder": "2 到 12 字",
-      "continueButton": "選擇勇者"
-    },
-    "story": {
-      "title": "暗黑勒索軍團入侵！",
-      "body": "釣魚信、弱密碼、假 QR Code 與勒索病毒正在攻擊企業世界。你將成為資安勇者，透過每一次正確判斷持續升級，擊敗 10 位資安 Boss。",
-      "startBattleButton": "進入第一關"
+      "difficultyTitle": "難度"
     },
     "battle": {
-      "stageLabel": "第 {stage} 關",
       "scoreLabel": "分數",
-      "correctResult": "答對！勇者反擊成功！",
-      "wrongResult": "答錯！裝備受到一點衝擊！",
-      "chooseSkillPrompt": "選擇你的資安技能！",
-      "correctImpact": "命中弱點！Boss 防線崩壞",
-      "wrongImpact": "Boss 反擊！裝備耐久下降",
-      "showCardButton": "抽取技能卡",
       "nextStageButton": "下一關",
       "finishButton": "前往結算"
-    },
-    "gacha": {
-      "title": "技能卡獲得！",
-      "tapToReveal": "點擊翻開",
-      "securityPointLabel": "資安重點"
-    },
-    "result": {
-      "title": "升級完成！",
-      "perfect": "滿分通關！你就是公司資安傳說。",
-      "great": "表現很穩！資安防線明顯升級。",
-      "pass": "成功通關！再挑戰一次可以更強。",
-      "retry": "這次有點狼狽，但每一次通關都是升級。",
-      "playAgainButton": "再玩一次",
-      "leaderboardButton": "勇者榜"
-    },
-    "leaderboard": {
-      "title": "資安勇者排行榜",
-      "rank": "排名",
-      "nickname": "暱稱",
-      "score": "分數",
-      "time": "通關時間",
-      "hero": "最佳角色",
-      "backButton": "返回首頁"
-    },
-    "validation": {
-      "employeeIdInvalid": "員工編號請輸入四位數字，例如 0001，後台會自動加上 M 前綴。",
-      "required": "此欄位必填。",
-      "nicknameLength": "暱稱請輸入 2 到 12 字。",
-      "consentRequired": "請先勾選同意資料使用告知。"
     }
   }
 }

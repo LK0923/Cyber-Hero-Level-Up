@@ -51,6 +51,7 @@
   font-size: 0.9rem;
   margin-top: 14px;
 }
+.space-panel select,
 .space-panel input,
 .space-panel button {
   display: block;

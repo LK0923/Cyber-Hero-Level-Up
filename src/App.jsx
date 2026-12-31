@@ -1,3 +1,6 @@
+import {HomeMagic} from './components/HomeMagic.jsx';
+import {SkillCard} from './components/SkillCard.jsx';
+import {incidentBank} from '../functions/banks.mjs';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useQuest, views, preloadPhaserBattle } from './hooks/useQuest.js';
 import { BossGuide } from './components/BossGuide.jsx';
@@ -40,14 +43,14 @@ function localizeDifficulty(difficulty, locale) {
   return difficultyLabels[difficulty]?.[locale] || difficultyLabels[difficulty]?.['zh-TW'] || difficulty;
 }
 
-// Public ten-stage build. Only the language and audio preferences are needed.
+// Public ten-stage build. No online identity or score writes.
 export default function App() {
-  const [player, setPlayer] = useState({ locale: 'zh-TW' });
+  const [player, setPlayer] = useState({ locale: 'zh-TW', bank: incidentBank });
   const {
     view, setView, heroes, hero, levels, answers, feedback, score, levelIndex, currentLevel,
     difficulty, setDifficulty, gear, audio, uiCopy, damageStates, chooseHero,
     answerQuestion, continueAfterFeedback, resetRun, retryMissed, reviewed,
-  } = useQuest(player.locale);
+  } = useQuest(player.locale,player.bank);
 
   function start() {
     if (import.meta.env.PROD && navigator.serviceWorker) {
@@ -82,8 +85,8 @@ export default function App() {
   );
 }
 
-export function Home({ online, player, setPlayer, eventLoading, canPlay, difficulty, setDifficulty, audio, onStart, onDemo, onAdmin, onLeaderboard, uiCopy }) {
-  const Title = onAdmin ? 'button' : 'div';
+function Home({ player, setPlayer, difficulty, setDifficulty, audio, onDemo, uiCopy }) {
+  const labels = ({en:['Quiz','Cases','Classic'],th:['ชุดคำถาม','เหตุการณ์','พื้นฐาน'],id:['Kuis','Kasus','Klasik']})[player.locale] || ['試玩題庫','事件題庫','經典題庫'];
   const t = uiCopy?.home || {};
   const difficultyTitle = t.difficultyTitle || (player.locale === 'en'
     ? 'Difficulty'
@@ -92,46 +95,17 @@ export function Home({ online, player, setPlayer, eventLoading, canPlay, difficu
     : (player.locale === 'id'
     ? 'Tingkat Kesulitan'
     : '難度')));
-  const adminTapCountRef = useRef(0);
-  const adminTapTimerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (adminTapTimerRef.current) {
-        clearTimeout(adminTapTimerRef.current);
-      }
-    };
-  }, []);
-
-  function handleTitleTap() {
-    adminTapCountRef.current += 1;
-
-    if (adminTapTimerRef.current) {
-      clearTimeout(adminTapTimerRef.current);
-    }
-
-    if (adminTapCountRef.current >= 5) {
-      adminTapCountRef.current = 0;
-      onAdmin();
-      return;
-    }
-
-    adminTapTimerRef.current = setTimeout(() => {
-      adminTapCountRef.current = 0;
-    }, 2500);
-  }
-
   return (
-    <section className={`screen home-screen ${onStart ? '' : 'trial-home'}`}>
-      <Title
-        className="home-key-art home-title-trigger"
-        type={onAdmin ? 'button' : undefined}
-        aria-label="Cyber Hero - Level Up"
-        onClick={onAdmin ? handleTitleTap : undefined}
-      >
+    <section className="screen home-screen trial-home">
+      <div className="home-key-art home-title-trigger" aria-label="Cyber Hero - Level Up">
+        <HomeMagic locale={player.locale}/>
+        <select className="bank-picker" value={player.bank} aria-label={labels[0]} onChange={e=>setPlayer({...player,bank:e.target.value})}>
+          <option value={incidentBank}>{labels[1]}</option>
+          <option value="classic">{labels[2]}</option>
+        </select>
         <span lang={player.locale} className="game-wordmark">{t.title || '我持續升級'}</span>
         <span className="game-subtitle">{t.subtitle || 'Cyber Hero · Level Up'}</span>
-      </Title>
+      </div>
       <div className="home-lang-select" style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 10 }}>
         <select
           aria-label="Language"
@@ -159,13 +133,10 @@ export function Home({ online, player, setPlayer, eventLoading, canPlay, difficu
       </div>
       <SoundControls audio={audio} locale={player.locale} home />
       <div className="home-actions">
-        {!onStart && <a className="space-entry" href={'/online/?lang='+player.locale}>
+        <a className="space-entry" href={'/online/?lang='+player.locale}>
           {{en:'Join battle',th:'เข้าร่วมการต่อสู้',id:'Gabung pertempuran'}[player.locale] || '加入對戰時空'} <span>→</span>
-        </a>}
+        </a>
         <PracticeBar locale={player.locale} onDemo={onDemo} />
-        {onStart && <button className="home-start-button" type="button" disabled={!canPlay || eventLoading} onClick={onStart}>
-          {!online ? missionCopy(player.locale).offline : canPlay ? (t.startButton || '開始任務') : (player.locale === 'en' ? 'Preparing...' : (player.locale === 'th' ? 'กำลังเตรียมการ' : (player.locale === 'id' ? 'Menyiapkan...' : '準備中')))}
-        </button>}
         <div className="home-secondary-actions">
           <div className="difficulty-panel" aria-label={difficultyTitle}>
             <div className="difficulty-options">
@@ -182,9 +153,7 @@ export function Home({ online, player, setPlayer, eventLoading, canPlay, difficu
               ))}
             </div>
           </div>
-          {onLeaderboard ? <button className="home-leaderboard-button" type="button" onClick={onLeaderboard}>
-            {t.leaderboardButton || '勇者榜'}
-          </button> : <BossGuide locale={player.locale} onSfx={audio.playSfx} />}
+          <BossGuide locale={player.locale} onSfx={audio.playSfx} />
         </div>
       </div>
     </section>
@@ -274,7 +243,7 @@ export function Battle({
   const promoted = before.rank < gear.rank;
   const final = level.isFinalBoss;
   const copy = uiCopy.battle;
-  const hint = ['IT Support <it@help-desk.example>',m.gateLine,m.bridgeLine,m.call,m.ransom,m.qr,m.patch,m.access,m.cloud,m.core][levelIndex];
+  const hint = level.hint || ['IT Support <it@help-desk.example>',m.gateLine,m.bridgeLine,m.call,m.ransom,m.qr,m.patch,m.access,m.cloud,m.core][levelIndex];
   const won = feedback?.correct;
   const bonus = promoted ? m.boost : gear.damage ? m.recover : m.bonus;
   return <section className={`screen battle-screen mission mission-${level.id} ${final ? 'final-boss-screen' : ''}`} lang={locale}>
@@ -325,11 +294,11 @@ export function Battle({
           {won && !promoted && <b>+10</b>}
         </div>
         <div className="loot">
-          {won ? <img data-skill={level.id} src={level.card.artByHero[hero.id]} alt=""/> : <Figure src={level.art} frame={2} label={level.boss}/>}
+          {won ? <SkillCard level={level} hero={hero} locale={locale} onSfx={audio.playSfx}/> : <Figure src={level.art} frame={2} label={level.boss}/>}
           <div>
             <small>{won ? bonus : level.boss}</small>
             <strong>{won ? level.card.name : g.counters[levelIndex]}</strong>
-            <p>{m.tips[levelIndex]}</p>
+            <p>{level.tip || m.tips[levelIndex]}</p>
           </div>
         </div>
         <p className="answer-recap">{won ? m.choice : m.solution} · {level.options[level.answerIndex]}</p>

@@ -20,6 +20,12 @@ await getFirestore().collection('battleAdmins').doc(user.uid).set({ demo: true }
 console.log(
   await handle(
     { uid: user.uid, email_verified: true, firebase: { sign_in_provider: 'google.com' } },
-    { op: 'create', name: '資安勇者 · 模擬場', start: Date.now() - 60000, end: Date.now() + 3600000 },
+    {
+      op: 'create',
+      bank: 'incidents-2026-v1',
+      name: '資安勇者 · 模擬場',
+      start: Date.now() - 60000,
+      end: Date.now() + 3600000,
+    },
   ),
 );

@@ -92,7 +92,7 @@ export function Explanation({ locale, level, feedback, onSfx }) {
       <p className="truth">{m.solution} · {level.options[level.answerIndex]}</p>
       <p>{level.optionFeedback[feedback.optionIndex]}</p>
       <p>{level.explanation}</p>
-      <blockquote>{level.boss}「{feedback.correct ? level.defeatedLine : level.attackLine}」</blockquote>
+      {!level.hint && <blockquote>{level.boss}「{feedback.correct ? level.defeatedLine : level.attackLine}」</blockquote>}
     </Sheet>
   </>;
 }

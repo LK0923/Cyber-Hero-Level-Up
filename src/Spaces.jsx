@@ -1,3 +1,4 @@
+import {incidentBank} from '../functions/banks.mjs';
 import { useState, useRef } from 'react';
 import { HeroSelect, Battle } from './App.jsx';
 import { PracticeReport } from './components/Rewards.jsx';
@@ -100,7 +101,7 @@ function Join() {
   const { busy, error, run } = useTask();
   const enter = (op, data) =>
     run(async () => {
-      const row = await api(op, { ...data, code });
+      const row = await api(op, { ...data, code, supportedBank:incidentBank });
       localStorage.setItem('battleCode', row.code);
       setMember(row);
     });
@@ -180,7 +181,7 @@ function Board({ rows }) {
   );
 }
 function Game({ initial }) {
-  const q = useQuest(locale);
+  const q = useQuest(locale,initial.bank);
   const [row, setRow] = useState(initial),
     [board, setBoard] = useState(null);
   const { busy, error, run } = useTask();
@@ -196,7 +197,7 @@ function Game({ initial }) {
     if (q.feedback) return;
     run(async () => {
       setPending(choice);
-      const result = await api('answer', { code: row.code, index: q.levelIndex, choice });
+      const result = await api('answer', { code: row.code, bank:row.bank, index: q.levelIndex, choice });
       setRow(result);
       setPending(null);
       q.answerQuestion(choice);
@@ -344,6 +345,7 @@ function Admin() {
                   run(async () => {
                     const r = {
                       name: data.name,
+                      bank: data.bank,
                       start: Date.parse(data.start + ':00+08:00'),
                       end: Date.parse(data.end + ':00+08:00'),
                     };
@@ -359,6 +361,12 @@ function Admin() {
                   名稱
                   <input required name="name" maxLength={60} />
                 </label>
+                <label>題庫
+                  <select name="bank" defaultValue={incidentBank}>
+                    <option value={incidentBank}>事件題庫 · 2026</option>
+                    <option value="classic">經典題庫</option>
+                  </select>
+                </label>
                 <div className="space-line">
                   {['start', 'end'].map((k) => (
                     <label key={k}>
@@ -372,7 +380,7 @@ function Admin() {
               <h2>所有場次</h2>
               {rooms.map((r) => (
                 <button key={r.code} onClick={() => run(() => select(r))}>
-                  {r.name} · {r.code} ·{' '}
+                  {r.name} · {r.bank===incidentBank?'事件':'經典'} · {r.code} ·{' '}
                   {r.closed
                     ? '已停場'
                     : Date.now() < r.start

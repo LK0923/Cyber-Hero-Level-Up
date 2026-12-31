@@ -37,14 +37,9 @@ function preloadBattleAssets(hero, levels, levelIndex, gear) {
 
 export const views = {
   HOME: 'home',
-  PROFILE: 'profile',
   HERO: 'hero',
-  STORY: 'story',
   BATTLE: 'battle',
   REPORT: 'report',
-  RESULT: 'result',
-  LEADERBOARD: 'leaderboard',
-  ADMIN: 'admin',
 };
 
 function shuffledIndices(length) {
@@ -57,13 +52,12 @@ function shuffledIndices(length) {
 }
 
 // UI state lives only for this run. The public entry has no persistence or
-// event service dependencies. The optional event entry owns player identity.
-export function useQuest(locale) {
+// event service dependencies. The online entry owns player identity.
+export function useQuest(locale,bank) {
   const [view, setView] = useState(views.HOME);
   const [selectedHero, setSelectedHero] = useState(null);
   const [levelIndex, setLevelIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
-  const [cards, setCards] = useState([]);
   const [feedback, setFeedback] = useState(null);
   const [review, setReview] = useState(null);
   const [difficulty, setDifficulty] = useState('normal');
@@ -83,8 +77,8 @@ export function useQuest(locale) {
     if (reportCue) playSfx(reportCue);
   }, [view, levelIndex, selectedHero, playSfx, review, reportCue]);
 
-  const gameContent = useMemo(() => getGameContent(locale), [locale]);
-  const { heroes, levels, storyBeats, uiCopy, damageStates } = gameContent;
+  const gameContent = useMemo(() => getGameContent(locale,bank), [locale,bank]);
+  const { heroes, levels, uiCopy, damageStates } = gameContent;
 
   const hero = selectedHero ? heroes[selectedHero] : null;
   const baseCurrentLevel = levels[levelIndex];
@@ -98,7 +92,7 @@ export function useQuest(locale) {
   }, [view, levelIndex]);
 
   useEffect(() => {
-    if (!hero || view === views.HOME || view === views.PROFILE) return;
+    if (!hero || view === views.HOME) return;
     preloadPhaserBattle();
     preloadBattleAssets(hero, levels, levelIndex, gear);
   }, [hero, levelIndex, levels, view, gear]);
@@ -107,7 +101,6 @@ export function useQuest(locale) {
     setSelectedHero(null);
     setLevelIndex(0);
     setAnswers([]);
-    setCards([]);
     setFeedback(null);
     setReview(null);
     setOptionOrders(difficulty === 'hard'
@@ -143,15 +136,10 @@ export function useQuest(locale) {
     setAnswers((previous) => [...previous, result]);
     setFeedback({ correct, optionIndex, before: gear });
     audio.playSfx('click');
-    if (correct) setCards((previous) => [...previous, currentLevel.card]);
   }
 
-  function continueAfterFeedback(onNext) {
+  function continueAfterFeedback() {
     setFeedback(null);
-    if (onNext) {
-      onNext();
-      return;
-    }
     const next = nextPracticeIndex(answers);
     if (next < 0) {
       setView(views.REPORT);
@@ -167,8 +155,8 @@ export function useQuest(locale) {
   }
 
   return {
-    view, setView, answers, cards, hero, heroes, levels, currentLevel, score,
-    levelIndex, setLevelIndex, feedback, difficulty, setDifficulty, storyBeats,
+    view, setView, answers, hero, heroes, levels, currentLevel, score,
+    levelIndex, feedback, difficulty, setDifficulty,
     uiCopy, damageStates, gear, audio, chooseHero, answerQuestion,
     continueAfterFeedback, resetRun, restore, retryMissed, reviewed: Boolean(review),
   };

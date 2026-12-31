@@ -30,8 +30,8 @@ export const csvCell = (value) => {
 };
 export async function save(room, rows, format) {
   const data = [
-    ['配對碼', '時空名稱', ...columns],
-    ...rows.map((r) => [room.code, room.name, ...cells(r)]),
+    ['配對碼', '時空名稱', '題庫', ...columns],
+    ...rows.map((r) => [room.code, room.name, room.bank || 'classic', ...cells(r)]),
   ];
   const name = '成績-' + room.code + '.' + format;
   if (format === 'xlsx') {

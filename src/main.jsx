@@ -6,8 +6,7 @@ import './forge.css';
 import './play.css';
 
 // Keep online modules outside the offline build.
-const Root = import.meta.env.MODE === 'online' ? lazy(() => import('./Spaces.jsx')) :
-  import.meta.env.MODE === 'event' ? lazy(() => import('./EventApp.jsx')) : App;
+const Root = import.meta.env.MODE === 'online' ? lazy(() => import('./Spaces.jsx')) : App;
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

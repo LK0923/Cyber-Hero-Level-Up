@@ -247,7 +247,6 @@ body { min-height: 100dvh; }
   background: radial-gradient(ellipse at top left,#24706a42,transparent 67%),#0b1730;
 }
 .is-wrong .loot { border-color:#b450546e; background:linear-gradient(120deg,#442034,#201b32); }
-.feedback .loot > img { width:clamp(64px,12.4cqh,114px); max-height:100%; object-fit:contain; }
 .feedback .loot > .forge-sprite { width:clamp(64px,13cqh,130px); border:0; height:auto; min-height:0; aspect-ratio:1; }
 .feedback .loot small { font-size:.8rem; }
 .feedback .loot strong { display:block; margin:2px 0 5px; font-size:1.03rem; }
@@ -774,3 +773,22 @@ img:is([data-skill="5"],[data-skill="6"]) { clip-path: inset(0 0 23.7% 0); }
 .space-entry {display:flex;justify-content:center;align-items:center;gap:12px;min-height:44px;padding:9px;color:#fcf3bc;font-weight:850;border:1px solid #f9cb6b;border-radius:14px;text-decoration:none;background:linear-gradient(#344877,#121932);box-shadow:inset 0 1px #ffdf8880}
 .space-entry span{color:#ffc95a}
 .space-nick {display:inline-block;max-width:6em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:bottom}
+
+.home-magic { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;z-index:1 }
+.magic-toggle,.bank-picker { position:absolute;z-index:3;top:max(10px,var(--top));height:44px;box-sizing:border-box;background:#10162fe6;border:1px solid #53617b;color:#ffdf86;border-radius:14px;font-size:.84rem;font-weight:750 }
+.magic-toggle {left:62px;width:42px}
+.bank-picker {left:112px;max-width:calc(100% - 220px);padding:0 7px}
+@media (orientation:landscape) and (max-height:580px) and (min-width:540px) {
+  .home-magic {width:45%}
+  .magic-toggle {left:calc(42% + 60px)}
+  .bank-picker {left:calc(42% + 108px);max-width:calc(58% - 212px)}
+}
+.feedback .skill-zoom {position:relative;flex:none;display:grid;place-items:center;width:clamp(64px,12.4cqh,114px);padding:0;border:0;background:none;max-height:100%;min-height:0}
+.feedback .skill-zoom img {width:100%;height:100%;min-height:0;object-fit:contain}
+.skill-zoom svg {position:absolute;bottom:0;right:0;width:25px;height:25px;padding:4px;stroke:#fff;stroke-width:2;fill:none;background:#091531dc;border-radius:50%;border:1px solid #ffdf8c}
+.armory.card-detail {width:min(94vw,530px)}
+.armory.card-detail img {width:100%;max-width:100%;max-height:58dvh;object-fit:contain}
+@media (orientation:landscape) and (max-height:580px) and (min-width:540px) {
+  .armory.card-detail .armory-body:has(img){grid-template-columns:42% minmax(0,1fr)}
+  .armory.card-detail img {max-height:66dvh}
+}

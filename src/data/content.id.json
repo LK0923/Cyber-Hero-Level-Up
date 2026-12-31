@@ -2,8 +2,8 @@
   "meta": {
     "projectName": "Cyber Hero - Level Up",
     "locale": "id",
-    "version": "0.1.0",
-    "updatedAt": "2026-05-20",
+    "version": "0.2.0",
+    "updatedAt": "2026-12-31",
     "description": "Data konten Bahasa Indonesia untuk 10 level MVP, digunakan untuk alur game, kumpulan soal, bos, kartu keahlian, dan teks UI."
   },
   "heroes": [
@@ -574,70 +574,12 @@
     "home": {
       "title": "Cyber Hero",
       "subtitle": "Tantangan Keamanan Informasi Perusahaan",
-      "startButton": "Mulai Misi",
-      "leaderboardButton": "Papan Hero",
-      "difficultyTitle": "Tingkat Kesulitan",
-      "soundToggle": "Suara"
-    },
-    "consent": {
-      "title": "Pemberitahuan Penggunaan Data",
-      "body": "Game ini adalah kegiatan pelatihan keamanan internal. Sistem akan mencatat ID Karyawan, Nama, Nama Panggilan, catatan bermain, dan skor Anda hanya untuk statistik dan papan peringkat. Nama asli dan ID Karyawan Anda tidak akan dipublikasikan.",
-      "checkboxLabel": "Saya memahami dan menyetujui ketentuan penggunaan data di atas",
-      "continueButton": "Setuju & Lanjutkan"
-    },
-    "playerForm": {
-      "employeeIdLabel": "ID Karyawan",
-      "employeeIdPlaceholder": "misal, 0001",
-      "realNameLabel": "Nama Asli",
-      "nicknameLabel": "Nama Panggilan Pahlawan",
-      "nicknamePlaceholder": "2 hingga 12 karakter",
-      "continueButton": "Pilih Hero"
-    },
-    "story": {
-      "title": "Pasukan Tebusan Kegelapan Menyerang!",
-      "body": "Email phishing, kata sandi lemah, kode QR palsu, dan ransomware sedang menyerang dunia perusahaan. Anda dipilih sebagai Ksatria Siber. Tingkatkan level zirah Anda melalui keputusan yang tepat dan kalahkan 10 Boss keamanan siber.",
-      "startBattleButton": "Masuk ke Tahap 1"
+      "difficultyTitle": "Tingkat Kesulitan"
     },
     "battle": {
-      "stageLabel": "Tahap {stage}",
       "scoreLabel": "Skor",
-      "correctResult": "Benar! Serangan balasan Ksatria berhasil!",
-      "wrongResult": "Salah! Zirah Anda menerima kerusakan!",
-      "chooseSkillPrompt": "Pilih keahlian keamanan Anda!",
-      "correctImpact": "Titik lemah terkena! Pertahanan Boss runtuh",
-      "wrongImpact": "Boss menyerang balik! Daya tahan perlengkapan turun",
-      "showCardButton": "Buka Kartu Keahlian",
       "nextStageButton": "Tahap Berikutnya",
       "finishButton": "Lihat Hasil"
-    },
-    "gacha": {
-      "title": "Mendapatkan Keahlian Sihir Baru!",
-      "tapToReveal": "Ketuk untuk Membuka",
-      "securityPointLabel": "Keamanan Utama"
-    },
-    "result": {
-      "title": "Peningkatan Level Berhasil!",
-      "perfect": "Skor sempurna! Anda adalah legenda keamanan siber perusahaan yang sesungguhnya.",
-      "great": "Kerja bagus! Keamanan sistem Anda telah ditingkatkan secara nyata.",
-      "pass": "Misi berhasil dilewati! Coba lagi agar menjadi lebih kuat.",
-      "retry": "Putaran ini agak babak belur, tetapi setiap putaran adalah peningkatan keahlian yang baik.",
-      "playAgainButton": "Main Lagi",
-      "leaderboardButton": "Papan Hero"
-    },
-    "leaderboard": {
-      "title": "Papan Peringkat Ksatria Siber",
-      "rank": "Peringkat",
-      "nickname": "Nama Panggilan",
-      "score": "Skor",
-      "time": "Durasi",
-      "hero": "Hero Terbaik",
-      "backButton": "Kembali ke Beranda"
-    },
-    "validation": {
-      "employeeIdInvalid": "Harap masukkan ID karyawan berupa 4 digit angka, misal 0001. Awalan huruf M akan ditambahkan secara otomatis.",
-      "required": "Kolom ini wajib diisi.",
-      "nicknameLength": "Nama panggilan harus memiliki panjang antara 2 hingga 12 karakter.",
-      "consentRequired": "Harap tandai kotak persetujuan untuk melanjutkan."
     }
   }
 }

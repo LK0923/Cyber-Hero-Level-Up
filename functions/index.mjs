@@ -1,3 +1,4 @@
+import { incidentBank, incidentKey } from './banks.mjs';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -31,11 +32,23 @@ async function create(uid, p) {
     '請檢查起訖時間',
   );
   const name = text(p.name, 60);
+  const bank = p.bank ?? 'classic';
+  check(bank === 'classic' || bank === incidentBank, '不支援此題庫');
+
   for (let i = 0; i < 16; i++) {
     const code = String(randomInt(1000000)).padStart(6, '0');
     const batch = db.batch();
     batch.create(db.collection('reservedCodes').doc(code), { used: true });
-    batch.create(spaces.doc(code), { code, name, start, end, closed: false, key, owner: uid });
+    batch.create(spaces.doc(code), {
+      code,
+      name,
+      start,
+      end,
+      closed: false,
+      bank,
+      key: bank === incidentBank ? incidentKey : key,
+      owner: uid,
+    });
     try {
       await batch.commit();
       return { code };
@@ -83,7 +96,14 @@ export async function handle(user, p) {
         m = record.data(),
         now = Date.now();
       check(s && now < s.end + 7 * day, '查無開放的對戰時空');
-      const info = { name: s.name, code, end: s.end };
+      const bank = s.bank ?? 'classic';
+      check(
+        op === 'answer'
+          ? (p.bank ?? 'classic') === bank
+          : bank === 'classic' || p.supportedBank === bank,
+        '題庫版本已更新，請重載頁面',
+      );
+      const info = { name: s.name, code, end: s.end, bank };
       if (op === 'join') {
         check(joinable(s, now), '尚未開放或已截止');
         const id = text(p.id, 40),

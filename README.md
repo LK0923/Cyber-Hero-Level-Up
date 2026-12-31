@@ -5,7 +5,7 @@ classrooms, and training events. It turns everyday security topics into a
 mobile-first RPG quiz experience with heroes, bosses, skill cards and a
 personalized award at the end of each run.
 
-[Play 我持續升級 on your phone](https://cyber-hero-level-up.web.app/play?v=battle-spaces-v1) · [Join a battle](https://cyber-hero-level-up.web.app/online/) · [Release notes](docs/RELEASE-battle-spaces-v1.md)
+[Play 我持續升級 on your phone](https://cyber-hero-level-up.web.app/play?v=incident-0.2.0) · [Join a battle](https://cyber-hero-level-up.web.app/online/) · [Release notes](docs/RELEASE-0.2.0.md)
 
 The public PWA offers ten stages without sign-up. Select a hero or open the boss guide to preview both sides of a fight. Every three consecutive wins upgrade your gear. Misses break the streak and leave visible damage. Retry missed stages to keep earned gear and repair it.
 
@@ -100,54 +100,18 @@ npm test
 
 The production build generates an offline trial and a separate online client. Select trial while connected to download all ten stages. Return to the home screen and check for the offline-ready indicator before disconnecting. The initial home visit only caches the shell.
 
-## Legacy event development
+## Battle setup
 
-Run `npm run dev:event` for the separate local event interface. The event bundle uses a different output directory, `dist-event`, outside Firebase Hosting's `dist`. Never put secrets in `VITE_*` variables. Before any future public event, move private identity handling to a trusted server and plan compatibility with existing leaderboard keys.
-
-### Firebase setup
-
-The app can run without Firebase credentials by using the built-in localStorage
-fallback. To connect Firebase, copy the example environment file and fill in
-your project values:
-
-```bash
-cp .env.example .env.local
-```
-
-Required variables:
-
-```text
-VITE_FIREBASE_API_KEY
-VITE_FIREBASE_AUTH_DOMAIN
-VITE_FIREBASE_PROJECT_ID
-VITE_FIREBASE_STORAGE_BUCKET
-VITE_FIREBASE_MESSAGING_SENDER_ID
-VITE_FIREBASE_APP_ID
-```
-
-For local emulator development:
-
-```text
-VITE_USE_FIREBASE_EMULATOR=true
-VITE_FIRESTORE_EMULATOR_HOST=127.0.0.1
-VITE_FIRESTORE_EMULATOR_PORT=8080
-```
-
-Recommended emulator command:
-
-```bash
-npx firebase-tools emulators:start --only firestore,auth
-```
-
-See [docs/21-FIREBASE_OPERATIONS.md](docs/21-FIREBASE_OPERATIONS.md) for the
-full operations guide.
+Install backend dependencies with `npm ci --prefix functions`. See the [emulator guide](docs/03-BATTLE-SPACES-PLAN.md) for the local demo. Production uses Google sign-in with server-side administrator checks. Keep the owner email in a private project-specific Functions environment file. The browser uses Firebase Hosting configuration.
 
 ## Project Structure
 
 ```text
 src/
   App.jsx                         Anonymous ten-stage PWA and shared screens
-  EventApp.jsx                    Optional event workflow
+  Spaces.jsx                      Player entry, timed runs and administrator console
+  components/HomeMagic.jsx        Animated home screen
+  components/SkillCard.jsx        In-battle card viewer
   hooks/useQuest.js               Shared run, practice and battle logic
   data/equipment.js               Streaks, tiers and damage
   components/PhaserBattle.jsx     Battle animation scene
@@ -156,11 +120,12 @@ src/
   hooks/useGameAudio.js           Audio preferences and mobile lifecycle
   hooks/gameMixer.js              Web Audio playback and volume controls
   data/combatSounds.js            Score selection and layered effect cues
-  services/                       Firebase and game persistence services
+  battleApi.js                    Online session and requests
+functions/                        Server scoring, bank versions and retention
 docs/
   00-PM_SPEC.md                   Product specification
   01-ROADMAP.md                   Development roadmap
-  RELEASE-2026-12-30-pulse.md     Current mobile playtest and screenshots
+  RELEASE-0.2.0.md                Incident sources, checks and dependency diagram
   20-FIREBASE_SCHEMA.md           Firestore schema and security notes
   21-FIREBASE_OPERATIONS.md       Firebase setup and operations
   30-CONTENT_ART_GUIDE.md         Content and art direction
@@ -176,7 +141,11 @@ src/worker.js                     Vite generates dist/sw.js with the ten-stage o
 
 ## Content Model
 
-Localized cybersecurity content lives in:
+Choose the 2026 incident pack or classic pack on the animated home screen. Tap an earned skill card to inspect the art and explanation. Organizers select a fixed pack for each room. Classic rooms created before version 0.2.0 continue to use their original answers.
+
+Localized content lives in:
+
+- `src/data/incidents.js` (four languages, with the shared key in `functions/banks.mjs`)
 
 - `src/data/content.zh-TW.json`
 - `src/data/content.en.json`

@@ -16,29 +16,17 @@ export default defineConfig(({ mode }) => ({
       if (mode === 'online' && type === 'public') return '/' + filename;
     },
   },
-  envPrefix: mode === 'event' ? 'VITE_' : [],
+  envPrefix: [],
   plugins: [react(), {
-    name: 'trial-copy',
-    enforce: 'pre',
-    load(id) {
-      if (mode === 'event' || !/\/src\/data\/content\.[\w-]+\.json$/.test(id)) return;
-      const content = JSON.parse(readFileSync(id, 'utf8'));
-      const { home, battle } = content.uiCopy;
-      content.uiCopy = { home: { title: home.title, subtitle: home.subtitle, difficultyTitle: home.difficultyTitle }, battle };
-      return JSON.stringify(content);
-    },
-  }, {
     name: 'offline-ten-stages',
     apply: 'build',
     writeBundle({ dir }, bundle) {
       if (mode === 'online') return;
-      if (mode !== 'event') {
-        for (const chunk of Object.values(bundle)) {
-          if (chunk.type !== 'chunk') continue;
-          const privateModule = Object.keys(chunk.modules).find(id =>
-            /\/src\/(EventApp\.jsx|services\/)|\/node_modules\/(@?firebase)\//.test(id));
-          if (privateModule) this.error('Public build unexpectedly includes event services.');
-        }
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk') continue;
+        const privateModule = Object.keys(chunk.modules).find(id =>
+          /\/src\/(Spaces\.jsx|battleApi\.js|spaceExport\.js)|\/node_modules\/(@?firebase)\//.test(id));
+        if (privateModule) this.error('Public build unexpectedly includes event services.');
       }
       const assets = Object.keys(bundle).filter(path =>
         /\.(js|css)$/.test(path) || /^assets\/(card_(0[1-9]|10)_|forge-)/.test(path)).sort();
@@ -56,7 +44,7 @@ export default defineConfig(({ mode }) => ({
   }],
   build: {
     copyPublicDir: false,
-    outDir: mode === 'online' ? 'dist/online' : mode === 'event' ? 'dist-event' : 'dist',
+    outDir: mode === 'online' ? 'dist/online' : 'dist',
     rollupOptions: {
       output: {
         manualChunks: {
@@ -70,6 +58,6 @@ export default defineConfig(({ mode }) => ({
   },
   preview: {
     port: 4173,
-    headers: mode === 'event' ? {} : trialHeaders,
+    headers: trialHeaders,
   },
 }));
