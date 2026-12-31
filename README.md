@@ -5,13 +5,19 @@ classrooms, and training events. It turns everyday security topics into a
 mobile-first RPG quiz experience with heroes, bosses, skill cards and a
 personalized award at the end of each run.
 
-[Play 我持續升級 on your phone](https://cyber-hero-level-up.web.app/play?v=20261230-pulse) · [Scan a QR code](docs/play-pulse.png) · [Release notes](docs/RELEASE-2026-12-30-pulse.md)
+[Play 我持續升級 on your phone](https://cyber-hero-level-up.web.app/play?v=battle-spaces-v1) · [Join a battle](https://cyber-hero-level-up.web.app/online/) · [Release notes](docs/RELEASE-battle-spaces-v1.md)
 
 The public PWA offers ten stages without sign-up. Select a hero or open the boss guide to preview both sides of a fight. Every three consecutive wins upgrade your gear. Misses break the streak and leave visible damage. Retry missed stages to keep earned gear and repair it.
 
 Tap the speaker to preview the new upgrade sound or adjust music and effects independently. After a correct answer, wait for the skill card, then tap the replay icon to see the attack again. Tap the final medal to replay the award ceremony.
 
 <img src="docs/pulse-battle.jpg" alt="First encounter with the phishing boss" width="195"> <img src="docs/pulse-armor.jpg" alt="Golden armor after six straight wins" width="195"> <img src="docs/pulse-finale.jpg" alt="Shatter the final boss's seal" width="195"> <img src="docs/pulse-restored.jpg" alt="The mage receives a phoenix medal after practice" width="195">
+
+## Battle spaces
+
+Open [the admin console](https://cyber-hero-level-up.web.app/admin) with an authorized Google account to create a timed challenge. Share its six-digit code or QR. Players enter their own employee ID for the organizer and a nickname for the room. The ID is self-reported. Use the original browser to resume. The server records the first answer to each question. Practice never changes official scores.
+
+For a local test, follow the [emulator guide](docs/03-BATTLE-SPACES-PLAN.md). The Vite dev server alone does not provide the online API.
 
 ## Why This Exists
 
@@ -92,9 +98,9 @@ Run tests:
 npm test
 ```
 
-The default build and Hosting predeploy both verify the public file list, offline cache and excluded event data. The public entry bundles no Firebase SDK, reads no event credentials and keeps answers in memory. Only sound preferences persist. Wait for the offline-ready message before disconnecting. Restarting the app starts a fresh run.
+The production build generates an offline trial and a separate online client. Select trial while connected to download all ten stages. Return to the home screen and check for the offline-ready indicator before disconnecting. The initial home visit only caches the shell.
 
-## Optional event development
+## Legacy event development
 
 Run `npm run dev:event` for the separate local event interface. The event bundle uses a different output directory, `dist-event`, outside Firebase Hosting's `dist`. Never put secrets in `VITE_*` variables. Before any future public event, move private identity handling to a trusted server and plan compatibility with existing leaderboard keys.
 
@@ -182,17 +188,9 @@ React and Phaser layers.
 
 ## Security and Privacy Notes
 
-This project is an educational game template, not a production-grade identity
-or assessment platform by default. The Firebase rules and data model are built
-for a low-cost MVP event workflow:
+The official API uses Google authentication for administrators and a private browser cookie for players. A nickname, random tag, score and duration appear on the room leaderboard for seven days after closing. Use fictitious data in tests. Employee IDs are not proof of identity. The scheduled job removes expired rooms after 90 days. Organizers must protect their own exported files.
 
-- Public leaderboard entries do not expose real names.
-- Detailed player runs are intended for authenticated admins only.
-- Anonymous player writes are format-checked by Firestore rules.
-- Stronger production deployments should consider Cloud Functions, App Check,
-  rate limits, and additional anti-abuse controls.
-
-See [docs/20-FIREBASE_SCHEMA.md](docs/20-FIREBASE_SCHEMA.md) for details.
+The legacy event workflow has separate collections. See the [battle space guide](docs/03-BATTLE-SPACES-PLAN.md) for the current data model.
 
 ## Maintainer Workflow
 

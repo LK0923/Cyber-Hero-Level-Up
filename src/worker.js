@@ -6,7 +6,12 @@ const urls = new Set(files.map(path => new URL(path, self.location.origin).href)
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(version);
-    await cache.addAll(files);
+    // Cache only the shell until the player chooses practice.
+    const shell = files.filter(path => path==='/' || path==='/forge-cover.webp' ||
+      path.endsWith('.webmanifest') || path.startsWith('/icon-') || /^\/assets\/index-.*\.(js|css)$/.test(path));
+    const previous = (await caches.keys()).filter(k=>k.startsWith('cyber-hero-demo-') && k!==version);
+    const installed = await Promise.all(previous.map(async k=>(await (await caches.open(k)).keys()).length));
+    await cache.addAll(installed.some(count=>count>40) ? files : shell);
     await self.skipWaiting();
   })());
 });
@@ -33,7 +38,18 @@ self.addEventListener('fetch', event => {
     (await cache.match(home ? '/' : request, { ignoreVary: true })) || fetch(request)));
 });
 
+let filling;
 self.addEventListener('message', event => {
+  if (event.data === 'download-trial') {
+    filling ||= (async()=>{
+      const cache=await caches.open(version);
+      const stored=new Set((await cache.keys()).map(r=>r.url));
+      await cache.addAll([...urls].filter(url=>!stored.has(url)));
+      for(const client of await self.clients.matchAll()) client.postMessage('pulse-ready');
+    })().finally(()=>{filling=null});
+    event.waitUntil(filling);
+    return;
+  }
   if (event.data !== 'check-pulse' || !event.ports[0]) return;
   event.waitUntil((async () => {
     const cache = await caches.open(version);

@@ -26,7 +26,7 @@
   ],
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build && node scripts/check-public.mjs",
+    "build": "vite build && vite build --mode online && node scripts/check-public.mjs",
     "dev:event": "vite --mode event --host 127.0.0.1",
     "preview": "vite preview --host 0.0.0.0",
     "lint": "eslint .",
@@ -36,9 +36,11 @@
     "@vitejs/plugin-react": "^5.0.0",
     "firebase": "^12.13.0",
     "phaser": "^3.90.0",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "vite": "^7.0.0"
+    "vite": "^7.0.0",
+    "write-excel-file": "^4.1.24"
   },
   "devDependencies": {
     "eslint": "^9.0.0",

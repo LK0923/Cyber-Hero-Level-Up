@@ -1,5 +1,13 @@
 # 《我持續升級》Firebase 操作說明
 
+## 2026-12-31 · battle-spaces-v1
+
+[正式發布與驗收](RELEASE-battle-spaces-v1.md) · [對戰時空操作](03-BATTLE-SPACES-PLAN.md)
+
+新版提供金邊盾圖示、獨立試玩與對戰入口、Google 管理員、限時配對、勇者榜與匯出。Firebase Hosting、Functions 與排程已發布。65 項測試、500 人模擬、正式站離線十關與未授權拒絕均通過。待實機與正式管理員登入演練。下方為歷史版本。
+
+---
+
 ## 2026.12.30-pulse 公開試玩
 
 [發布與驗收紀錄](RELEASE-2026-12-30-pulse.md)使用原站的 [手機入口](https://cyber-hero-level-up.web.app/play?v=20261230-pulse)。首次載入請連線，等到「十關可離線玩」再切換離線。新入口避開前一版攔截首頁導覽的快取，根網址仍可使用。`/play`、首頁與 `sw.js` 需要重新驗證快取。

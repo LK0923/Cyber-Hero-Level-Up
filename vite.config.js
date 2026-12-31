@@ -10,6 +10,12 @@ const trialHeaders = Object.fromEntries(hosting.headers.find(rule => rule.source
   .headers.map(({ key, value }) => [key, value]));
 
 export default defineConfig(({ mode }) => ({
+  base: mode === 'online' ? '/online/' : '/',
+  experimental: {
+    renderBuiltUrl(filename, { type }) {
+      if (mode === 'online' && type === 'public') return '/' + filename;
+    },
+  },
   envPrefix: mode === 'event' ? 'VITE_' : [],
   plugins: [react(), {
     name: 'trial-copy',
@@ -25,6 +31,7 @@ export default defineConfig(({ mode }) => ({
     name: 'offline-ten-stages',
     apply: 'build',
     writeBundle({ dir }, bundle) {
+      if (mode === 'online') return;
       if (mode !== 'event') {
         for (const chunk of Object.values(bundle)) {
           if (chunk.type !== 'chunk') continue;
@@ -49,7 +56,7 @@ export default defineConfig(({ mode }) => ({
   }],
   build: {
     copyPublicDir: false,
-    outDir: mode === 'event' ? 'dist-event' : 'dist',
+    outDir: mode === 'online' ? 'dist/online' : mode === 'event' ? 'dist-event' : 'dist',
     rollupOptions: {
       output: {
         manualChunks: {

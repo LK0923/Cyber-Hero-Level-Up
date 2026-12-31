@@ -10,3 +10,7 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 .DS_Store
+firebase.local.json
+functions/.env.*
+graphify-out/
+firebase.auth.local.json

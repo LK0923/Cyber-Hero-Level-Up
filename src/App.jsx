@@ -50,6 +50,9 @@ export default function App() {
   } = useQuest(player.locale);
 
   function start() {
+    if (import.meta.env.PROD && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage('download-trial')).catch(()=>{});
+    }
     audio.playSfx('click');
     resetRun();
     setView(views.HERO);
@@ -156,6 +159,9 @@ export function Home({ online, player, setPlayer, eventLoading, canPlay, difficu
       </div>
       <SoundControls audio={audio} locale={player.locale} home />
       <div className="home-actions">
+        {!onStart && <a className="space-entry" href={'/online/?lang='+player.locale}>
+          {{en:'Join battle',th:'เข้าร่วมการต่อสู้',id:'Gabung pertempuran'}[player.locale] || '加入對戰時空'} <span>→</span>
+        </a>}
         <PracticeBar locale={player.locale} onDemo={onDemo} />
         {onStart && <button className="home-start-button" type="button" disabled={!canPlay || eventLoading} onClick={onStart}>
           {!online ? missionCopy(player.locale).offline : canPlay ? (t.startButton || '開始任務') : (player.locale === 'en' ? 'Preparing...' : (player.locale === 'th' ? 'กำลังเตรียมการ' : (player.locale === 'id' ? 'Menyiapkan...' : '準備中')))}
@@ -202,11 +208,14 @@ function PracticeBar({locale, onDemo}) {
       };
       navigator.serviceWorker.controller.postMessage('check-pulse', [channel.port2]);
     };
+    const downloaded = event => { if (event.data==='pulse-ready') setReady(true); };
+    navigator.serviceWorker.addEventListener('message', downloaded);
     navigator.serviceWorker.addEventListener('controllerchange', check);
     navigator.serviceWorker.ready.then(check).catch(() => {});
     return () => {
       active = false;
       channel?.port1.close();
+      navigator.serviceWorker.removeEventListener('message', downloaded);
       navigator.serviceWorker.removeEventListener('controllerchange', check);
     };
   }, []);
@@ -234,7 +243,7 @@ export function HeroSelect({ onSfx, onExit, heroes, states, onChoose, player }) 
       <h2>{m.select}</h2>
       <BossGuide locale={locale} onSfx={onSfx} />
     </header>
-    <p className="dispatch">{m.startLine}</p>
+    <p className="dispatch">{player.dispatch || m.startLine}</p>
     <div className="hero-grid forge-roster">
       {Object.values(heroes).map(hero =>
         <article className="hero-card" key={hero.id} data-hero={hero.id}>
@@ -273,7 +282,7 @@ export function Battle({
       <HomeButton locale={locale} onExit={onExit}/>
       <div className="track">
         <div className="hud">
-          <span>{String(level.id).padStart(2,'0')} / 10</span>
+          <span>{player.nick && <b className="space-nick">{player.nick} </b>}{String(level.id).padStart(2,'0')} / 10</span>
           <span aria-label={copy.scoreLabel + ' ' + score}><i aria-hidden="true">★</i> {score}</span>
           <span className="wear-hud" data-damage={gear.damage}>{g.damage} {gear.damage}/4</span>
         </div>

@@ -14,11 +14,17 @@ const expected = new Set(['sw.js', ...files.map(f => f === '/' ? 'index.html' : 
 const actual = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter(file => !file.isDirectory())
   .map(file => join(file.parentPath, file.name).slice(dist.length + 1).replaceAll('\\', '/'));
-assert.deepEqual(new Set(actual), expected, 'Extra or missing files in Hosting directory');
+const online = actual.filter(p => p.startsWith('online/'));
+assert(online.includes('online/index.html'));
+for (const path of online) {
+  assert(/^online\/(index\.html|assets\/[\w.-]+\.(js|css|png|webp|jpg|svg))$/.test(path),path);
+  if (/\.(js|html|css)$/.test(path)) assert(!/AIza[\w-]{30,}|PRIVATE KEY-----|github_pat_|mvp-local-salt|cyberHero\.pendingRuns|\/Users\//.test(read(path).toString()));
+}
+assert.deepEqual(new Set(actual.filter(p=>!online.includes(p))), expected, 'Extra or missing files in Hosting directory');
 assert.deepEqual(files.filter(p => p.startsWith('/audio/')).sort(), audioFiles.map(name => '/audio/' + name).sort());
 assert.equal(files.filter(p => p.startsWith('/assets/forge-')).length, 28);
 assert.equal(files.filter(p => p.startsWith('/assets/card_')).length, 20);
-const publicText = actual.filter(p => /\.(html|css|js|webmanifest)$/.test(p)).map(p => read(p).toString()).join('\n');
+const publicText = actual.filter(p=>!online.includes(p)).filter(p => /\.(html|css|js|webmanifest)$/.test(p)).map(p => read(p).toString()).join('\n');
 const forbidden = [
   /AIza[\w-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_|gh[pousr]_\w{30,}/,
   /VITE_[A-Z_]+|firestore\.googleapis\.com|firebaseapp\.com|\.iam\.gserviceaccount\.com/,

@@ -1,0 +1,140 @@
+.space-page,
+.space-overlay {
+  height: 100dvh;
+  overflow: auto;
+  background: radial-gradient(ellipse at top, #203968, #070e22 74%);
+  color: #f2f6ff;
+  padding: max(18px, env(safe-area-inset-top)) 14px 48px;
+}
+.space-panel {
+  max-width: 440px;
+  margin: 2vh auto;
+  border: 1px solid #63779a;
+  border-radius: 22px;
+  padding: clamp(16px, 4vw, 32px);
+  background: #101b34ee;
+  box-shadow: 0 18px 75px #03091680;
+}
+.space-panel.console {
+  max-width: 960px;
+}
+.space-panel fieldset {
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.space-panel .seal {
+  display: block;
+  width: 78px;
+  margin: auto;
+  border-radius: 20px;
+}
+.space-panel h1,
+.space-panel h2 {
+  color: #ffe198;
+  margin: 16px 0;
+  font-size: 1.45rem;
+  overflow-wrap: anywhere;
+}
+.space-panel h1 {
+  text-align: center;
+  max-width: none;
+  line-height: 1.25;
+}
+.space-panel h2 {
+  font-size: 1.18rem;
+}
+.space-panel label {
+  display: block;
+  font-weight: 700;
+  color: #c5dafc;
+  font-size: 0.9rem;
+  margin-top: 14px;
+}
+.space-panel input,
+.space-panel button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-radius: 11px;
+  background: #09122a;
+  border: 1px solid #4b688a;
+  color: white;
+  font-size: 16px;
+  padding: 12px;
+  margin: 6px 0;
+}
+.space-panel .pair {
+  text-align: center;
+  letter-spacing: 0.22em;
+  font-size: 1.5rem;
+  color: #ffe198;
+}
+.space-panel button {
+  background: #203d60;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.space-panel button:disabled {
+  opacity: 0.55;
+}
+.space-panel form > button {
+  color: #251907;
+  background: linear-gradient(#ffe59c, #efaf37);
+  border-color: #ffdc87;
+}
+.space-panel p {
+  color: #acbfdc;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 14px 0;
+}
+.space-panel [role='alert'] {
+  color: #ffaca1;
+}
+.space-panel a {
+  display: inline-block;
+  color: #8cebf7;
+  text-decoration: none;
+}
+.space-line,
+.rank-line {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.space-line > * {
+  flex: 1 1 105px;
+  min-width: 0;
+}
+.rank-line {
+  padding: 12px 0;
+  border-bottom: 1px solid #31476a;
+}
+.rank-line span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.rank-line strong {
+  color: #ffd05b;
+}
+.table-scroll {
+  overflow: auto;
+}
+.space-panel table {
+  white-space: nowrap;
+  text-align: left;
+  font-size: 0.91rem;
+}
+.space-panel td,
+.space-panel th {
+  padding: 10px;
+  border-bottom: 1px solid #334967;
+}
+.space-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #030717cd;
+}

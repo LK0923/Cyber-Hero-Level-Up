@@ -770,3 +770,7 @@ img:is([data-skill="5"],[data-skill="6"]) { clip-path: inset(0 0 23.7% 0); }
   .explanation .armory-body { gap:5px; }
   .explanation blockquote { padding-block:5px; }
 }
+
+.space-entry {display:flex;justify-content:center;align-items:center;gap:12px;min-height:44px;padding:9px;color:#fcf3bc;font-weight:850;border:1px solid #f9cb6b;border-radius:14px;text-decoration:none;background:linear-gradient(#344877,#121932);box-shadow:inset 0 1px #ffdf8880}
+.space-entry span{color:#ffc95a}
+.space-nick {display:inline-block;max-width:6em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:bottom}

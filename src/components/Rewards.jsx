@@ -37,7 +37,7 @@ function Prize({ hero, award, gear, m, onSfx }) {
   </button>;
 }
 
-export function PracticeReport({ audio, onSfx, gear, states, levels, hero, answers, reviewed, locale, onRetry, onReplay, onExit }) {
+export function PracticeReport({ audio, onSfx, gear, states, levels, hero, answers, reviewed, locale, onRetry, onReplay, replayLabel, onExit }) {
   const m = missionCopy(locale);
   const award = awardFor(answers,reviewed);
   const { cleared, complete } = award;
@@ -76,7 +76,7 @@ export function PracticeReport({ audio, onSfx, gear, states, levels, hero, answe
         })}
       </div>
       <footer className="report-buttons">
-        <button className={complete ? 'primary-button' : 'ghost-button'} onClick={onReplay}>{m.retry}</button>
+        <button className={complete ? 'primary-button' : 'ghost-button'} onClick={onReplay}>{replayLabel || m.retry}</button>
         {!complete && <button className="primary-button review" onClick={onRetry}>{m.review} · {answers.length-cleared.size}</button>}
       </footer>
     </div>

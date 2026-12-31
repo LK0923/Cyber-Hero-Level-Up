@@ -5,8 +5,9 @@ import './styles.css';
 import './forge.css';
 import './play.css';
 
-// The production bundle cannot reach event forms, admin or Firebase services.
-const Root = import.meta.env.MODE === 'event' ? lazy(() => import('./EventApp.jsx')) : App;
+// Keep online modules outside the offline build.
+const Root = import.meta.env.MODE === 'online' ? lazy(() => import('./Spaces.jsx')) :
+  import.meta.env.MODE === 'event' ? lazy(() => import('./EventApp.jsx')) : App;
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -14,7 +15,7 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 );
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.MODE === 'production') {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
   });

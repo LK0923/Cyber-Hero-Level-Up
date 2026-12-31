@@ -94,20 +94,6 @@ export function useQuest(locale) {
   );
   const score = answers.filter((answer) => answer.correct).length * 10;
   useEffect(() => {
-    const idleId = window.requestIdleCallback
-      ? window.requestIdleCallback(() => preloadPhaserBattle(), { timeout: 3000 })
-      : window.setTimeout(() => preloadPhaserBattle(), 1200);
-
-    return () => {
-      if (window.cancelIdleCallback && typeof idleId === 'number') {
-        window.cancelIdleCallback(idleId);
-        return;
-      }
-      window.clearTimeout(idleId);
-    };
-  }, []);
-
-  useEffect(() => {
     if (window.scrollY) window.scrollTo(0, 0);
   }, [view, levelIndex]);
 
@@ -127,6 +113,15 @@ export function useQuest(locale) {
     setOptionOrders(difficulty === 'hard'
       ? Object.fromEntries(levels.map((level) => [level.id, shuffledIndices(level.options.length)]))
       : {});
+  }
+
+  function restore(choices) {
+    const results = choices.map((selected,i) => ({
+      levelId: levels[i].id, selected, correct: selected === levels[i].answerIndex,
+    }));
+    setAnswers(results);
+    setLevelIndex(Math.min(choices.length, levels.length-1));
+    setView(choices.length===levels.length ? views.REPORT : views.BATTLE);
   }
 
   function chooseHero(heroId) {
@@ -175,6 +170,6 @@ export function useQuest(locale) {
     view, setView, answers, cards, hero, heroes, levels, currentLevel, score,
     levelIndex, setLevelIndex, feedback, difficulty, setDifficulty, storyBeats,
     uiCopy, damageStates, gear, audio, chooseHero, answerQuestion,
-    continueAfterFeedback, resetRun, retryMissed, reviewed: Boolean(review),
+    continueAfterFeedback, resetRun, restore, retryMissed, reviewed: Boolean(review),
   };
 }
