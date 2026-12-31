@@ -8,7 +8,7 @@ export function SkillCard({ level, hero, locale, onSfx }) {
   return (
     <>
       <button
-        className="skill-zoom"
+        className={level.id >= 5 ? 'skill-zoom wide-card' : 'skill-zoom'}
         aria-label={zoom + ' · ' + level.card.name}
         type="button"
         aria-haspopup="dialog"

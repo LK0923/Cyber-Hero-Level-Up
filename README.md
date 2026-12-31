@@ -5,7 +5,7 @@ classrooms, and training events. It turns everyday security topics into a
 mobile-first RPG quiz experience with heroes, bosses, skill cards and a
 personalized award at the end of each run.
 
-[Play 我持續升級 on your phone](https://cyber-hero-level-up.web.app/play?v=incident-0.2.0) · [Join a battle](https://cyber-hero-level-up.web.app/online/) · [Release notes](docs/RELEASE-0.2.0.md)
+[Play 我持續升級 on your phone](https://cyber-hero-level-up.web.app/play?v=incident-0.2.1) · [Join a battle](https://cyber-hero-level-up.web.app/online/) · [Release notes](docs/RELEASE-0.2.1.md)
 
 The public PWA offers ten stages without sign-up. Select a hero or open the boss guide to preview both sides of a fight. Every three consecutive wins upgrade your gear. Misses break the streak and leave visible damage. Retry missed stages to keep earned gear and repair it.
 

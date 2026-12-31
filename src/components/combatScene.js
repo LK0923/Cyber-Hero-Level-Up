@@ -42,7 +42,8 @@ export function createBattleScene(Phaser, { heroId, stage, textures, entry, read
         this.tweens.add({ targets:this.player, y: HERO.y - 6, yoyo:true, repeat:-1, duration:1080, ease:'Sine.easeInOut' });
         this.tweens.add({ targets:this.enemy, y: ENEMY.y - (final ? 5 : 10), yoyo:true, repeat:-1, duration:860, ease:'Sine.easeInOut' });
       }
-      ready(this);
+      // The loader can finish before the canvas has painted either sprite.
+      this.events.once(Phaser.Scenes.Events.RENDER, () => ready(this));
     }
 
     pad(x, y, color) {

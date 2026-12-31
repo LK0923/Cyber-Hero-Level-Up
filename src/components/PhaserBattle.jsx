@@ -72,16 +72,17 @@ export default function PhaserBattle({ hero, level, before, gear, feedback, loca
     ? copy.counters[level.id-1]
     : copy[hero.id+'Skills'][before.rank-1];
   const pose = armorPose(gear);
+  const standby = !feedback || !scene || failed;
   const collected = phase === 'loot' || phase === 'earned';
 
   return (
     <div className={`battle-canvas battle-${action} ${promoted ? 'promoting' : ''}`}
       data-phase={collected ? 'loot' : phase} data-pose={pose.pack + ':' + pose.frame} data-enemy={level.id}>
-      <div className="battle-mount" ref={mount} hidden={failed} aria-hidden="true" />
-      {(!scene || failed) && <>
-        <HeroFigure hero={hero} gear={gear} className="standby-hero" />
-        <Figure src={level.art} frame={feedback ? (feedback.correct ? 3 : 2) : 0} label={level.boss} className="standby-boss"/>
-      </>}
+      <div className="battle-mount" ref={mount} style={{ visibility: standby ? 'hidden' : 'visible' }} aria-hidden="true" />
+      {standby && <div className="battle-standby">
+        <HeroFigure hero={hero} gear={failed ? gear : before} className="standby-hero" />
+        <Figure src={level.art} frame={failed && feedback ? (feedback.correct ? 3 : 2) : 0} label={level.boss} className="standby-boss"/>
+      </div>}
       <span className="battle-status-label" key={action+(collected ? 'loot' : phase)}>
         {collected ? level.card.rarity + ' ✦ ' + (gear.damage ? m.recover : m.bonus) : label}
       </span>

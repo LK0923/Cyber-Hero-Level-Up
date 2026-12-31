@@ -572,46 +572,13 @@ small {
 }
 
 .answer-grid button {
-  min-height: 42px;
-  border-radius: 11px;
-  padding: 9px 11px;
-  background: #f8f1dc;
-  color: #151936;
+  appearance: none;
   text-align: left;
-  font-weight: 800;
-  font-size: 0.92rem;
-  line-height: 1.22;
-  border: none;
-  outline: none;
-  transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.15s ease, background 0.15s ease;
-}
-
-.answer-grid button:focus,
-.answer-grid button:focus-visible {
-  background: #f8f1dc;
-  color: #151936;
-  outline: none;
-}
-
-@media (hover: hover) {
-  .answer-grid button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(41, 211, 194, 0.38);
-    background: #ffffff;
-  }
-}
-
-.answer-grid button:active:not(:disabled) {
-  transform: translateY(1px);
-  background: #e2d9be;
-  color: #151936;
+  -webkit-text-fill-color: currentColor;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
 
 .answer-grid button.is-hinted-answer {
-  border: 2px solid rgba(255, 216, 77, 0.92);
-  background:
-    linear-gradient(135deg, #fff8d6, #ffffff),
-    #ffffff;
   box-shadow:
     0 0 0 2px rgba(255, 216, 77, 0.24),
     0 0 22px rgba(255, 216, 77, 0.58),

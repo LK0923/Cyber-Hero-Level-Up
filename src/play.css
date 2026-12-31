@@ -235,6 +235,14 @@ body { min-height: 100dvh; }
   color:#93f6ee;
   border-radius:9px;
 }
+@media (hover:hover) {
+  .battle-screen .answer-grid button:enabled:hover {
+    color:#fff;
+    background:#254565;
+    border-color:#82ede1;
+  }
+}
+.battle-screen .answer-grid button:focus-visible { outline:2px solid #ffe599; outline-offset:2px; }
 .battle-screen .answer-grid button:is(:active,:focus-visible,.is-hinted-answer) { background:#13504a; border-color:#78ffdf; }
 .battle-screen .feedback { grid-template-rows:auto minmax(0,1fr) auto auto; }
 .result-line { min-height:26px; padding-inline:3px; font-size:1.08rem; }
@@ -783,8 +791,33 @@ img:is([data-skill="5"],[data-skill="6"]) { clip-path: inset(0 0 23.7% 0); }
   .magic-toggle {left:calc(42% + 60px)}
   .bank-picker {left:calc(42% + 108px);max-width:calc(58% - 212px)}
 }
-.feedback .skill-zoom {position:relative;flex:none;display:grid;place-items:center;width:clamp(64px,12.4cqh,114px);padding:0;border:0;background:none;max-height:100%;min-height:0}
-.feedback .skill-zoom img {width:100%;height:100%;min-height:0;object-fit:contain}
+.feedback.is-correct .loot { container: reward / size; }
+.feedback .skill-zoom {
+  position:relative;
+  flex:none;
+  width:min(43cqw, 78cqh, 196px);
+  aspect-ratio: .8;
+  padding:0;
+  border:0;
+  background:none;
+  overflow:hidden;
+}
+/* The source art includes transparent space around the printed card. */
+.feedback .skill-zoom img {
+  position:absolute;
+  top:50%;
+  left:50%;
+  translate:-50% -50%;
+  width:162%;
+  max-width:none;
+  height:auto;
+}
+.feedback .skill-zoom.wide-card {
+  width:min(46cqw, 110cqh, 220px);
+  aspect-ratio:1.15;
+}
+.feedback .skill-zoom img:is([data-skill="5"],[data-skill="6"],[data-skill="10"]) {width:118%}
+.feedback .skill-zoom img:is([data-skill="7"],[data-skill="8"],[data-skill="9"]) {width:136%}
 .skill-zoom svg {position:absolute;bottom:0;right:0;width:25px;height:25px;padding:4px;stroke:#fff;stroke-width:2;fill:none;background:#091531dc;border-radius:50%;border:1px solid #ffdf8c}
 .armory.card-detail {width:min(94vw,530px)}
 .armory.card-detail img {width:100%;max-width:100%;max-height:58dvh;object-fit:contain}
@@ -792,3 +825,32 @@ img:is([data-skill="5"],[data-skill="6"]) { clip-path: inset(0 0 23.7% 0); }
   .armory.card-detail .armory-body:has(img){grid-template-columns:42% minmax(0,1fr)}
   .armory.card-detail img {max-height:66dvh}
 }
+
+/* Match the contained 720 × 460 scene even on tall or wide displays. */
+.battle-standby {
+  position:absolute;
+  inset:0;
+  margin:auto;
+  isolation:isolate;
+  width:min(100cqw, 156.52cqh);
+  height:min(100cqh, 63.89cqw);
+  pointer-events:none;
+}
+.battle-standby::before, .battle-standby::after {
+  content:"";
+  position:absolute;
+  width:33%;
+  height:7%;
+  left:8%;
+  top:88%;
+  border-radius:50%;
+  border:1px solid #70eaffab;
+  box-shadow:inset 0 0 10px #70eaff55, 0 2px 8px #020523;
+}
+.battle-standby::after { left:58%; top:66%; border-color:#dabaffab; z-index:-1; }
+.mission-10 .battle-standby::after { top:70%; border-color:#ff8686; }
+@media (prefers-reduced-motion:no-preference) {
+  .battle-standby .standby-hero {animation:idle-float 1.08s ease-in-out infinite alternate}
+  .battle-standby .standby-boss {animation:idle-float .86s ease-in-out infinite alternate}
+}
+@keyframes idle-float { to {translate:0 -2%} }
